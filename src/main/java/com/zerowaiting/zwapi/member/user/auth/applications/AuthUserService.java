@@ -1,0 +1,89 @@
+package com.zerowaiting.zwapi.member.user.auth.applications;
+
+import com.zerowaiting.zwapi.global.enums.RoleType;
+import com.zerowaiting.zwapi.global.exception.DuplicateException;
+import com.zerowaiting.zwapi.global.exception.NotFoundException;
+import com.zerowaiting.zwapi.global.security.JwtUtil;
+import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
+import com.zerowaiting.zwapi.member.shared.dto.sign.SignInRequest;
+import com.zerowaiting.zwapi.member.shared.dto.sign.SignInResponse;
+import com.zerowaiting.zwapi.member.user.auth.domain.UserPassword;
+import com.zerowaiting.zwapi.member.user.auth.dto.SignUpRequest;
+import com.zerowaiting.zwapi.member.user.auth.infrasturcture.AuthUserPWRepository;
+import com.zerowaiting.zwapi.member.user.shared.domain.User;
+import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.ui.ModelMap;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class AuthUserService {
+    private final UserRepository userRepository;
+    private final AuthUserPWRepository userPWRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final ModelMapper modelMapper;
+    private final JwtUtil jwtUtil;
+
+    public void userSignUp(SignUpRequest request) {
+        String encodedPassword;
+
+        if (userRepository.existsUserByEmail(request.getEmail()))
+            throw new DuplicateException("이미 가입된 메일입니다.");
+
+        if (userRepository.existsUserByPhoneNumber(request.getPhoneNumber()))
+            throw new DuplicateException("이미 가입된 휴대폰 번호입니다.");
+
+        do {
+            encodedPassword = passwordEncoder.encode(request.getPassword());
+        } while (!checkDupPassword(encodedPassword));
+
+        User newUser = User.builder()
+                .nickname(request.getNickname())
+                .email(request.getEmail())
+                .phoneNumber(request.getPhoneNumber())
+                .build();
+
+        User savedUser = userRepository.save(newUser);
+
+        UserPassword userPassword = UserPassword.builder()
+                .user(savedUser)
+                .passwordHashed(encodedPassword)
+                .build();
+
+        userPWRepository.save(userPassword);
+    }
+
+    private boolean checkDupPassword(String encodedPassword) {
+        List<String> managerPasswordList = userPWRepository.findPasswordHashedAll();
+        return managerPasswordList.stream().noneMatch(pw -> pw.equals(encodedPassword));
+    }
+
+    @Transactional
+    public SignInResponse getJwtToken(SignInRequest request) {
+        Optional<User> user = userRepository.findByEmail(request.getEmail());
+        String requestPassword = request.getPassword();
+
+        if (user.isEmpty())
+            throw new NotFoundException("이메일이 일치하지 않습니다.");
+
+        CustomUserInfoDto info;
+
+        String passwordHash = userPWRepository.findByUserId(user.get().getId())
+                .orElseThrow().getPasswordHashed();
+        if (!passwordEncoder.matches(requestPassword, passwordHash))
+            throw new NotFoundException("비밀번호가 일치하지 않습니다.");
+        userRepository.save(user.get());
+        info = modelMapper.map(user.get(), CustomUserInfoDto.class);
+        return SignInResponse.builder()
+                .role(RoleType.ROLE_USER)
+                .jwtToken(jwtUtil.createAccessToken(info))
+                .build();
+    }
+}
