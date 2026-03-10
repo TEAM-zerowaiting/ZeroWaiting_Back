@@ -1,0 +1,148 @@
+package com.zerowaiting.zwapi.member.manager.applications;
+
+import com.zerowaiting.zwapi.global.enums.ManagerStatus;
+import com.zerowaiting.zwapi.global.enums.RoleType;
+import com.zerowaiting.zwapi.global.exception.BadRequestException;
+import com.zerowaiting.zwapi.global.exception.DuplicateException;
+import com.zerowaiting.zwapi.global.exception.NotFoundException;
+import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
+import com.zerowaiting.zwapi.global.security.JwtUtil;
+import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
+import com.zerowaiting.zwapi.global.util.img.ImgData;
+import com.zerowaiting.zwapi.global.util.img.ImgStore;
+import com.zerowaiting.zwapi.member.manager.domain.Account;
+import com.zerowaiting.zwapi.member.manager.domain.BusinessDeclaration;
+import com.zerowaiting.zwapi.member.manager.domain.Manager;
+import com.zerowaiting.zwapi.member.manager.domain.ManagerPassword;
+import com.zerowaiting.zwapi.member.manager.dto.BusinessDeclarationDto;
+import com.zerowaiting.zwapi.member.shared.dto.sign.SignInRequest;
+import com.zerowaiting.zwapi.member.shared.dto.sign.SignInResponse;
+import com.zerowaiting.zwapi.member.manager.dto.SignUpRequest;
+import com.zerowaiting.zwapi.member.manager.infrastructures.AuthAccountRepository;
+import com.zerowaiting.zwapi.member.manager.infrastructures.AuthBusiDeclarRepository;
+import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerPWRepository;
+import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerRepository;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class AuthManagerService {
+    private final AuthManagerRepository authManagerRepository;
+    private final AuthBusiDeclarRepository authBusiDeclarRepository;
+    private final AuthManagerPWRepository authManagerPWRepository;
+    private final AuthAccountRepository authAccountRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final ModelMapper modelMapper;
+    private final ImgStore imgStore;
+    private final JwtUtil jwtUtil;
+
+    @Transactional
+    public void managerSignUp(MultipartFile img, SignUpRequest request) {
+        String encodedPassword;
+        BusinessDeclarationDto dtoBD = request.getBusinessDeclaration();
+
+        if (authManagerRepository.existsManagerByEmail(request.getEmail()))
+            throw new DuplicateException("이미 가입된 메일입니다.");
+
+        if (authBusiDeclarRepository.existsByRegisteredAddressAndBusinessNumber(
+                dtoBD.getRegisteredAddress(), dtoBD.getBusinessNumber())) {
+            throw new DuplicateException("이미 가입된 매장입니다.");
+        }
+
+        if (img.isEmpty())
+            throw new BadRequestException("영업신고증 사진이 없습니다.");
+
+        do {
+            encodedPassword = passwordEncoder.encode(request.getPassword());
+        } while (!checkDupPassword(encodedPassword));
+
+        ImgData imgInfo = imgStore.getStorageMainImgName(img);
+
+        System.out.println(imgInfo.getImgName() + " " + imgInfo.getImgPath());
+
+        Manager newManager = Manager.builder()
+                .email(request.getEmail())
+                .phoneNumber(request.getPhoneNumber())
+                .build();
+
+        Manager savedManager = authManagerRepository.save(newManager);
+
+
+        ManagerPassword managerPassword = ManagerPassword.builder()
+                .manager(savedManager)
+                .passwordHashed(encodedPassword)
+                .build();
+
+        BusinessDeclaration declaration = BusinessDeclaration.builder()
+                .manager(savedManager)
+                .corporationName(dtoBD.getCorporationName())
+                .corporationNumber(dtoBD.getCorporationNumber())
+                .representativeName(dtoBD.getRepresentativeName())
+                .dateOfBirth(dtoBD.getDateOfBirth())
+                .businessName(dtoBD.getBusinessName())
+                .registeredAddress(dtoBD.getRegisteredAddress())
+                .businessArea(dtoBD.getBusinessArea())
+                .typeOfBusiness(dtoBD.getTypeOfBusiness())
+                .formOfBusiness(dtoBD.getFormOfBusiness())
+                .latestDeclarationDate(dtoBD.getLatestDeclarationDate())
+                .imgName(imgInfo.getImgName())
+                .imgPath(imgInfo.getImgPath())
+                .businessNumber(dtoBD.getBusinessNumber())
+                .build();
+
+        Account account = Account.builder()
+                .manager(savedManager)
+                .bankCode(dtoBD.getBankCode())
+                .accountNumber(dtoBD.getAccountNumber())
+                .accountHolderName(dtoBD.getAccountHolderName())
+                .build();
+
+        authManagerPWRepository.save(managerPassword);
+        authBusiDeclarRepository.save(declaration);
+        authAccountRepository.save(account);
+    }
+
+    private boolean checkDupPassword(String encodedPassword) {
+            List<String> managerPasswordList = authManagerPWRepository.findPasswordHashedAll();
+        return managerPasswordList.stream().noneMatch(pw -> pw.equals(encodedPassword));
+    }
+
+    @Transactional
+    public SignInResponse getJwtToken(SignInRequest request) {
+        Optional<Manager> manager = authManagerRepository.findByEmail(request.getEmail());
+        String requestPassword = request.getPassword();
+
+        if (manager.isEmpty())
+            throw new NotFoundException("이메일이 일치하지 않습니다.");
+
+        switch (manager.get().getStatus()) {
+            case ManagerStatus.PENDING ->
+                throw new UnauthorizedException("승인 대기 중인 계정입니다.");
+            case ManagerStatus.REJECTED ->
+                throw new UnauthorizedException("승인이 거절된 계정입니다.");
+        }
+
+        CustomUserInfoDto info;
+
+        String passwordHash = authManagerPWRepository.findByManagerId(
+                manager.get().getId()).orElseThrow().getPasswordHashed();
+        if (!passwordEncoder.matches(requestPassword, passwordHash))
+            throw new NotFoundException("비밀번호가 일치하지 않습니다.");
+        authManagerRepository.save(manager.get());
+        info = modelMapper.map(manager.get(), CustomUserInfoDto.class);
+        return SignInResponse.builder()
+                .role(RoleType.ROLE_MANAGER)
+                .jwtToken(jwtUtil.createAccessToken(info))
+                .build();
+
+
+    }
+}
