@@ -1,11 +1,15 @@
 package com.zerowaiting.zwapi.store.manager.menuMgmt.dto;
 
 import com.zerowaiting.zwapi.store.manager.menuMgmt.domain.Menu;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class MenuEditorRequest {
     private Long id;
     private String name;

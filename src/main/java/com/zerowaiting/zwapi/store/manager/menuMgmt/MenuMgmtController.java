@@ -35,4 +35,20 @@ public class MenuMgmtController {
         List<MenuEditorRequest> menus = menuMgmtService.getMenusByStoreId(storeId);
         return ResponseEntity.ok(menus);
     }
+
+    @DeleteMapping("/{menuId}")
+    public ResponseEntity<Void> deleteMenu(@PathVariable Long storeId, @PathVariable Long menuId) {
+        menuMgmtService.deleteMenu(menuId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PatchMapping("/{menuId}")
+    public ResponseEntity<Void> updateMenu(
+            @PathVariable Long storeId,
+            @PathVariable Long menuId,
+            @RequestBody MenuEditorRequest requestDto) {
+
+        menuMgmtService.updateMenu(menuId, requestDto);
+        return ResponseEntity.ok().build();
+    }
 }

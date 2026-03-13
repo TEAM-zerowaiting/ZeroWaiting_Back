@@ -26,4 +26,26 @@ public class MenuMgmtService {
 
         return menus.stream().map(MenuEditorRequest::toDTO).toList();
     }
+
+    //삭제
+    public void deleteMenu(Long menuId){
+        //해당 메뉴가 존재하는지 확인 후 삭제
+        if(!menuRepository.existsById(menuId)) {
+            throw new IllegalArgumentException("해당 메뉴가 존재하지 않습니다.");
+        }
+        menuRepository.deleteById(menuId);
+    }
+
+    //수정
+    public void updateMenu(Long menuId, MenuEditorRequest requestDto) {
+        Menu menu = menuRepository.findById(menuId)
+                .orElseThrow(()->new IllegalArgumentException("해당 메뉴가 없습니다. id =" + menuId));
+
+        menu.update(
+                requestDto.getName(),
+                requestDto.getPrice(),
+                requestDto.getDescription(),
+                requestDto.getImageUrl()
+        );
+    }
 }

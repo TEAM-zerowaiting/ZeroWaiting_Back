@@ -30,4 +30,11 @@ public class Menu
     //나중에는 Store엔티티 만든 후, @ManyToOne 관계해줘야함.
     @Column(nullable = false)
     private Long storeId;
+
+    public void update(String name, Long price, String description, String imageUrl){
+        this.name = name;
+        this.price = price;
+        this.description = description;
+        this.imageUrl = imageUrl;
+    }
 }
