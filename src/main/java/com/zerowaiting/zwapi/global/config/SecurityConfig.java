@@ -28,8 +28,7 @@ public class SecurityConfig {
     private final CustomAuthenticationEntryPoint authenticationEntryPoint;
 
     private static final String[] AUTH_WHITELIST = {
-            "/api/members", "/api/auth", "/api/email",
-            "/api/members/**", "/api/auth/**", "/api/email/**",
+            "/api/**",
             "/error"
     };
 
