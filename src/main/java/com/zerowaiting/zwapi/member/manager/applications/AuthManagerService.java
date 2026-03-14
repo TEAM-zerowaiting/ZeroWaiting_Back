@@ -15,13 +15,15 @@ import com.zerowaiting.zwapi.member.manager.domain.BusinessDeclaration;
 import com.zerowaiting.zwapi.member.manager.domain.Manager;
 import com.zerowaiting.zwapi.member.manager.domain.ManagerPassword;
 import com.zerowaiting.zwapi.member.manager.dto.BusinessDeclarationDto;
+import com.zerowaiting.zwapi.member.manager.dto.SignInResponse;
 import com.zerowaiting.zwapi.member.shared.dto.sign.SignInRequest;
-import com.zerowaiting.zwapi.member.shared.dto.sign.SignInResponse;
 import com.zerowaiting.zwapi.member.manager.dto.SignUpRequest;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthAccountRepository;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthBusiDeclarRepository;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerPWRepository;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerRepository;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -39,6 +41,7 @@ public class AuthManagerService {
     private final AuthBusiDeclarRepository authBusiDeclarRepository;
     private final AuthManagerPWRepository authManagerPWRepository;
     private final AuthAccountRepository authAccountRepository;
+    private final StoreRepository storeRepository;
     private final PasswordEncoder passwordEncoder;
     private final ModelMapper modelMapper;
     private final ImgStore imgStore;
@@ -65,8 +68,6 @@ public class AuthManagerService {
         } while (!checkDupPassword(encodedPassword));
 
         ImgData imgInfo = imgStore.getStorageMainImgName(img);
-
-        System.out.println(imgInfo.getImgName() + " " + imgInfo.getImgPath());
 
         Manager newManager = Manager.builder()
                 .email(request.getEmail())
@@ -117,13 +118,11 @@ public class AuthManagerService {
 
     @Transactional
     public SignInResponse getJwtToken(SignInRequest request) {
-        Optional<Manager> manager = authManagerRepository.findByEmail(request.getEmail());
+        Manager manager = authManagerRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new NotFoundException("이메일이 일치하지 않습니다."));
         String requestPassword = request.getPassword();
 
-        if (manager.isEmpty())
-            throw new NotFoundException("이메일이 일치하지 않습니다.");
-
-        switch (manager.get().getStatus()) {
+        switch (manager.getStatus()) {
             case ManagerStatus.PENDING ->
                 throw new UnauthorizedException("승인 대기 중인 계정입니다.");
             case ManagerStatus.REJECTED ->
@@ -133,16 +132,21 @@ public class AuthManagerService {
         CustomUserInfoDto info;
 
         String passwordHash = authManagerPWRepository.findByManagerId(
-                manager.get().getId()).orElseThrow().getPasswordHashed();
+                manager.getId()).orElseThrow().getPasswordHashed();
         if (!passwordEncoder.matches(requestPassword, passwordHash))
             throw new NotFoundException("비밀번호가 일치하지 않습니다.");
-        authManagerRepository.save(manager.get());
-        info = modelMapper.map(manager.get(), CustomUserInfoDto.class);
+        authManagerRepository.save(manager);
+        info = modelMapper.map(manager, CustomUserInfoDto.class);
+
+        Store store = storeRepository.findByManagerId(manager.getId())
+                .orElseThrow(() -> new NotFoundException("등록된 가게가 없습니다."));
+
         return SignInResponse.builder()
                 .role(RoleType.ROLE_MANAGER)
                 .jwtToken(jwtUtil.createAccessToken(info))
+                .storeId(store.getId())
                 .build();
-
-
     }
+
+
 }

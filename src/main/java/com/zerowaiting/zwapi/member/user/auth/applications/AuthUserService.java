@@ -17,7 +17,6 @@ import org.modelmapper.ModelMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.ui.ModelMap;
 
 import java.util.List;
 import java.util.Optional;
@@ -67,20 +66,17 @@ public class AuthUserService {
 
     @Transactional
     public SignInResponse getJwtToken(SignInRequest request) {
-        Optional<User> user = userRepository.findByEmail(request.getEmail());
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new NotFoundException("이메일이 일치하지 않습니다."));
         String requestPassword = request.getPassword();
-
-        if (user.isEmpty())
-            throw new NotFoundException("이메일이 일치하지 않습니다.");
 
         CustomUserInfoDto info;
 
-        String passwordHash = userPWRepository.findByUserId(user.get().getId())
+        String passwordHash = userPWRepository.findByUserId(user.getId())
                 .orElseThrow().getPasswordHashed();
         if (!passwordEncoder.matches(requestPassword, passwordHash))
             throw new NotFoundException("비밀번호가 일치하지 않습니다.");
-        userRepository.save(user.get());
-        info = modelMapper.map(user.get(), CustomUserInfoDto.class);
+        info = modelMapper.map(user, CustomUserInfoDto.class);
         return SignInResponse.builder()
                 .role(RoleType.ROLE_USER)
                 .jwtToken(jwtUtil.createAccessToken(info))
