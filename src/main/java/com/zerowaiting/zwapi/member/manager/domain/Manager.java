@@ -38,6 +38,9 @@ public class Manager {
     @Column(name = "manager_status", nullable = false)
     private ManagerStatus status = ManagerStatus.PENDING;
 
+    @Column(name = "manager_status_reason")
+    private String statusReason;
+
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
