@@ -1,0 +1,41 @@
+package com.zerowaiting.zwapi.member.admin;
+
+import com.zerowaiting.zwapi.member.admin.dto.ManagerApproveRequest;
+import com.zerowaiting.zwapi.member.admin.dto.ManagerPendingListResponse;
+import com.zerowaiting.zwapi.member.admin.dto.ManagerRejectRequest;
+import com.zerowaiting.zwapi.member.shared.dto.sign.SignInRequest;
+import com.zerowaiting.zwapi.member.shared.dto.sign.SignInResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/admin")
+@RequiredArgsConstructor
+public class AdminController {
+    private final AdminService adminService;
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.OK)
+    public SignInResponse adminSignIn(SignInRequest request) {
+        return adminService.getJwtToken(request);
+    }
+
+    @GetMapping("/managers/pending-list")
+    @ResponseStatus(HttpStatus.OK)
+    public ManagerPendingListResponse getPendingManagerList() {
+        return adminService.getPendingList();
+    }
+
+    @PostMapping("/manager/approvement")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void getPendingManagerList(@RequestBody ManagerApproveRequest request) {
+        adminService.changeApprovement(request);
+    }
+
+    @PostMapping("/managers/rejecting")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void getPendingManagerList(@RequestBody ManagerRejectRequest request) {
+        adminService.changeRejecting(request);
+    }
+}
