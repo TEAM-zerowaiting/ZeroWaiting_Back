@@ -1,8 +1,8 @@
 package com.zerowaiting.zwapi.member.manager.interfaces;
 
 import com.zerowaiting.zwapi.member.manager.applications.AuthManagerService;
+import com.zerowaiting.zwapi.member.manager.dto.SignInResponse;
 import com.zerowaiting.zwapi.member.shared.dto.sign.SignInRequest;
-import com.zerowaiting.zwapi.member.shared.dto.sign.SignInResponse;
 import com.zerowaiting.zwapi.member.manager.dto.SignUpRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
