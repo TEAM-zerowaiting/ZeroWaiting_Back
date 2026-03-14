@@ -17,17 +17,22 @@ public class MenuMgmtController {
 
     @PostMapping
     public ResponseEntity<Long> createMenu(@PathVariable Long storeId, @RequestBody MenuAdderRequest requestDto) {
-        //DTO를 Entity로 변환
         Menu menu = Menu.builder()
+                .storeId(storeId)
+                .dishCategory(requestDto.getDishCategory())
+                .classification(requestDto.getClassification())
                 .name(requestDto.getName())
                 .price(requestDto.getPrice())
-                .description(requestDto.getDescription())
-                .imageUrl(requestDto.getImageUrl())
-                .storeId(storeId)
+                .imgName(requestDto.getImgName())
+                .imgPath(requestDto.getImgPath())
+                .signatureDish(requestDto.isSignatureDish())
+                .recommendedDish(requestDto.isRecommendedDish())
+                .timeAttack(requestDto.isTimeAttack())
+                .discountPercent(requestDto.getDiscountPercent())
+                .timeLimit(requestDto.getTimeLimit())
                 .build();
 
-        Long menuId = menuMgmtService.registerMenu(menu);
-        return ResponseEntity.ok(menuId);
+        return ResponseEntity.ok(menuMgmtService.registerMenu(menu));
     }
 
     @GetMapping

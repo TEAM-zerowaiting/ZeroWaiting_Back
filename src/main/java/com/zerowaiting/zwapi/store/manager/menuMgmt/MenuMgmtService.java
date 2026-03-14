@@ -42,10 +42,17 @@ public class MenuMgmtService {
                 .orElseThrow(()->new IllegalArgumentException("해당 메뉴가 없습니다. id =" + menuId));
 
         menu.update(
+                requestDto.getDishCategory(),
+                requestDto.getClassification(),
                 requestDto.getName(),
                 requestDto.getPrice(),
-                requestDto.getDescription(),
-                requestDto.getImageUrl()
+                requestDto.getImgName(),
+                requestDto.getImgPath(),
+                requestDto.isSignatureDish(),
+                requestDto.isRecommendedDish(),
+                requestDto.isTimeAttack(),
+                requestDto.getDiscountPercent(),
+                requestDto.getTimeLimit()
         );
     }
 }
