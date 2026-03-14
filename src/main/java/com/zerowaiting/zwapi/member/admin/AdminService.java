@@ -119,7 +119,7 @@ public class AdminService {
                     .email(manager.getEmail())
                     .phoneNumber(manager.getPhoneNumber())
                     .status(manager.getStatus())
-                    .businessDeclarationWithImgDto(businessDto)
+                    .businessDeclarationWithImg(businessDto)
                     .build();
         }).toList();
 
