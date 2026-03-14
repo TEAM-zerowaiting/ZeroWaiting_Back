@@ -7,7 +7,8 @@ import com.zerowaiting.zwapi.global.exception.NotMatchedException;
 import com.zerowaiting.zwapi.global.security.CustomUserDetails;
 import com.zerowaiting.zwapi.global.security.JwtUtil;
 import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
-import com.zerowaiting.zwapi.global.service.RedisService;
+import com.zerowaiting.zwapi.global.redis.RedisService;
+import com.zerowaiting.zwapi.member.admin.AdminRepository;
 import com.zerowaiting.zwapi.member.manager.domain.Manager;
 import com.zerowaiting.zwapi.member.manager.domain.ManagerPassword;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerPWRepository;
@@ -42,6 +43,7 @@ public class AuthVerificationService {
     private final AuthManagerPWRepository authManagerPWRepository;
     private final UserRepository userRepository;
     private final AuthUserPWRepository authUserPWRepository;
+    private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
     private final RedisService redisService;
     private final ModelMapper modelMapper;
@@ -99,6 +101,7 @@ public class AuthVerificationService {
     @Transactional
     public boolean existPhoneNumber(PhoneRequest request) {
         return switch (request.getRole()) {
+            case ROLE_ADMIN -> adminRepository.existsAdminByPhoneNumber(request.getPhoneNumber());
             case ROLE_MANAGER -> authManagerRepository.existsManagerByPhoneNumber(request.getPhoneNumber());
             case ROLE_USER -> userRepository.existsUserByPhoneNumber(request.getPhoneNumber());
         };
