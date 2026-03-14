@@ -33,7 +33,7 @@ public class UserPassword {
     @JoinColumn(name = "user_id")
     private User user;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "user_password_hashed", nullable = false, unique = true)
     private String passwordHashed;
 
     @CreatedDate

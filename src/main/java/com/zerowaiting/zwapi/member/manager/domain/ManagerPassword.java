@@ -30,7 +30,7 @@ public class ManagerPassword {
     @JoinColumn(name = "manager_id")
     private Manager manager;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "manager_password_hashed", nullable = false, unique = true)
     private String passwordHashed;
 
     @CreatedDate
