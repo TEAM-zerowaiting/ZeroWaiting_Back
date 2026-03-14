@@ -1,4 +1,4 @@
-package com.zerowaiting.zwapi.global.config;
+package com.zerowaiting.zwapi.global.redis;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

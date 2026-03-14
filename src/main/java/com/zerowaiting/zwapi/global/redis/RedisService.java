@@ -1,4 +1,4 @@
-package com.zerowaiting.zwapi.global.service;
+package com.zerowaiting.zwapi.global.redis;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;

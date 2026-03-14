@@ -3,7 +3,7 @@ package com.zerowaiting.zwapi.global.email.applications;
 import com.zerowaiting.zwapi.global.email.dto.CodeSenderDto;
 import com.zerowaiting.zwapi.global.email.dto.HtmlEmailDto;
 import com.zerowaiting.zwapi.global.email.dto.TxtEmailDto;
-import com.zerowaiting.zwapi.global.service.RedisService;
+import com.zerowaiting.zwapi.global.redis.RedisService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
