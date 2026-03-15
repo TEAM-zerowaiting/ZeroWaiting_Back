@@ -46,6 +46,9 @@ public class Manager {
     @Column(nullable = false)
     private RoleType role = RoleType.ROLE_MANAGER;
 
+    @Column(name = "manager_refresh_token")
+    private String refreshToken;
+
     @CreatedDate
     @Column(nullable = false)
     private LocalDateTime createdAt;

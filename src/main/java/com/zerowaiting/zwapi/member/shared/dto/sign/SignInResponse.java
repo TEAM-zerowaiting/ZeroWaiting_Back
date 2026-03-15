@@ -12,5 +12,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SignInResponse {
     private RoleType role;
-    private String jwtToken;
+    private String accessToken;
+    private String refreshToken;
 }

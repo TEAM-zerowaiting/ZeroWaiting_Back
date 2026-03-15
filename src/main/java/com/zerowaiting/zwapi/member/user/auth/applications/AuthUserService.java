@@ -65,7 +65,7 @@ public class AuthUserService {
     }
 
     @Transactional
-    public SignInResponse getJwtToken(SignInRequest request) {
+    public SignInResponse getUserToken(SignInRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new NotFoundException("이메일이 일치하지 않습니다."));
         String requestPassword = request.getPassword();
@@ -79,7 +79,8 @@ public class AuthUserService {
         info = modelMapper.map(user, CustomUserInfoDto.class);
         return SignInResponse.builder()
                 .role(RoleType.ROLE_USER)
-                .jwtToken(jwtUtil.createAccessToken(info))
+                .accessToken(jwtUtil.createAccessToken(info))
+                .refreshToken(jwtUtil.createRefreshToken(info))
                 .build();
     }
 }

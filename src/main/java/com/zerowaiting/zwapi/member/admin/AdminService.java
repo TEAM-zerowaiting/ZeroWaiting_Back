@@ -50,7 +50,7 @@ public class AdminService {
     private final ModelMapper modelMapper;
     private final JwtUtil jwtUtil;
 
-    public SignInResponse getJwtToken(SignInRequest request) {
+    public SignInResponse getAdminToken(SignInRequest request) {
         Admin admin = adminRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new NotFoundException("해당 이메일의 사용자가 없습니다."));
 
@@ -63,7 +63,8 @@ public class AdminService {
         info = modelMapper.map(admin, CustomUserInfoDto.class);
         return SignInResponse.builder()
                 .role(RoleType.ROLE_USER)
-                .jwtToken(jwtUtil.createAccessToken(info))
+                .accessToken(jwtUtil.createAccessToken(info))
+                .refreshToken(jwtUtil.createRefreshToken(info))
                 .build();
     }
 

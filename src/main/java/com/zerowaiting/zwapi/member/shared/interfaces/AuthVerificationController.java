@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.member.shared.interfaces;
 
+import com.zerowaiting.zwapi.global.util.identity.Identity;
 import com.zerowaiting.zwapi.member.manager.dto.SignUpRequest;
 import com.zerowaiting.zwapi.member.shared.applications.AuthVerificationService;
 import com.zerowaiting.zwapi.member.shared.dto.duplication.EmailRequest;
@@ -11,15 +12,24 @@ import com.zerowaiting.zwapi.member.shared.dto.password.CodeRequest;
 import com.zerowaiting.zwapi.member.shared.dto.password.SetPasswordRequest;
 import com.zerowaiting.zwapi.member.shared.dto.password.TokenResponse;
 import com.zerowaiting.zwapi.member.shared.dto.sign.SignWithdrawalRequest;
+import com.zerowaiting.zwapi.member.shared.dto.sign.TokenGetterRequest;
+import com.zerowaiting.zwapi.member.shared.dto.sign.TokenGetterResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
 
 @RestController
 @RequestMapping("/api/members")
 @RequiredArgsConstructor
 public class AuthVerificationController {
     private final AuthVerificationService authVerificationService;
+
+    @PostMapping("/access-token")
+    @ResponseStatus TokenGetterResponse getTokens(TokenGetterRequest request) {
+        return authVerificationService.getTokens(request.getRefreshToken());
+    }
 
     @PostMapping("/")
     @ResponseStatus(HttpStatus.NO_CONTENT)

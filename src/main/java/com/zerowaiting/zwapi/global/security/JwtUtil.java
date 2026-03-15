@@ -18,14 +18,18 @@ public class JwtUtil {
 
     private final SecretKey key;
     private final long accessTokenExpTime;
+    private final long refreshTokenExpTime;
 
     public JwtUtil(
             @Value("${jwt.secret}") String secretKey,
-            @Value("${jwt.expiration}") long accessTokenExpTime
+            @Value("${jwt.access.expiration}") long accessTokenExpTime,
+            @Value("${jwt.refresh.expiration}") long refreshTokenExpTime
+
     ) {
         byte[] keyBytes = Decoders.BASE64.decode(secretKey);
         this.key = Keys.hmacShaKeyFor(keyBytes);
         this.accessTokenExpTime = accessTokenExpTime;
+        this.refreshTokenExpTime = refreshTokenExpTime;
     }
 
     /**
@@ -35,6 +39,10 @@ public class JwtUtil {
      */
     public String createAccessToken(CustomUserInfoDto info) {
         return createToken(info, accessTokenExpTime);
+    }
+
+    public String createRefreshToken(CustomUserInfoDto info) {
+        return createToken(info, refreshTokenExpTime);
     }
 
     /**

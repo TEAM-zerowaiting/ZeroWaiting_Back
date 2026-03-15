@@ -38,6 +38,9 @@ public class Admin {
     @Column(nullable = false)
     private RoleType role = RoleType.ROLE_ADMIN;
 
+    @Column(name = "admin_refresh_token")
+    private String refreshToken;
+
     @CreatedDate
     @Column(nullable = false)
     private LocalDateTime createdAt;

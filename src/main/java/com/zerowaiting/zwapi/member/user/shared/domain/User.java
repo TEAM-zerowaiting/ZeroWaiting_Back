@@ -44,6 +44,9 @@ public class User {
     @Column(nullable = false)
     private RoleType role = RoleType.ROLE_USER;
 
+    @Column(name = "user_refresh_token")
+    private String refreshToken;
+
     @CreatedDate
     @Column(nullable = false)
     private LocalDateTime createdAt;

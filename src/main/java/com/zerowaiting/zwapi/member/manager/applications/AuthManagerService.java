@@ -117,7 +117,7 @@ public class AuthManagerService {
     }
 
     @Transactional
-    public SignInResponse getJwtToken(SignInRequest request) {
+    public SignInResponse getManagerToken(SignInRequest request) {
         Manager manager = authManagerRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new NotFoundException("이메일이 일치하지 않습니다."));
         String requestPassword = request.getPassword();
@@ -143,7 +143,8 @@ public class AuthManagerService {
 
         return SignInResponse.builder()
                 .role(RoleType.ROLE_MANAGER)
-                .jwtToken(jwtUtil.createAccessToken(info))
+                .accessToken(jwtUtil.createAccessToken(info))
+                .refreshToken(jwtUtil.createRefreshToken(info))
                 .storeId(store.getId())
                 .build();
     }

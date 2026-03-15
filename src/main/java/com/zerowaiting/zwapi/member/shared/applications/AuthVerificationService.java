@@ -4,10 +4,13 @@ import com.zerowaiting.zwapi.global.enums.RoleType;
 import com.zerowaiting.zwapi.global.exception.BadRequestException;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.exception.NotMatchedException;
+import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.global.security.CustomUserDetails;
 import com.zerowaiting.zwapi.global.security.JwtUtil;
 import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
 import com.zerowaiting.zwapi.global.redis.RedisService;
+import com.zerowaiting.zwapi.global.util.identity.Identity;
+import com.zerowaiting.zwapi.member.admin.Admin;
 import com.zerowaiting.zwapi.member.admin.AdminRepository;
 import com.zerowaiting.zwapi.member.manager.domain.Manager;
 import com.zerowaiting.zwapi.member.manager.domain.ManagerPassword;
@@ -17,6 +20,7 @@ import com.zerowaiting.zwapi.member.shared.dto.duplication.PhoneRequest;
 import com.zerowaiting.zwapi.member.shared.dto.email.EmailFinderRequest;
 import com.zerowaiting.zwapi.member.shared.dto.password.CodeRequest;
 import com.zerowaiting.zwapi.member.shared.dto.password.SetPasswordRequest;
+import com.zerowaiting.zwapi.member.shared.dto.sign.TokenGetterResponse;
 import com.zerowaiting.zwapi.member.user.auth.domain.UserPassword;
 import com.zerowaiting.zwapi.member.user.auth.infrasturcture.AuthUserPWRepository;
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
@@ -33,8 +37,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 import static com.zerowaiting.zwapi.global.enums.RoleType.ROLE_USER;
+import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
 
 @Service
 @RequiredArgsConstructor
@@ -51,6 +58,53 @@ public class AuthVerificationService {
 
     @Value("${spring.data.redis.timeout}")
     private Long REDIS_TIMEOUT;
+
+    @Transactional
+    public TokenGetterResponse getTokens(String refreshToken) {
+        Identity identity = getIdentityInfo();
+
+        return switch (identity.getRole()) {
+            case ROLE_ADMIN -> {
+                Admin admin = adminRepository.findById(identity.getId())
+                        .orElseThrow(() -> new NotFoundException("사용자가 없습니다."));
+                yield processTokenRefresh(admin, Admin::getRefreshToken, Admin::setRefreshToken, refreshToken);
+            }
+            case ROLE_MANAGER -> {
+                Manager manager = authManagerRepository.findById(identity.getId())
+                        .orElseThrow(() -> new NotFoundException("사용자가 없습니다."));
+                yield processTokenRefresh(manager, Manager::getRefreshToken, Manager::setRefreshToken, refreshToken);
+            }
+            case ROLE_USER -> {
+                User user = userRepository.findById(identity.getId())
+                        .orElseThrow(() -> new NotFoundException("사용자가 없습니다."));
+                yield processTokenRefresh(user, User::getRefreshToken, User::setRefreshToken, refreshToken);
+            }
+            default -> throw new UnauthorizedException("알 수 없는 권한입니다.");
+        };
+    }
+
+    private <T> TokenGetterResponse processTokenRefresh(
+            T entity,
+            Function<T, String> tokenGetter,
+            BiConsumer<T, String> tokenSetter,
+            String clientRefreshToken) {
+
+        String savedRefreshToken = tokenGetter.apply(entity);
+
+        if (!clientRefreshToken.equals(savedRefreshToken)) {
+            throw new UnauthorizedException("토큰 정보가 일치하지 않습니다. 다시 로그인해주세요.");
+        }
+
+        CustomUserInfoDto info = modelMapper.map(entity, CustomUserInfoDto.class);
+        String newRefreshToken = jwtUtil.createRefreshToken(info);
+
+        tokenSetter.accept(entity, newRefreshToken);
+
+        return TokenGetterResponse.builder()
+                .accessToken(jwtUtil.createAccessToken(info))
+                .refreshToken(newRefreshToken)
+                .build();
+    }
 
 
     @Transactional
