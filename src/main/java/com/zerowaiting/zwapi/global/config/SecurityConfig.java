@@ -44,7 +44,7 @@ public class SecurityConfig {
     public SecurityFilterChain apiFilterChain(HttpSecurity http) throws Exception {
         // CSRF, CORS
         http.csrf(AbstractHttpConfigurer::disable); // JWT 토큰을 발행하여 인증 할 것이기 때문 CSRF 토큰 검증은 불필요
-        http.cors((cors) -> cors.configurationSource(apiConfigurationSource()));
+        http.cors(cors -> cors.configurationSource(apiConfigurationSource()));
 
         // 세션 관리 상태 없음으로 구성, Spring Security가 세선 생성 or 사용 X
         http.sessionManagement(sessionManagement -> sessionManagement.sessionCreationPolicy(

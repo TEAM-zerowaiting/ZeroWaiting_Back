@@ -18,7 +18,7 @@ public class AdminController {
     @PostMapping
     @ResponseStatus(HttpStatus.OK)
     public SignInResponse adminSignIn(SignInRequest request) {
-        return adminService.getJwtToken(request);
+        return adminService.getAdminToken(request);
     }
 
     @GetMapping("/managers/pending-list")

@@ -32,6 +32,6 @@ public class AuthManagerController {
     @PostMapping("/auth/login/manager")
     @ResponseStatus(HttpStatus.OK)
     public SignInResponse signInManager(@RequestBody SignInRequest request) {
-        return this.authManagerService.getJwtToken(request);
+        return this.authManagerService.getManagerToken(request);
     }
 }

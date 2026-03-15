@@ -29,6 +29,6 @@ public class AuthUserController {
     @PostMapping("/auth/login/user")
     @ResponseStatus(HttpStatus.OK)
     public SignInResponse signInUser(@RequestBody SignInRequest request) {
-        return this.authUserService.getJwtToken(request);
+        return this.authUserService.getUserToken(request);
     }
 }
