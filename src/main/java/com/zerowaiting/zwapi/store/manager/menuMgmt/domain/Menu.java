@@ -59,13 +59,13 @@ public class Menu
     @Column(name = "time_limit")
     private Integer timeLimit;
 
-//    @CreationTimestamp
-//    @Column(name = "created_at", nullable = false, updatable = false)
-//    private LocalDateTime createAt;
-//
-//    @UpdateTimestamp
-//    @Column(name = "updated_at", nullable = false)
-//    private LocalDateTime updateAt;
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updateAt;
 
     public void update(String dishCategory, String classification, String name, Integer price,
                        String imgName, String imgPath, boolean signatureDish,
