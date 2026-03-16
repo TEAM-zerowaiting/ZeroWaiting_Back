@@ -37,6 +37,8 @@ dependencies {
 
 	implementation 'org.json:json:20240303'
 
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+
 	// mongoDB
 	implementation 'org.springframework.boot:spring-boot-starter-mongodb'
 	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
