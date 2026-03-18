@@ -64,5 +64,8 @@ public class Reservation {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-
+    public void updateStatus(ReservationStatus status, String statusReason) {
+        this.status = status;
+        this.statusReason = statusReason;
+    }
 }

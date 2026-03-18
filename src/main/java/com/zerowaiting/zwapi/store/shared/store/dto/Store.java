@@ -4,9 +4,8 @@ package com.zerowaiting.zwapi.store.shared.store.dto;
 //import lombok.*;
 //import org.hibernate.annotations.CreationTimestamp;
 //import org.hibernate.annotations.UpdateTimestamp;
-//
 //import java.time.LocalDateTime;
-//
+
 //@Entity
 //@Getter
 //@NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -14,7 +13,7 @@ package com.zerowaiting.zwapi.store.shared.store.dto;
 //@Builder
 //@Table(name="store")
 public class Store {
-//
+
 //    @Id
 //    // 💡 AUTO_INCREMENT 설정: GenerationType.IDENTITY가 DB의 Auto Increment를 의미합니다.
 //    @GeneratedValue(strategy = GenerationType.IDENTITY)
