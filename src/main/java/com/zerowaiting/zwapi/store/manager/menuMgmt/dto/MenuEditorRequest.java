@@ -1,6 +1,6 @@
 package com.zerowaiting.zwapi.store.manager.menuMgmt.dto;
 
-import com.zerowaiting.zwapi.store.manager.menuMgmt.domain.Menu;
+import com.zerowaiting.zwapi.store.shared.menu.dto.Menu;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

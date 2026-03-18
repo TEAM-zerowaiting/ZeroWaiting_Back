@@ -1,7 +1,7 @@
 package com.zerowaiting.zwapi.store.manager.menuMgmt;
 
-import com.zerowaiting.zwapi.store.manager.menuMgmt.domain.Menu;
 import org.springframework.data.jpa.repository.JpaRepository;
+import com.zerowaiting.zwapi.store.shared.menu.dto.Menu;
 
 import java.util.List;
 

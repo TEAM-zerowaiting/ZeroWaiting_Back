@@ -1,7 +1,9 @@
 package com.zerowaiting.zwapi.store.manager.menuMgmt;
 
-import com.zerowaiting.zwapi.store.manager.menuMgmt.domain.Menu;
+
+import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuAdderRequest;
 import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuEditorRequest;
+import com.zerowaiting.zwapi.store.shared.menu.dto.Menu;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,8 +16,9 @@ import java.util.List;
 public class MenuMgmtService {
     private final MenuRepository menuRepository;
 
-    //등록
-    public Long registerMenu(Menu menu) {
+    public Long registerMenu(Long storeId, MenuAdderRequest menuAdderRequest) {
+        Menu menu = menuAdderRequest.toEntity(storeId);
+
         Menu savedMenu = menuRepository.save(menu);
         return savedMenu.getId();
     }

@@ -1,6 +1,7 @@
 package com.zerowaiting.zwapi.reservation.shared.domain;
 
-import com.zerowaiting.zwapi.store.manager.menuMgmt.domain.Menu;
+
+import com.zerowaiting.zwapi.store.shared.menu.dto.Menu;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
