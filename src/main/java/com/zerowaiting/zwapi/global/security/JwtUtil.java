@@ -68,6 +68,7 @@ public class JwtUtil {
         // 2. 조건에 따른 추가 설정
         if (info.getRole() != null) {
             builder.claim("role", info.getRole().getCode());
+            System.out.println("info.getRole().getCode()" + info.getRole().getCode());
         }
 
         // 3. 최종 빌드 및 반환
