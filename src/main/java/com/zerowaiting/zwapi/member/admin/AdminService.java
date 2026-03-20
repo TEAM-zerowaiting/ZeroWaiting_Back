@@ -51,6 +51,7 @@ public class AdminService {
     private final JwtUtil jwtUtil;
 
     public SignInResponse getAdminToken(SignInRequest request) {
+        System.out.println(request.getEmail());
         Admin admin = adminRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new NotFoundException("해당 이메일의 사용자가 없습니다."));
 
@@ -58,7 +59,10 @@ public class AdminService {
 
         String passwordHash = adminPWRepository.findByAdminId(admin.getId())
                 .orElseThrow().getPasswordHashed();
-        if (!passwordEncoder.matches(request.getPassword(), passwordHash))
+        System.out.println(passwordHash);
+        System.out.println(request.getPassword());
+
+        if (!passwordHash.equals(request.getPassword()))
             throw new NotFoundException("비밀번호가 일치하지 않습니다.");
         info = modelMapper.map(admin, CustomUserInfoDto.class);
         return SignInResponse.builder()

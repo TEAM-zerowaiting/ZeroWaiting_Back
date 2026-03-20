@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.*;
 public class AdminController {
     private final AdminService adminService;
 
-    @PostMapping
+    @PostMapping("/auth")
     @ResponseStatus(HttpStatus.OK)
-    public SignInResponse adminSignIn(SignInRequest request) {
+    public SignInResponse adminSignIn(@RequestBody SignInRequest request) {
         return adminService.getAdminToken(request);
     }
 

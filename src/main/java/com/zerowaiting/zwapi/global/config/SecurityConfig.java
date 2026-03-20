@@ -30,7 +30,8 @@ public class SecurityConfig {
     private static final String[] AUTH_WHITELIST = {
             "/api/members", "/api/auth", "/api/email",
             "/api/members/**", "/api/auth/**", "/api/email/**",
-            "/error", "/userImages/**"
+            "/error", "/userImages/**", "/api/admin/**",
+            "/favicon.ico"
     };
 
     @Bean

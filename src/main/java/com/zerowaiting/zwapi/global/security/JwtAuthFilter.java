@@ -31,6 +31,8 @@ public class JwtAuthFilter extends OncePerRequestFilter { // -> 한 번만 체�
             @NonNull FilterChain filterChain)
             throws ServletException, IOException {
         String authorizationHeader = request.getHeader("Authorization");
+// 예외를 응답으로 내보내기 직전에 아래 로그를 추가해 보세요.
+        System.out.println("🚨 찔러본 불청객 주소: " + request.getRequestURI() + " / IP: " + request.getRemoteAddr());
 
         // JWT가 헤더에 있는 경우
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
