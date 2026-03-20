@@ -21,6 +21,7 @@ public class AuthManagerController {
     public void createManager(
             @RequestPart("img") MultipartFile img,
             @Valid @RequestPart("request") SignUpRequest request) {
+        System.out.println("0");
         authManagerService.managerSignUp(img, request);
     }
 

@@ -49,6 +49,8 @@ public class AuthManagerService {
 
     @Transactional
     public void managerSignUp(MultipartFile img, SignUpRequest request) {
+        System.out.println("1");
+
         String encodedPassword;
         BusinessDeclarationDto dtoBD = request.getBusinessDeclaration();
 
