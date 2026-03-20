@@ -50,7 +50,7 @@ public class AuthVerificationController {
     // 폰 번호 중복검사
     @GetMapping("/phone-exists")
     @ResponseStatus(HttpStatus.OK)
-    public Response checkExistPhoneNumber(@RequestBody PhoneRequest request) {
+    public Response checkExistPhoneNumber(@ModelAttribute PhoneRequest request) {
         return Response.builder()
                 .exists(authVerificationService.existPhoneNumber(request))
                 .build();
