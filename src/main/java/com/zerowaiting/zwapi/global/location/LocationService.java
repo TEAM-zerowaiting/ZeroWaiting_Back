@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 
 @Service
 public class LocationService {
-    @Value("{kakao.rest.api.key}")
+    @Value("${kakao.rest.api.key}")
     private String KAKAO_API_KEY;
 
     public GeoJsonPoint getPoint(String address) {
