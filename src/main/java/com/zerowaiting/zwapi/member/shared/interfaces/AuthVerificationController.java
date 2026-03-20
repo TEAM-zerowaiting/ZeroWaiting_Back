@@ -41,7 +41,7 @@ public class AuthVerificationController {
     // 이메일 중복 검사
     @GetMapping("/email-exists")
     @ResponseStatus(HttpStatus.OK)
-    public Response checkExistEmail(@RequestParam EmailRequest request) {
+    public Response checkExistEmail(@ModelAttribute EmailRequest request) {
         return Response.builder()
                 .exists(authVerificationService.existEmail(request.getEmail()))
                 .build();
@@ -50,7 +50,7 @@ public class AuthVerificationController {
     // 폰 번호 중복검사
     @GetMapping("/phone-exists")
     @ResponseStatus(HttpStatus.OK)
-    public Response checkExistPhoneNumber(@ModelAttribute PhoneRequest request) {
+    public Response checkExistPhoneNumber(@RequestBody PhoneRequest request) {
         return Response.builder()
                 .exists(authVerificationService.existPhoneNumber(request))
                 .build();
