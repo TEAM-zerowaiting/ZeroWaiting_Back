@@ -1,6 +1,8 @@
 package com.zerowaiting.zwapi.global.security;
 
 import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
+import com.zerowaiting.zwapi.member.admin.Admin;
+import com.zerowaiting.zwapi.member.admin.AdminRepository;
 import com.zerowaiting.zwapi.member.manager.domain.Manager;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerRepository;
 import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
@@ -22,6 +24,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     private static final String NOT_EXIST_USER = "해당하는 유저가 없습니다.";
     private final AuthManagerRepository authManagerRepository;
     private final UserRepository authUserRepository;
+    private final AdminRepository adminRepository;
     private final ModelMapper modelMapper;
 
     @Override
@@ -31,8 +34,9 @@ public class CustomUserDetailsService implements UserDetailsService {
         Long lId = Long.parseLong(id);
         Optional<Manager> manager = authManagerRepository.findById(lId);
         Optional<User> user = authUserRepository.findById(lId);
+        Optional<Admin> admin = adminRepository.findById(lId);
 
-        if (user.isEmpty() && manager.isEmpty()) throw new UsernameNotFoundException(NOT_EXIST_USER);
+        if (user.isEmpty() && manager.isEmpty() && admin.isEmpty()) throw new UsernameNotFoundException(NOT_EXIST_USER);
 
         CustomUserInfoDto dto;
         if (manager.isPresent()) dto = modelMapper.map(manager, CustomUserInfoDto.class);
