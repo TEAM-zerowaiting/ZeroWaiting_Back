@@ -65,6 +65,7 @@ public class AdminService {
         if (!passwordHash.equals(request.getPassword()))
             throw new NotFoundException("비밀번호가 일치하지 않습니다.");
         info = modelMapper.map(admin, CustomUserInfoDto.class);
+        System.out.println("info.  " + info);
         return SignInResponse.builder()
                 .role(RoleType.ROLE_ADMIN)
                 .accessToken(jwtUtil.createAccessToken(info))
