@@ -41,7 +41,7 @@ public class AuthVerificationController {
     // 이메일 중복 검사
     @GetMapping("/email-exists")
     @ResponseStatus(HttpStatus.OK)
-    public Response checkExistEmail(@RequestBody EmailRequest request) {
+    public Response checkExistEmail(@RequestParam EmailRequest request) {
         return Response.builder()
                 .exists(authVerificationService.existEmail(request.getEmail()))
                 .build();
