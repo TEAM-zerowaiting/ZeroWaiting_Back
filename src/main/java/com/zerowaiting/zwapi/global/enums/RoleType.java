@@ -7,9 +7,9 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum RoleType {
-    ROLE_USER("USER", "일반 사용자"),
-    ROLE_MANAGER("MANAGER", "사장님"),
-    ROLE_ADMIN("ADMIN", "관리자");
+    ROLE_USER("ROLE_USER", "일반 사용자"),
+    ROLE_MANAGER("ROLE_MANAGER", "사장님"),
+    ROLE_ADMIN("ROLE_ADMIN", "관리자");
 
     private final String code;
     private final String displayName;
