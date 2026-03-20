@@ -19,8 +19,8 @@ public class AuthManagerController {
     @PostMapping("/manager")
     @ResponseStatus(HttpStatus.CREATED)
     public void createManager(
-            @RequestPart MultipartFile img,
-            @Valid @RequestPart SignUpRequest request) {
+            @RequestPart("img") MultipartFile img,
+            @Valid @RequestPart("request") SignUpRequest request) {
         authManagerService.managerSignUp(img, request);
     }
 
