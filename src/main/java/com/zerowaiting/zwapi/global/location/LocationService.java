@@ -26,6 +26,7 @@ public class LocationService {
         try {
             URL url = URI.create(api).toURL();
             HttpsURLConnection http = (HttpsURLConnection) url.openConnection();
+            System.out.println("KAKAO_API_KEY " + KAKAO_API_KEY);
             http.setRequestProperty("Authorization", "KakaoAK " + KAKAO_API_KEY);
             http.setRequestMethod("GET");
 
