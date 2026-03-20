@@ -28,6 +28,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -46,10 +47,10 @@ public class AdminService {
     private final AuthBusiDeclarRepository authBusiDeclarRepository;
     private final AuthAccountRepository authAccountRepository;
     private final StoreRepository storeRepository;
-    private final PasswordEncoder passwordEncoder;
     private final ModelMapper modelMapper;
     private final JwtUtil jwtUtil;
 
+    @Transactional
     public SignInResponse getAdminToken(SignInRequest request) {
         System.out.println(request.getEmail());
         Admin admin = adminRepository.findByEmail(request.getEmail())
@@ -135,7 +136,7 @@ public class AdminService {
                 .build();
     }
 
-
+    @Transactional
     public void changeApprovement(ManagerApproveRequest request) {
         Identity identity = getIdentityInfo();
 
@@ -162,6 +163,7 @@ public class AdminService {
         storeMgmtService.createStoreLocation(savedStore.getId(), point.getX(), point.getY());
     }
 
+    @Transactional
     public void changeRejecting(ManagerRejectRequest request) {
         Identity identity = getIdentityInfo();
 
