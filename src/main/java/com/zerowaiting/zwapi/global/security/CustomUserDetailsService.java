@@ -36,11 +36,17 @@ public class CustomUserDetailsService implements UserDetailsService {
         Optional<User> user = authUserRepository.findById(lId);
         Optional<Admin> admin = adminRepository.findById(lId);
 
-        if (user.isEmpty() && manager.isEmpty() && admin.isEmpty()) throw new UsernameNotFoundException(NOT_EXIST_USER);
+        if (user.isEmpty() && manager.isEmpty() && admin.isEmpty())
+            throw new UsernameNotFoundException(NOT_EXIST_USER);
 
         CustomUserInfoDto dto;
-        if (manager.isPresent()) dto = modelMapper.map(manager, CustomUserInfoDto.class);
-        else dto = modelMapper.map(user, CustomUserInfoDto.class);
+        if (admin.isPresent()) {
+            dto = modelMapper.map(admin, CustomUserInfoDto.class);
+        } else if (manager.isPresent()) {
+            dto = modelMapper.map(manager, CustomUserInfoDto.class);
+        } else {
+            dto = modelMapper.map(user, CustomUserInfoDto.class);
+        }
 
         return new CustomUserDetails(dto);
     }
