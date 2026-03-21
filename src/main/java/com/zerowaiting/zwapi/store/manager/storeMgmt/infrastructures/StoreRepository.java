@@ -7,4 +7,5 @@ import java.util.Optional;
 
 public interface StoreRepository extends JpaRepository<Store, Long> {
     Optional<Store> findByManagerId(Long id);
+    Boolean existsStoreByName(String businessName);
 }

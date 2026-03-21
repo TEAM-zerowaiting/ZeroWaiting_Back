@@ -3,6 +3,7 @@ package com.zerowaiting.zwapi.member.admin;
 import com.zerowaiting.zwapi.global.enums.ManagerStatus;
 import com.zerowaiting.zwapi.global.enums.RoleType;
 import com.zerowaiting.zwapi.global.exception.BadRequestException;
+import com.zerowaiting.zwapi.global.exception.DuplicateException;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.global.location.LocationService;
@@ -52,7 +53,6 @@ public class AdminService {
 
     @Transactional
     public SignInResponse getAdminToken(SignInRequest request) {
-        System.out.println(request.getEmail());
         Admin admin = adminRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new NotFoundException("해당 이메일의 사용자가 없습니다."));
 
@@ -60,13 +60,10 @@ public class AdminService {
 
         String passwordHash = adminPWRepository.findByAdminId(admin.getId())
                 .orElseThrow().getPasswordHashed();
-        System.out.println(passwordHash);
-        System.out.println(request.getPassword());
 
         if (!passwordHash.equals(request.getPassword()))
             throw new NotFoundException("비밀번호가 일치하지 않습니다.");
         info = modelMapper.map(admin, CustomUserInfoDto.class);
-        System.out.println("info.  " + info);
         return SignInResponse.builder()
                 .role(RoleType.ROLE_ADMIN)
                 .accessToken(jwtUtil.createAccessToken(info))
@@ -151,16 +148,24 @@ public class AdminService {
 
         manager.setStatus(ManagerStatus.APPROVED);
 
+        if (storeRepository.existsStoreByName(businessDeclaration.getBusinessName())) {
+            throw new DuplicateException("이미 존재하는 상호명입니다.");
+        }
+
         Store newStore = Store.builder()
                 .manager(manager)
                 .name(businessDeclaration.getBusinessName())
                 .address(businessDeclaration.getRegisteredAddress())
                 .build();
 
-        Store savedStore = storeRepository.save(newStore);
-
         GeoJsonPoint point = locationService.getPoint(businessDeclaration.getRegisteredAddress());
-        storeMgmtService.createStoreLocation(savedStore.getId(), point.getX(), point.getY());
+
+        if (point != null) {
+            Store savedStore = storeRepository.save(newStore);
+            storeMgmtService.createStoreLocation(savedStore.getId(), point.getX(), point.getY());
+        } else {
+            System.out.println("위경도 값을 찾을 수 없습니다.");
+        }
     }
 
     @Transactional
