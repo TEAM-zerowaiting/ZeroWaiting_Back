@@ -1,6 +1,7 @@
 package com.zerowaiting.zwapi.global.location;
 
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
 import org.springframework.http.HttpEntity;
@@ -32,22 +33,9 @@ public class LocationService {
     public GeoJsonPoint getPoint(String address) {
         try {
             String normalizedAddress = normalizeAddress(address);
-            String addr = URLEncoder.encode(normalizedAddress, StandardCharsets.UTF_8)
-                    .replace("+", "%20"); // ← 추가
+            String url = getString(normalizedAddress);
 
-            String url = "https://api.vworld.kr/req/address"
-                    + "?service=address"
-                    + "&request=getcoord"
-                    + "&version=2.0"
-                    + "&crs=epsg:4326"
-                    + "&address=" + addr
-                    + "&refine=true"
-                    + "&simple=false"
-                    + "&format=json"
-                    + "&type=road"
-                    + "&key=" + V_WORLD_API_KEY;
-
-            url = "https://api.vworld.kr/req/address?service=address&request=getcoord&version=2.0&crs=epsg:4326&address=서울특별시+강남구+테헤란로+152&refine=true&simple=false&format=json&type=road&key=1A8C490D-A403-3D81-A721-C949D5FE4A03";
+            // url = "https://api.vworld.kr/req/address?service=address&request=getcoord&version=2.0&crs=epsg:4326&address=서울특별시+강남구+테헤란로+152&refine=true&simple=false&format=json&type=road&key=1A8C490D-A403-3D81-A721-C949D5FE4A03";
 
             System.out.println("요청 URL: " + url); // ← 찍어보기
 
@@ -70,6 +58,22 @@ public class LocationService {
         } catch (Exception e) {
             throw new RuntimeException("좌표 변환 중 오류 발생", e);
         }
+    }
+
+    private @NonNull String getString(String normalizedAddress) {
+        String addr = normalizedAddress.replace(" ", "+");
+
+        return "https://api.vworld.kr/req/address"
+                + "?service=address"
+                + "&request=getcoord"
+                + "&version=2.0"
+                + "&crs=epsg:4326"
+                + "&address=" + addr
+                + "&refine=true"
+                + "&simple=false"
+                + "&format=json"
+                + "&type=road"
+                + "&key=" + V_WORLD_API_KEY;
     }
 
     private String normalizeAddress(String address) {
