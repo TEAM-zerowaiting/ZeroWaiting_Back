@@ -39,24 +39,23 @@ public class JwtAuthFilter extends OncePerRequestFilter { // -> 한 번만 체�
             String token = authorizationHeader.substring(7);
 
             try {
-                // JWT 유효성 검증
                 if (jwtUtil.validateToken(token)) {
                     Long id = jwtUtil.getUserId(token);
-
                     UserDetails userDetails = customUserDetailsService.loadUserByUsername(id.toString());
-
-                    // UserDetails, Password, Role -> 접근권한 인증 Token
-                    UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken =
+                    UsernamePasswordAuthenticationToken auth =
                             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-
-                    // 현재 Request의 Security Context에 접근권한 설정
-                    SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                } else {
+                    // 토큰은 있는데 validateToken이 false → 즉시 401
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
+                    return; // ← 필터 체인 중단
                 }
             } catch (Exception e) {
                 logger.info("토큰이 유효하지 않습니다.");
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
+                return; // ← 필터 체인 중단
             }
         }
-
         filterChain.doFilter(request, response);
     }
 }
