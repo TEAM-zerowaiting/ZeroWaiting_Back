@@ -79,7 +79,7 @@ public class BusinessDeclaration implements MainImageable {
     @Column(nullable = false)
     private String imgPath;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String businessNumber;
 
     @CreatedDate
