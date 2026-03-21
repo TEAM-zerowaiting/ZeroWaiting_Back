@@ -56,6 +56,8 @@ public class AuthManagerService {
             throw new DuplicateException("이미 가입된 메일입니다.");
 
         // 중복된 휴대폰 번호 로직 추가
+        if (authManagerRepository.existsManagerByPhoneNumber(request.getPhoneNumber()))
+            throw new DuplicateException("이미 가입된 전화번호 입니다.");
 
         if (authBusiDeclarRepository.existsByRegisteredAddressAndBusinessNumber(
                 dtoBD.getRegisteredAddress(), dtoBD.getBusinessNumber())) {
