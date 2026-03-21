@@ -185,10 +185,6 @@ public class AuthVerificationService {
      * @return : token
      */
     public String verifyCode(CodeRequest request) {
-        System.out.println();
-        System.out.println();System.out.println();System.out.println();System.out.println();System.out.println();System.out.println();
-        System.out.println(request.getEmail());
-        System.out.println(request.getCode());
         if (request.getCode().equals(redisService.getValues(request.getEmail()))) {
 
             CustomUserInfoDto info = modelMapper.map(request, CustomUserInfoDto.class);
@@ -203,7 +199,6 @@ public class AuthVerificationService {
 
     @Transactional
     public void resetPassword(SetPasswordRequest request) {
-        System.out.println(request.getNewPassword());
         String email = redisService.getValues(request.getResetToken());
         String encodedPassword = passwordEncoder.encode(request.getNewPassword());
         Optional<Manager> manager = authManagerRepository.findByEmail(email);

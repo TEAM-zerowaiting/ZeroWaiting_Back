@@ -7,6 +7,7 @@ import com.zerowaiting.zwapi.member.shared.dto.sign.SignInRequest;
 import com.zerowaiting.zwapi.member.shared.dto.sign.SignInResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -29,13 +30,13 @@ public class AdminController {
 
     @PostMapping("/manager/approvement")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void getPendingManagerList(@RequestBody ManagerApproveRequest request) {
+    public void updateManagerApprove(@RequestBody ManagerApproveRequest request) {
         adminService.changeApprovement(request);
     }
 
     @PostMapping("/managers/rejecting")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void getPendingManagerList(@RequestBody ManagerRejectRequest request) {
+    public void updateManagerReject(@RequestBody ManagerRejectRequest request) {
         adminService.changeRejecting(request);
     }
 }

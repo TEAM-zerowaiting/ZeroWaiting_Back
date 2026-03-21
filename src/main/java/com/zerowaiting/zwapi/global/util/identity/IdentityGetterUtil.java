@@ -1,6 +1,7 @@
 package com.zerowaiting.zwapi.global.util.identity;
 
 import com.zerowaiting.zwapi.global.enums.RoleType;
+import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.global.security.CustomUserDetails;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -25,6 +26,10 @@ public class IdentityGetterUtil {
                 .map(GrantedAuthority::getAuthority)
                 .findFirst()
                 .orElse("");
+
+        if ("ROLE_ANONYMOUS".equals(roleCode)) {
+            throw new UnauthorizedException("로그인이 필요합니다.");
+        }
 
         return Identity.builder().id(id).role(RoleType.valueOf(roleCode)).build();
     }
