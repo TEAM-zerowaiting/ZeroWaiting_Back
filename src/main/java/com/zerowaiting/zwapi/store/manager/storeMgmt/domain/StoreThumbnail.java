@@ -1,6 +1,5 @@
 package com.zerowaiting.zwapi.store.manager.storeMgmt.domain;
 
-import com.zerowaiting.zwapi.member.manager.domain.Manager;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,6 +29,9 @@ public class StoreThumbnail {
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "store_id", nullable = false)
     private Store store;
+
+    @Column(nullable = false)
+    private String imgName;
 
     @Column(unique = true, nullable = false)
     private String imgPath;

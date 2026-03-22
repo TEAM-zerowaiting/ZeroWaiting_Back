@@ -1,5 +1,7 @@
 package com.zerowaiting.zwapi.global.util.img;
 
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreThumbnailRepository;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -144,17 +146,17 @@ public class ImgStore {
         return imgDataList;
     }
 
-    public <T> void updateSubFilesDB(
-            List<T> updateTargetList,              // 기존 엔티티 목록
-            List<T> deleteList,
-            List<String[]> savedNamesAndPaths,
-            BiFunction<T, String[], T> entityUpdater,  // 기존 엔티티 + 새 값 -> 수정된 엔티티
-            JpaRepository<T, Long> repository
+    public <E, I> void updateSubFilesDB(
+            List<E> updateTargetList,              // 기존 엔티티 목록
+            List<E> deleteList,
+            List<I> imgDataList,
+            BiFunction<E, I, E> entityUpdater,  // 기존 엔티티 + 새 값 -> 수정된 엔티티
+            JpaRepository<E, Long> repository
     ) {
-        List<T> updatedList = new ArrayList<>();
+        List<E> updatedList = new ArrayList<>();
 
         for (int i = 0; i < updateTargetList.size(); i++) {
-            T updated = entityUpdater.apply(updateTargetList.get(i), savedNamesAndPaths.get(i));
+            E updated = entityUpdater.apply(updateTargetList.get(i), imgDataList.get(i));
             updatedList.add(updated);
         }
 
