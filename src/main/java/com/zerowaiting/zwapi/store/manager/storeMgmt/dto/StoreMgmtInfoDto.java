@@ -18,7 +18,7 @@ public class StoreMgmtInfoDto {
     private String intro;
     private String explanation;
     private String phoneNumber;
-    private StoreCategory category;
+    private String category;
     private String note;
     private String closeDate;
     private Boolean isActive;

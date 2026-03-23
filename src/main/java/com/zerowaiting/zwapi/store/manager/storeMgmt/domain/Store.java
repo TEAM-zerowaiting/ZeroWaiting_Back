@@ -51,7 +51,7 @@ public class Store {
     private String phoneNumber;
 
     @Column(name = "store_category")
-    private StoreCategory category;
+    private String category;
 
     @Column(name = "store_note")
     private String note;
