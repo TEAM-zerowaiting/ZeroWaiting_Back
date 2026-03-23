@@ -72,7 +72,7 @@ public class MenuMgmtService {
         Menu menu = menuRepository.findById(menuId)
                 .orElseThrow(() -> new NotFoundException("메뉴가 존재하지 않습니다."));
 
-        if (!store.getId().equals(menu.getStoreId()))
+        if (!store.equals(menu.getStore()))
             throw new UnauthorizedException("해당 가게 관리에 대한 권한이 없습니다.");
 
         return menu;
