@@ -1,6 +1,7 @@
 package com.zerowaiting.zwapi.reservation.shared.domain;
 
-import com.zerowaiting.zwapi.store.shared.store.dto.Store;
+import com.zerowaiting.zwapi.member.user.shared.domain.User;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -20,17 +21,17 @@ public class Reservation {
     @Column(name = "reservation_id")
     private Long id;
 
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "store_id", nullable = false)
-//    private Store store;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "store_id", nullable = false)
+    private Store store;
 
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "user_id", nullable = false)
-//    private User user;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "store_table_id", nullable = false)
-//    private Table table;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "store_table_id", nullable = false)
+    private Table table;
 
     @Column(name = "reserve_date_time", nullable = false)
     private LocalDateTime dateTime;

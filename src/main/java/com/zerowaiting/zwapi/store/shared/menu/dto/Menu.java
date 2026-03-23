@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.store.shared.menu.dto;
 
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,8 +23,9 @@ public class Menu
     @Column(name = "menu_id")
     private Long id;
 
-    @Column(name = "store_id", nullable = false)
-    private Long storeId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "store_id", nullable = false)
+    private Store store;
 
     @Column(name = "menu_img_name")
     private String imgName;
