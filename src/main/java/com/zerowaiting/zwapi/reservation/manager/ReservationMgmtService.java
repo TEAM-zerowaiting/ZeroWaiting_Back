@@ -1,15 +1,14 @@
 package com.zerowaiting.zwapi.reservation.manager;
 
+import com.zerowaiting.zwapi.global.enums.ReservationStatus;
 import com.zerowaiting.zwapi.global.enums.RoleType;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
 import com.zerowaiting.zwapi.reservation.manager.dto.ReservationResponse;
 import com.zerowaiting.zwapi.reservation.shared.domain.Reservation;
-import com.zerowaiting.zwapi.reservation.shared.domain.ReservationStatus;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
-import com.zerowaiting.zwapi.store.shared.menu.dto.Menu;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

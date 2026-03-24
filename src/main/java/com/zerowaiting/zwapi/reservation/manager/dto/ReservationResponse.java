@@ -1,7 +1,7 @@
 package com.zerowaiting.zwapi.reservation.manager.dto;
 
+import com.zerowaiting.zwapi.global.enums.ReservationStatus;
 import com.zerowaiting.zwapi.reservation.shared.domain.Reservation;
-import com.zerowaiting.zwapi.reservation.shared.domain.ReservationStatus;
 import lombok.Builder;
 import lombok.Getter;
 
