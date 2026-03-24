@@ -34,7 +34,7 @@ public class SubMallId {
     private Long subMallId;
 
     @CreatedDate
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedDate

@@ -40,7 +40,7 @@ public class Account {
     private String accountHolderName;
 
     @CreatedDate
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedDate

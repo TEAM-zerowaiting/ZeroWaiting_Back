@@ -34,7 +34,7 @@ public class StoreAmenity {
     private String amenity;
 
     @CreatedDate
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedDate

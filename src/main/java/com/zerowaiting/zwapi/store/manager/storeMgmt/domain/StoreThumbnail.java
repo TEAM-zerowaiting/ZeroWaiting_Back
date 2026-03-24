@@ -40,7 +40,7 @@ public class StoreThumbnail {
     private Integer imgOrder;
 
     @CreatedDate
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedDate

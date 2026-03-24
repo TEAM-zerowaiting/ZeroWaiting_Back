@@ -42,7 +42,7 @@ public class UserAgreementSettings {
     private Boolean agreedNotification;
 
     @CreatedDate
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedDate

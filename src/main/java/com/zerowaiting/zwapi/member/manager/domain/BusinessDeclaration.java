@@ -83,7 +83,7 @@ public class BusinessDeclaration implements MainImageable {
     private String businessNumber;
 
     @CreatedDate
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedDate
