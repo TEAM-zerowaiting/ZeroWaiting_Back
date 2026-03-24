@@ -1,4 +1,4 @@
 package com.zerowaiting.zwapi.store.shared.store.dto;
 
-public class StoreAmenities {
+public class StorePaymentMethodDto {
 }

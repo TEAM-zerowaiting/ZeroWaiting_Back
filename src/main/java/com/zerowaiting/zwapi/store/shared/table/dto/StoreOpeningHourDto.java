@@ -1,4 +1,4 @@
 package com.zerowaiting.zwapi.store.shared.table.dto;
 
-public class StoreOpeningHour {
+public class StoreOpeningHourDto {
 }

@@ -1,4 +1,4 @@
 package com.zerowaiting.zwapi.reservation.user.myTable.dto;
 
-public class Reservation {
+public class ProfileDto {
 }

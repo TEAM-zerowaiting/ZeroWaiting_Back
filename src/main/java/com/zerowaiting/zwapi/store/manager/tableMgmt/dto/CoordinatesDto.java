@@ -1,4 +1,4 @@
 package com.zerowaiting.zwapi.store.manager.tableMgmt.dto;
 
-public class StoreTable {
+public class CoordinatesDto {
 }

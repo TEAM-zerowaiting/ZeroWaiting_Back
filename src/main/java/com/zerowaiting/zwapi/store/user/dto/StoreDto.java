@@ -1,4 +1,4 @@
 package com.zerowaiting.zwapi.store.user.dto;
 
-public class DiscountEvent {
+public class StoreDto {
 }

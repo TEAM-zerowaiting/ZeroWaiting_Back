@@ -1,4 +1,4 @@
 package com.zerowaiting.zwapi.store.user.wish.dto;
 
-public class WishStore {
+public class WishStoreDto {
 }
