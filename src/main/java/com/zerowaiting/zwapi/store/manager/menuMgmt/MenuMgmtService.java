@@ -5,14 +5,19 @@ import com.zerowaiting.zwapi.global.enums.RoleType;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
+import com.zerowaiting.zwapi.global.util.img.ImgData;
+import com.zerowaiting.zwapi.global.util.img.ImgStore;
 import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuAdderRequest;
 import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuEditorRequest;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
-import com.zerowaiting.zwapi.store.shared.menu.dto.Menu;
+import com.zerowaiting.zwapi.store.shared.menu.domain.Menu;
+import com.zerowaiting.zwapi.store.shared.menu.dto.MenuDto;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -24,46 +29,57 @@ import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getI
 public class MenuMgmtService {
     private final MenuRepository menuRepository;
     private final StoreRepository storeRepository;
+    private ModelMapper modelMapper;
+    private ImgStore imgStore;
 
-    public Long registerMenu(Long storeId, MenuAdderRequest menuAdderRequest) {
+    @Transactional
+    public Long registerMenu(Long storeId, MultipartFile img, MenuAdderRequest menuAdderRequest) {
         checkAuthorizationByStoreId(storeId);
 
-        Menu menu = menuAdderRequest.toEntity(storeId);
+        ImgData imgInfo = imgStore.getStorageMainImgName(img);
+
+        Menu menu = modelMapper.map(menuAdderRequest, Menu.class);
+        menu.setImgName(imgInfo.getImgName());
+        menu.setImgPath(imgInfo.getImgPath());
 
         Menu savedMenu = menuRepository.save(menu);
         return savedMenu.getId();
     }
 
     //조회
-    public List<MenuEditorRequest> getMenusByStoreId(Long storeId) {
+    public List<MenuDto> getMenuListByStoreId(Long storeId) {
         checkAuthorizationByStoreId(storeId);
 
-        List<Menu> menus = menuRepository.findAllByStoreId(storeId);
+        List<Menu> menuList = menuRepository.findAllByStoreId(storeId);
 
-        return menus.stream().map(MenuEditorRequest::toDTO).toList();
+        return menuList.stream().map(
+                menu -> modelMapper.map(menu, MenuDto.class)
+        ).toList();
     }
 
     //삭제
+    @Transactional
     public void deleteMenu(Long menuId){
         menuRepository.delete(checkAuthorizationByMenuId(menuId));
     }
 
     //수정
-    public void updateMenu(Long menuId, MenuEditorRequest requestDto) {
+    @Transactional
+    public void updateMenu(Long menuId, MultipartFile img, MenuEditorRequest dto) {
         Menu menu = checkAuthorizationByMenuId(menuId);
-        menu.update(
-                requestDto.getDishCategory(),
-                requestDto.getClassification(),
-                requestDto.getName(),
-                requestDto.getPrice(),
-                requestDto.getImgName(),
-                requestDto.getImgPath(),
-                requestDto.isSignatureDish(),
-                requestDto.isRecommendedDish(),
-                requestDto.isTimeAttack(),
-                requestDto.getDiscountPercent(),
-                requestDto.getTimeLimit()
-        );
+        ImgData imgInfo = imgStore.updateMainImgName(menu, img);
+
+        menu.setDishCategory(dto.getDishCategory());
+        menu.setClassification(dto.getClassification());
+        menu.setName(dto.getName());
+        menu.setPrice(dto.getPrice());
+        menu.setImgName(imgInfo.getImgName());
+        menu.setImgPath(imgInfo.getImgPath());
+        menu.setSignatureDish(dto.isSignatureDish());
+        menu.setRecommendedDish(dto.isRecommendedDish());
+        menu.setTimeAttack(dto.isTimeAttack());
+        menu.setDiscountPercent(dto.getDiscountPercent());
+        menu.setTimeLimit(dto.getTimeLimit());
     }
 
     private Menu checkAuthorizationByMenuId(Long menuId) {

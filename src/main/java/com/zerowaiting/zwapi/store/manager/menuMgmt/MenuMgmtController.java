@@ -1,11 +1,18 @@
 package com.zerowaiting.zwapi.store.manager.menuMgmt;
 
+import com.zerowaiting.zwapi.member.manager.dto.SignUpRequest;
 import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuAdderRequest;
 import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuEditorRequest;
+import com.zerowaiting.zwapi.store.shared.menu.dto.MenuDto;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.net.http.HttpResponse;
 import java.util.List;
 
 @RestController
@@ -14,31 +21,39 @@ import java.util.List;
 public class MenuMgmtController {
     private final MenuMgmtService menuMgmtService;
 
+//    @RequestPart("img")
+//    MultipartFile img,
+//    @Valid
+//    @RequestPart("request")
+//    SignUpRequest request) {
+
     @PostMapping
-    public ResponseEntity<Long> createMenu(@PathVariable Long storeId, @RequestBody MenuAdderRequest menuAdderRequest) {
-        Long savedMenuId = menuMgmtService.registerMenu(storeId, menuAdderRequest);
-        return ResponseEntity.ok(savedMenuId);
+    @ResponseStatus(HttpStatus.CREATED)
+    public Long createMenu(
+            @PathVariable Long storeId,
+            @RequestPart("menuImg") MultipartFile img,
+            @Valid @RequestPart("MenuAdderRequest") MenuAdderRequest menuAdderRequest) {
+        return menuMgmtService.registerMenu(storeId, img, menuAdderRequest);
     }
 
     @GetMapping
-    public ResponseEntity<List<MenuEditorRequest>> getMenus(@PathVariable Long storeId) {
-        List<MenuEditorRequest> menus = menuMgmtService.getMenusByStoreId(storeId);
-        return ResponseEntity.ok(menus);
+    @ResponseStatus(HttpStatus.OK)
+    public List<MenuDto> getMenus(@PathVariable Long storeId) {
+        return menuMgmtService.getMenuListByStoreId(storeId);
     }
 
     @DeleteMapping("/{menuId}")
-    public ResponseEntity<Void> deleteMenu(@PathVariable Long storeId, @PathVariable Long menuId) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMenu(@PathVariable Long menuId) {
         menuMgmtService.deleteMenu(menuId);
-        return ResponseEntity.ok().build();
     }
 
     @PatchMapping("/{menuId}")
-    public ResponseEntity<Void> updateMenu(
-            @PathVariable Long storeId,
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateMenu(
             @PathVariable Long menuId,
-            @RequestBody MenuEditorRequest requestDto) {
-
-        menuMgmtService.updateMenu(menuId, requestDto);
-        return ResponseEntity.ok().build();
+            @RequestPart("menuImg") MultipartFile img,
+            @Valid @RequestPart MenuEditorRequest requestDto) {
+        menuMgmtService.updateMenu(menuId, img, requestDto);
     }
 }
