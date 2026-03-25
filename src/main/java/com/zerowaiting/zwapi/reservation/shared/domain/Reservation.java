@@ -77,5 +77,6 @@ public class Reservation {
     public void updateStatus(ReservationStatus status, String statusReason) {
         this.status = status;
         this.statusReason = statusReason;
+        this.updatedAt = LocalDateTime.now();
     }
 }
