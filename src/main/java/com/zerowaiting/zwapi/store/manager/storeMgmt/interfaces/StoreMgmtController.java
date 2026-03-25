@@ -34,4 +34,16 @@ public class StoreMgmtController {
     ) {
         storeMgmtService.updateStoreInfo(imgs, request);
     }
+
+    @PatchMapping("/{storeId}/early-closing")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void closeEarly(@RequestParam Long storeId) {
+        storeMgmtService.closeStore(storeId);
+    }
+
+    @PatchMapping("/{storeId}/opening")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void openStore(@RequestParam Long storeId) {
+        storeMgmtService.openStore(storeId);
+    }
 }

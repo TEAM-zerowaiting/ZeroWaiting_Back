@@ -9,42 +9,40 @@ import com.zerowaiting.zwapi.global.util.img.ImgStore;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.*;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.dto.*;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.*;
+import com.zerowaiting.zwapi.store.manager.utils.StoreFinder;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.zerowaiting.zwapi.global.util.identity.CheckRole.checkManager;
 import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
 
 @Service
 @RequiredArgsConstructor
 public class StoreMgmtService {
     private final MongoTemplate mongoTemplate;
-    private final StoreRepository storeRepository;
     private final StoreThumbnailRepository thumbnailRepository;
     private final StorePaymentMethodRepository paymentMethodRepository;
     private final StoreAmenityRepository amenityRepository;
     private final StoreEventRepository eventRepository;
     private final ModelMapper modelMapper;
     private final ImgStore imgStore;
+    private final StoreFinder storeFinder;
 
-
-    public String createStoreLocation(Long storeId, double longitude, double latitude) {
+    public void createStoreLocation(Long storeId, double longitude, double latitude) {
         StoreLocation storeLocation = new StoreLocation(storeId, longitude, latitude);
-        StoreLocation savedLocation = mongoTemplate.insert(storeLocation);
-        return savedLocation.getId();
+        mongoTemplate.insert(storeLocation);
     }
 
     public AllInfoResponse findStoreInfo(Long storeId) {
-        Store store = checkAuthorization(storeId);
+        Store store = storeFinder.checkAuthAndGetStore(storeId);
 
         List<StoreThumbnail> thumbnails = thumbnailRepository.findByStoreId(storeId);
         List<StorePaymentMethod> paymentMethods = paymentMethodRepository.findByStoreId(storeId);
@@ -62,7 +60,7 @@ public class StoreMgmtService {
 
     @Transactional
     public void updateStoreInfo(List<MultipartFile> imgs, EditInfoRequest request) {
-        Store store = checkAuthorization(request.getStoreMgmtInfoDto().getId());
+        Store store = storeFinder.checkAuthAndGetStore(request.getStoreMgmtInfoDto().getId());
 
         StoreMgmtInfoDto dto = request.getStoreMgmtInfoDto();
         store.setName(dto.getName());
@@ -81,7 +79,6 @@ public class StoreMgmtService {
         List<StoreAmenity> amenities = amenityRepository.findByStoreId(store.getId());
         List<StoreDiscountEvent> discountEvents = eventRepository.findByStoreId(store.getId());
 
-        // 1. 방어적 코드: 기존 DB 썸네일 리스트가 null이면 에러가 나지 않게 빈 리스트로 취급합니다.
         List<StoreThumbnail> safeThumbnails = (thumbnails != null) ? thumbnails : new ArrayList<>();
 
         if (request.getThumbnails() == null || request.getThumbnails().isEmpty()) {
@@ -207,18 +204,13 @@ public class StoreMgmtService {
         }
     }
 
-    private Store checkAuthorization(Long storeId) {
-        Identity identity = getIdentityInfo();
+    public void closeStore(Long storeId) {
+        Store store = storeFinder.checkAuthAndGetStore(storeId);
+        store.setIsActive(false);
+    }
 
-        if (!identity.getRole().equals(RoleType.ROLE_MANAGER))
-            throw new UnauthorizedException("접근 권한이 없습니다.");
-
-        Store store = storeRepository.findByManagerId(identity.getId())
-                .orElseThrow(() -> new NotFoundException("등록된 가게가 없습니다."));
-
-        if (!store.getId().equals(storeId))
-            throw new UnauthorizedException("해당 가게에 대한 접근 권한이 없습니다.");
-
-        return store;
+    public void openStore(Long storeId) {
+        Store store = storeFinder.checkAuthAndGetStore(storeId);
+        store.setIsActive(true);
     }
 }

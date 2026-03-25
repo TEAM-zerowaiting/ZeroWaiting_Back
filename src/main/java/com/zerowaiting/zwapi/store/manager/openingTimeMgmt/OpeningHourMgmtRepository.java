@@ -1,4 +1,10 @@
 package com.zerowaiting.zwapi.store.manager.openingTimeMgmt;
 
-public interface OpeningHourMgmtRepository {
+import com.zerowaiting.zwapi.store.shared.openingTime.domain.StoreOpeningHours;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface OpeningHourMgmtRepository extends JpaRepository<StoreOpeningHours, Long> {
+    List<StoreOpeningHours> findByStoreId(Long id);
 }

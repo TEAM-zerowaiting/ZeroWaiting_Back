@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.store.shared.openingTime.domain;
 
+import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.dto.StoreOpeningHourDto;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import jakarta.persistence.*;
 import lombok.*;
@@ -33,10 +34,19 @@ public class StoreOpeningHours {
     @Column(nullable = false)
     private Boolean isClosed;
 
+    @Column(nullable = false)
     private Time openTime;
+
+    @Column(nullable = false)
     private Time closeTime;
-    private Time breakStartTime;
-    private Time breakEndTime;
+
+    @Column(nullable = false)
+    private Time breakStart;
+
+    @Column(nullable = false)
+    private Time breakEnd;
+
+    @Column(nullable = false)
     private Time lastOrderTime;
 
     @CreatedDate
@@ -46,4 +56,15 @@ public class StoreOpeningHours {
     @LastModifiedDate
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    public void updateOpeningHours(StoreOpeningHourDto dto) {
+        this.dayOfWeek = dto.getDayOfWeek();
+        this.isClosed = dto.getIsClose();
+        this.openTime = dto.getOpenTime();
+        this.closeTime = dto.getCloseTime();
+        this.breakStart = dto.getBreakStart();
+        this.breakEnd = dto.getBreakEnd();
+        this.lastOrderTime = dto.getLastOrderTime();
+        this.updatedAt = LocalDateTime.now();
+    }
 }
