@@ -11,6 +11,7 @@ import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuAdderRequest;
 import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuEditorRequest;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
+import com.zerowaiting.zwapi.store.manager.utils.StoreFinder;
 import com.zerowaiting.zwapi.store.shared.menu.domain.Menu;
 import com.zerowaiting.zwapi.store.shared.menu.dto.MenuDto;
 import jakarta.transaction.Transactional;
@@ -21,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+import static com.zerowaiting.zwapi.global.util.identity.CheckRole.checkManager;
 import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
 
 @Service
@@ -29,12 +31,14 @@ import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getI
 public class MenuMgmtService {
     private final MenuRepository menuRepository;
     private final StoreRepository storeRepository;
-    private ModelMapper modelMapper;
-    private ImgStore imgStore;
+    private final ModelMapper modelMapper;
+    private final ImgStore imgStore;
+    private final StoreFinder storeFinder;
 
     @Transactional
     public Long registerMenu(Long storeId, MultipartFile img, MenuAdderRequest menuAdderRequest) {
-        checkAuthorizationByStoreId(storeId);
+        checkManager();
+        storeFinder.checkAuthorizationByStoreId(storeId);
 
         ImgData imgInfo = imgStore.getStorageMainImgName(img);
 
@@ -48,7 +52,8 @@ public class MenuMgmtService {
 
     //조회
     public List<MenuDto> getMenuListByStoreId(Long storeId) {
-        checkAuthorizationByStoreId(storeId);
+        checkManager();
+        storeFinder.checkAuthorizationByStoreId(storeId);
 
         List<Menu> menuList = menuRepository.findAllByStoreId(storeId);
 
@@ -83,8 +88,8 @@ public class MenuMgmtService {
     }
 
     private Menu checkAuthorizationByMenuId(Long menuId) {
-        Store store = checkRole();
-
+        checkManager();
+        Store store = storeFinder.getStoreByManagerId();
         Menu menu = menuRepository.findById(menuId)
                 .orElseThrow(() -> new NotFoundException("메뉴가 존재하지 않습니다."));
 
@@ -94,20 +99,7 @@ public class MenuMgmtService {
         return menu;
     }
 
-    private void checkAuthorizationByStoreId(Long storeId) {
-        Store store = checkRole();
 
-        if (!store.getId().equals(storeId))
-            throw new UnauthorizedException("해당 가게 관리에 대한 권한이 없습니다.");
-    }
 
-    private Store checkRole() {
-        Identity identity = getIdentityInfo();
 
-        if (!identity.getRole().equals(RoleType.ROLE_MANAGER))
-            throw new UnauthorizedException("권한이 없습니다.");
-
-        return storeRepository.findByManagerId(identity.getId())
-                .orElseThrow(() -> new NotFoundException("등록된 가게가 없습니다."));
-    }
 }
