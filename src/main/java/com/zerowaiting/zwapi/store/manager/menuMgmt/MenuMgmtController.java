@@ -21,12 +21,6 @@ import java.util.List;
 public class MenuMgmtController {
     private final MenuMgmtService menuMgmtService;
 
-//    @RequestPart("img")
-//    MultipartFile img,
-//    @Valid
-//    @RequestPart("request")
-//    SignUpRequest request) {
-
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Long createMenu(
