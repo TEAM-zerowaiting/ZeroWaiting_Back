@@ -1,6 +1,7 @@
 package com.zerowaiting.zwapi.store.shared.table.domain;
 
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
+import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.StoreTableDto;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,6 +31,7 @@ public class StoreTable {
 
     @Column(nullable = false)
     private Integer tableNumber;
+
     private String tableName;
 
     @Column(nullable = false)
@@ -58,4 +60,17 @@ public class StoreTable {
     @LastModifiedDate
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    public void updateTable(StoreTableDto dto) {
+        this.tableNumber = dto.getTableNumber();
+        this.tableName = dto.getTableName();
+        this.startX = dto.getStartX();
+        this.startY = dto.getStartY();
+        this.endX = dto.getEndX();
+        this.endY = dto.getEndY();
+        this.tableCapacity = dto.getTableCapacity();
+        this.isActive = dto.getIsActive();
+        this.updatedAt = LocalDateTime.now();
+    }
 }
+
