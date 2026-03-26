@@ -154,7 +154,7 @@ public class AuthVerificationService {
 
     @Transactional
     public boolean existPhoneNumber(RoleType role, String phoneNumber) {
-	System.out.println(request);
+	System.out.println("찍혀야 하는데..." + role + phoneNumber);
      	 return switch (role) {
             case ROLE_ADMIN -> adminRepository.existsAdminByPhoneNumber(phoneNumber);
             case ROLE_MANAGER -> authManagerRepository.existsManagerByPhoneNumber(phoneNumber);
@@ -163,16 +163,16 @@ public class AuthVerificationService {
     }
 
     @Transactional
-    public String findEmail(EmailFinderRequest request) {
+    public String findEmail(RoleType role, String phoneNumber) {
         String email = "";
-        switch (request.getRole()) {
+        switch (role) {
             case ROLE_MANAGER: {
-                email = authManagerRepository.findEmailByPhoneNumber(request.getPhoneNumber())
+                email = authManagerRepository.findEmailByPhoneNumber(phoneNumber)
                         .orElseThrow(() -> new BadRequestException("해당 번호로 가입된 이메일이 없습니다."));
                 break;
             }
             case ROLE_USER: {
-                email = userRepository.findEmailByPhoneNumber(request.getPhoneNumber())
+                email = userRepository.findEmailByPhoneNumber(phoneNumber)
                         .orElseThrow(() -> new BadRequestException("해당 번호로 가입된 이메일이 없습니다."));
                 break;
             }
