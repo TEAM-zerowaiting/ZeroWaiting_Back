@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum StoreCategory {
+public enum StoreCategoryEnum {
     KOREAN("KOREAN", "한식"),
     JAPANESE("JAPANESE", "일식"),
     CHINESE("CHINESE", "중식"),

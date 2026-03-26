@@ -1,6 +1,6 @@
 package com.zerowaiting.zwapi.store.manager.storeMgmt.domain;
 
-import com.zerowaiting.zwapi.global.enums.StoreCategory;
+import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
 import com.zerowaiting.zwapi.member.manager.domain.Manager;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -50,8 +50,8 @@ public class Store {
     @Column(name = "store_phone_number", unique = true)
     private String phoneNumber;
 
-    @Column(name = "store_category")
-    private String category;
+    @Column(name = "store_main_category")
+    private StoreCategoryEnum mainCategory;
 
     @Column(name = "store_note")
     private String note;
