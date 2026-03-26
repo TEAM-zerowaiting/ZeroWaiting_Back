@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SignUpRequest {
+    @NotBlank(message = "닉네임은 필수 입력 항목입니다.")
     private String nickname;
 
     @NotBlank(message = "이메일은 필수 입력 항목입니다.")
@@ -22,6 +23,7 @@ public class SignUpRequest {
     @Pattern(regexp = "^0\\d{2}-\\d{4}-\\d{4}$",
             message = "전화번호 형식이 올바르지 않습니다. (예: 010-1234-5678)")
     private String phoneNumber;
+
 
     private String password;
 }
