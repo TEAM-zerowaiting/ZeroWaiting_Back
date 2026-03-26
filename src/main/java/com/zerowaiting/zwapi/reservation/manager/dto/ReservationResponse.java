@@ -1,30 +1,16 @@
 package com.zerowaiting.zwapi.reservation.manager.dto;
 
-import com.zerowaiting.zwapi.global.enums.ReservationStatus;
-import com.zerowaiting.zwapi.reservation.shared.domain.Reservation;
-import lombok.Builder;
 import lombok.Getter;
-
-import java.time.LocalDateTime;
+import lombok.Setter;
+import java.util.List;
 
 @Getter
-@Builder
+@Setter
 public class ReservationResponse {
     private Long reservationId;
-    private LocalDateTime dateTime;
-    private Integer occupiedTime;
-    private Integer headcount;
-    private ReservationStatus status;
-    private String statusReason;
-
-    public static ReservationResponse fromEntity(Reservation reservation) {
-        return ReservationResponse.builder()
-                .reservationId(reservation.getId())
-                .dateTime(reservation.getDateTime())
-                .occupiedTime(reservation.getOccupiedTime())
-                .headcount(reservation.getHeadcount())
-                .status(reservation.getStatus())
-                .statusReason(reservation.getStatusReason())
-                .build();
-    }
+    private UserDto user;
+    private TableDto table;
+    private List<MenuDto> menu;
+    private PaymentDto payment;
+    private InfoDto info;
 }

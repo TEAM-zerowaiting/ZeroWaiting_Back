@@ -1,37 +1,52 @@
 package com.zerowaiting.zwapi.reservation.manager;
 
-import com.zerowaiting.zwapi.reservation.manager.dto.ReservationRejectRequest;
 import com.zerowaiting.zwapi.reservation.manager.dto.ReservationResponse;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
 public class ReservationMgmtController {
     private final ReservationMgmtService reservationMgmtService;
 
-    //사장님용 예약 목록 조회
+    //예약 조회
     @GetMapping("/api/store/{storeId}/reservation/manager")
-    public ResponseEntity<List<ReservationResponse>> getReservations(@PathVariable Long storeId) {
-        List<ReservationResponse> responses = reservationMgmtService.getReservationsForManager(storeId);
-        return ResponseEntity.ok(responses);
+    @ResponseStatus(HttpStatus.OK)
+    public Map<String, List<ReservationResponse>> getReservations(@PathVariable Long storeId) {
+        List<ReservationResponse> list = reservationMgmtService.getReservationsForManager(storeId);
+
+        //"reservationList"라는 Key에 붙여서 맵으로 반환
+        Map<String, List<ReservationResponse>> responseMap = new HashMap<>();
+        responseMap.put("reservations", list);
+
+        return responseMap;
     }
 
     //예약 승인
     @PatchMapping("/api/reservation/{reservationId}/approvement")
-    public ResponseEntity<String> approveReservation(@PathVariable Long reservationId){
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void approveReservation(@PathVariable Long reservationId){
         reservationMgmtService.approveReservation(reservationId);
-        return ResponseEntity.ok("예약이 성공적으로 승인되었습니다.");
     }
 
     //예약 거절
     @PatchMapping("/api/reservation/{reservationId}/rejection")
-    public ResponseEntity<String> rejectReservation(@PathVariable Long reservationId, @RequestBody ReservationRejectRequest request){
-        reservationMgmtService.rejectReservation(reservationId, request.getReason());
-        return ResponseEntity.ok("예약이 거절되었습니다.");
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void rejectReservation(@PathVariable Long reservationId){
+        reservationMgmtService.rejectReservation(reservationId, "가게 사정으로 인한 거절");
+    }
+
+    //IllegalStateException 에러 발생 시
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST) // 400 Bad Request
+    public Map<String, String> handleIllegalStateException(IllegalStateException e) {
+        Map<String, String> errorResponse = new HashMap<>();
+        errorResponse.put("error", e.getMessage());
+        return errorResponse;
     }
 }
