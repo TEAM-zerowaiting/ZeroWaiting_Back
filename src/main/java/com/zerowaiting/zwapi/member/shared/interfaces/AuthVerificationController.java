@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.member.shared.interfaces;
 
+import com.zerowaiting.zwapi.global.enums.RoleType;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
 import com.zerowaiting.zwapi.member.manager.dto.SignUpRequest;
 import com.zerowaiting.zwapi.member.shared.applications.AuthVerificationService;
