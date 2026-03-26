@@ -1,14 +1,9 @@
 package com.zerowaiting.zwapi.member.admin.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
+@EqualsAndHashCode(callSuper = true)
 @Data
 @AllArgsConstructor
-@NoArgsConstructor
-public class ManagerRejectRequest {
-    private Long id;
-    private String reason;
+public class ManagerRejectRequest extends ManagerApproveRequest {
 }

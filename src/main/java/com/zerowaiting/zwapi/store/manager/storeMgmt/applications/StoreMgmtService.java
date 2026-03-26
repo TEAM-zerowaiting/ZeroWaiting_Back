@@ -1,6 +1,8 @@
 package com.zerowaiting.zwapi.store.manager.storeMgmt.applications;
 
 import com.zerowaiting.zwapi.global.enums.RoleType;
+import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
+import com.zerowaiting.zwapi.global.enums.StoreSubCategoryEnum;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
@@ -28,6 +30,7 @@ import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getI
 @RequiredArgsConstructor
 public class StoreMgmtService {
     private final MongoTemplate mongoTemplate;
+    private final StoreSubCategoryRepository storeSubCategoryRepository;
     private final StoreThumbnailRepository thumbnailRepository;
     private final StorePaymentMethodRepository paymentMethodRepository;
     private final StoreAmenityRepository amenityRepository;
@@ -44,6 +47,7 @@ public class StoreMgmtService {
     public AllInfoResponse findStoreInfo(Long storeId) {
         Store store = storeFinder.checkAuthAndGetStore(storeId);
 
+        List<StoreSubCategory> subCategoryList = storeSubCategoryRepository.findByStoreId(storeId);
         List<StoreThumbnail> thumbnails = thumbnailRepository.findByStoreId(storeId);
         List<StorePaymentMethod> paymentMethods = paymentMethodRepository.findByStoreId(storeId);
         List<StoreAmenity> amenities = amenityRepository.findByStoreId(storeId);
@@ -51,16 +55,24 @@ public class StoreMgmtService {
 
         return AllInfoResponse.builder()
                 .storeMgmtInfoDto(modelMapper.map(store, StoreMgmtInfoDto.class))
-                .thumbnails(thumbnails.stream().map(t -> modelMapper.map(t, StoreThumbnailDto.class)).toList())
-                .paymentMethods(paymentMethods.stream().map(p -> modelMapper.map(p, StorePaymentMethodDto.class)).toList())
-                .amenities(amenities.stream().map(a -> modelMapper.map(a, StoreAmenityDto.class)).toList())
-                .discountEvents(discountEvents.stream().map(d -> modelMapper.map(d, StoreDiscountEventDto.class)).toList())
+                .subCategoryList(subCategoryList.stream()
+                        .map(s -> modelMapper.map(s, StoreSubCategoryDto.class)).toList())
+                .thumbnails(thumbnails.stream()
+                        .map(t -> modelMapper.map(t, StoreThumbnailDto.class)).toList())
+                .paymentMethods(paymentMethods.stream()
+                        .map(p -> modelMapper.map(p, StorePaymentMethodDto.class)).toList())
+                .amenities(amenities.stream()
+                        .map(a -> modelMapper.map(a, StoreAmenityDto.class)).toList())
+                .discountEvents(discountEvents.stream()
+                        .map(d -> modelMapper.map(d, StoreDiscountEventDto.class)).toList())
                 .build();
     }
 
     @Transactional
     public void updateStoreInfo(List<MultipartFile> imgs, EditInfoRequest request) {
         Store store = storeFinder.checkAuthAndGetStore(request.getStoreMgmtInfoDto().getId());
+
+        validateCategory(request.getStoreMgmtInfoDto().getMainCategory(), request.getSubCategoryList());
 
         StoreMgmtInfoDto dto = request.getStoreMgmtInfoDto();
         store.setName(dto.getName());
@@ -69,11 +81,12 @@ public class StoreMgmtService {
         store.setIntro(dto.getIntro());
         store.setExplanation(dto.getExplanation());
         store.setPhoneNumber(dto.getPhoneNumber());
-        store.setCategory(dto.getCategory());
+        store.setMainCategory(dto.getMainCategory());
         store.setNote(dto.getNote());
         store.setCloseDate(dto.getCloseDate());
         store.setIsActive(dto.getIsActive());
 
+        List<StoreSubCategory> subCategoryList = storeSubCategoryRepository.findByStoreId(store.getId());
         List<StoreThumbnail> thumbnails = thumbnailRepository.findByStoreId(store.getId());
         List<StorePaymentMethod> paymentMethods = paymentMethodRepository.findByStoreId(store.getId());
         List<StoreAmenity> amenities = amenityRepository.findByStoreId(store.getId());
@@ -135,6 +148,14 @@ public class StoreMgmtService {
                     thumbnailRepository
             );
         }
+
+        syncList(
+                request.getSubCategoryList(),
+                subCategoryList,
+                StoreSubCategoryDto::getSubCategoryId,
+                StoreSubCategory::getId,
+                StoreSubCategory.class
+        );
 
         syncList(
                 request.getPaymentMethods(),
@@ -201,6 +222,14 @@ public class StoreMgmtService {
 
         } else {
             entityList.clear();
+        }
+    }
+
+    public void validateCategory(StoreCategoryEnum main, List<StoreSubCategoryDto> subList) {
+        for (StoreSubCategoryDto sub : subList) {
+            if (sub.getSubCategory().getMainCategory() != main) {
+                throw new IllegalArgumentException("해당 메인 카테고리에 속하지 않는 서브 카테고리입니다.");
+            }
         }
     }
 
