@@ -153,11 +153,12 @@ public class AuthVerificationService {
     }
 
     @Transactional
-    public boolean existPhoneNumber(PhoneRequest request) {
-        return switch (request.getRole()) {
-            case ROLE_ADMIN -> adminRepository.existsAdminByPhoneNumber(request.getPhoneNumber());
-            case ROLE_MANAGER -> authManagerRepository.existsManagerByPhoneNumber(request.getPhoneNumber());
-            case ROLE_USER -> userRepository.existsUserByPhoneNumber(request.getPhoneNumber());
+    public boolean existPhoneNumber(RoleType role, String phoneNumber) {
+	System.out.println(request);
+     	 return switch (role) {
+            case ROLE_ADMIN -> adminRepository.existsAdminByPhoneNumber(phoneNumber);
+            case ROLE_MANAGER -> authManagerRepository.existsManagerByPhoneNumber(phoneNumber);
+            case ROLE_USER -> userRepository.existsUserByPhoneNumber(phoneNumber);
         };
     }
 
