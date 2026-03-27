@@ -15,6 +15,9 @@ import com.zerowaiting.zwapi.member.shared.dto.password.TokenResponse;
 import com.zerowaiting.zwapi.member.shared.dto.sign.SignWithdrawalRequest;
 import com.zerowaiting.zwapi.member.shared.dto.sign.TokenGetterRequest;
 import com.zerowaiting.zwapi.member.shared.dto.sign.TokenGetterResponse;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -51,7 +54,13 @@ public class AuthVerificationController {
     // 폰 번호 중복검사
     @GetMapping("/phone-exists")
     @ResponseStatus(HttpStatus.OK)
-    public Response checkExistPhoneNumber(@RequestParam RoleType role, @RequestParam String phoneNumber) {
+    public Response checkExistPhoneNumber(
+            @NotNull(message = "role 입력")
+            @RequestParam RoleType role,
+            @NotBlank(message = "전화번호는 필수 입력 항목입니다.")
+            @Pattern(regexp = "^\\d{3}-\\d{4}-\\d{4}$",
+                    message = "전화번호 형식이 올바르지 않습니다. (예: 010-1234-5678)")
+            @RequestParam String phoneNumber) {
         return Response.builder()
                 .exists(authVerificationService.existPhoneNumber(role, phoneNumber))
                 .build();
@@ -60,8 +69,14 @@ public class AuthVerificationController {
     // 회원 이메일 찾기
     @GetMapping("/email")
     @ResponseStatus(HttpStatus.OK)
-    public EmailFinderResponse findEmail(@RequestBody EmailFinderRequest request) {
-        String email = authVerificationService.findEmail(request);
+    public EmailFinderResponse findEmail(
+            @NotNull(message = "role 입력")
+            @RequestParam RoleType role,
+            @NotBlank(message = "전화번호는 필수 입력 항목입니다.")
+            @Pattern(regexp = "^\\d{3}-\\d{4}-\\d{4}$",
+                    message = "전화번호 형식이 올바르지 않습니다. (예: 010-1234-5678)")
+            @RequestParam String phoneNumber) {
+        String email = authVerificationService.findEmail(role, phoneNumber);
         return EmailFinderResponse.builder().email(email).build();
     }
 

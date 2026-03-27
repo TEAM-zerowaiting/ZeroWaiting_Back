@@ -10,7 +10,6 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -30,8 +29,13 @@ public class JwtAuthFilter extends OncePerRequestFilter { // -> 한 번만 체�
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain)
             throws ServletException, IOException {
+
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String authorizationHeader = request.getHeader("Authorization");
-// 예외를 응답으로 내보내기 직전에 아래 로그를 추가해 보세요.
         System.out.println("🚨 찔러본 불청객 주소: " + request.getRequestURI() + " / IP: " + request.getRemoteAddr());
 
         // JWT가 헤더에 있는 경우
@@ -47,7 +51,7 @@ public class JwtAuthFilter extends OncePerRequestFilter { // -> 한 번만 체�
                     SecurityContextHolder.getContext().setAuthentication(auth);
                 } else {
                     // 토큰은 있는데 validateToken이 false → 즉시 401
-                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
+                    setErrorResponse(response);
                     return; // ← 필터 체인 중단
                 }
             } catch (Exception e) {
@@ -57,6 +61,12 @@ public class JwtAuthFilter extends OncePerRequestFilter { // -> 한 번만 체�
             }
         }
         filterChain.doFilter(request, response);
+    }
+
+    private void setErrorResponse(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"error\": \"Unauthorized\", \"message\": \"" + "Invalid token" + "\"}");
     }
 }
 
