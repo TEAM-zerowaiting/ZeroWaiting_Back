@@ -3,7 +3,13 @@ package com.zerowaiting.zwapi.global.email.applications;
 import com.zerowaiting.zwapi.global.email.dto.CodeSenderDto;
 import com.zerowaiting.zwapi.global.email.dto.HtmlEmailDto;
 import com.zerowaiting.zwapi.global.email.dto.TxtEmailDto;
+import com.zerowaiting.zwapi.global.enums.RoleType;
+import com.zerowaiting.zwapi.global.exception.NotFoundException;
+import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.global.redis.RedisService;
+import com.zerowaiting.zwapi.global.util.identity.Identity;
+import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerPWRepository;
+import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -23,12 +29,16 @@ import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.Base64;
 
+import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
+
 @Service
 @RequiredArgsConstructor
 public class MailSendServiceImpl implements MailSendService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
     private final RedisService redisService;
+    private final AuthManagerPWRepository managerPWRepository;
+    private final UserRepository userRepository;
 
     @Value("${spring.mail.username}")
     private String EMAIL_SENDER;
@@ -42,6 +52,19 @@ public class MailSendServiceImpl implements MailSendService {
      */
     @Override
     public void sendCodeEmail(CodeSenderDto codeSenderDto) {
+        // 받은 이메일과 본인의 이메일이 일치하는지 검증
+        Identity identity = getIdentityInfo();
+
+        if (identity.getRole().equals(RoleType.ROLE_MANAGER)) {
+            if (!managerPWRepository.existsById(identity.getId())) {
+                throw new NotFoundException("이메일이 존재하지 않습니다.");
+            }
+        } else if (identity.getRole().equals(RoleType.ROLE_USER)) {
+            if (!userRepository.existsById(identity.getId())) {
+                throw new NotFoundException("이메일이 존재하지 않습니다.");
+            }
+        }
+
         String code = String.format("%06d", new SecureRandom().nextInt(1_000_000));
         SimpleMailMessage smm = new SimpleMailMessage();
         smm.setTo(codeSenderDto.email());
