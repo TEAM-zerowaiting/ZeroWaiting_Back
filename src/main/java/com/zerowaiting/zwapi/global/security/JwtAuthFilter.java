@@ -50,14 +50,14 @@ public class JwtAuthFilter extends OncePerRequestFilter { // -> 한 번만 체�
                             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     SecurityContextHolder.getContext().setAuthentication(auth);
                 } else {
-                    // 토큰은 있는데 validateToken이 false → 즉시 401
+                    // 토큰은 있는데 validateToken이 false 즉시 401
                     setErrorResponse(response);
-                    return; // ← 필터 체인 중단
+                    return; // 필터 체인 중단
                 }
             } catch (Exception e) {
                 logger.info("토큰이 유효하지 않습니다.");
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
-                return; // ← 필터 체인 중단
+                return; // 필터 체인 중단
             }
         }
         filterChain.doFilter(request, response);
