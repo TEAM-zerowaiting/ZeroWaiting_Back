@@ -28,13 +28,13 @@ public class AdminController {
         return adminService.getPendingList();
     }
 
-    @PostMapping("/manager/approvement")
+    @PatchMapping("/manager/approvement")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void updateManagerApprove(@RequestBody ManagerApproveRequest request) {
         adminService.changeApprovement(request);
     }
 
-    @PostMapping("/managers/rejecting")
+    @PatchMapping("/managers/rejecting")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void updateManagerReject(@RequestBody ManagerRejectRequest request) {
         adminService.changeRejecting(request);
