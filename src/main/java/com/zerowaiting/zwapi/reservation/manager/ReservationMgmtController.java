@@ -17,14 +17,8 @@ public class ReservationMgmtController {
     //예약 조회
     @GetMapping("/api/store/{storeId}/reservation/manager")
     @ResponseStatus(HttpStatus.OK)
-    public Map<String, List<ReservationResponse>> getReservations(@PathVariable Long storeId) {
-        List<ReservationResponse> list = reservationMgmtService.getReservationsForManager(storeId);
-
-        //"reservationList"라는 Key에 붙여서 맵으로 반환
-        Map<String, List<ReservationResponse>> responseMap = new HashMap<>();
-        responseMap.put("reservations", list);
-
-        return responseMap;
+    public List<ReservationResponse>getReservations(@PathVariable Long storeId) {
+        return reservationMgmtService.getReservationsForManager(storeId);
     }
 
     //예약 승인

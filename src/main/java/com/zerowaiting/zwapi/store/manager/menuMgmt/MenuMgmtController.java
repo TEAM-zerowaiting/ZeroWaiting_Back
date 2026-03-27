@@ -35,12 +35,8 @@ public class MenuMgmtController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public Map<String,List<MenuDto>> getMenus(@PathVariable Long storeId) {
-        List<MenuDto> menuList = menuMgmtService.getMenuListByStoreId(storeId);
-
-        Map<String, List<MenuDto>> response = new HashMap<>();
-        response.put("menuList", menuList);
-        return response;
+    public List<MenuDto> getMenus(@PathVariable Long storeId) {
+        return menuMgmtService.getMenuListByStoreId(storeId);
     }
 
     @DeleteMapping("/{menuId}")
