@@ -3,6 +3,7 @@ package com.zerowaiting.zwapi.store.manager.menuMgmt;
 import com.zerowaiting.zwapi.member.manager.dto.SignUpRequest;
 import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuAdderRequest;
 import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuEditorRequest;
+import com.zerowaiting.zwapi.store.shared.menu.domain.Menu;
 import com.zerowaiting.zwapi.store.shared.menu.dto.MenuDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +14,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.net.http.HttpResponse;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -32,8 +35,12 @@ public class MenuMgmtController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<MenuDto> getMenus(@PathVariable Long storeId) {
-        return menuMgmtService.getMenuListByStoreId(storeId);
+    public Map<String,List<MenuDto>> getMenus(@PathVariable Long storeId) {
+        List<MenuDto> menuList = menuMgmtService.getMenuListByStoreId(storeId);
+
+        Map<String, List<MenuDto>> response = new HashMap<>();
+        response.put("menuList", menuList);
+        return response;
     }
 
     @DeleteMapping("/{menuId}")
@@ -49,5 +56,14 @@ public class MenuMgmtController {
             @RequestPart("menuImg") MultipartFile img,
             @Valid @RequestPart MenuEditorRequest requestDto) {
         menuMgmtService.updateMenu(menuId, img, requestDto);
+    }
+
+    // 만약 서비스에서 메뉴 불러오기 실패 시 IllegalStateException
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handleIllegalStateException(IllegalStateException e) {
+        Map<String, String> errorResponse = new HashMap<>();
+        errorResponse.put("error", e.getMessage());
+        return errorResponse;
     }
 }
