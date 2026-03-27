@@ -76,10 +76,13 @@ public class AuthUserService {
         if (!passwordEncoder.matches(requestPassword, passwordHash))
             throw new NotFoundException("비밀번호가 일치하지 않습니다.");
         info = modelMapper.map(user, CustomUserInfoDto.class);
+        String refreshToken = jwtUtil.createRefreshToken(info);
+        user.setRefreshToken(refreshToken);
+
         return SignInResponse.builder()
                 .role(RoleType.ROLE_USER)
                 .accessToken(jwtUtil.createAccessToken(info))
-                .refreshToken(jwtUtil.createRefreshToken(info))
+                .refreshToken(refreshToken)
                 .build();
     }
 }

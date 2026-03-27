@@ -144,10 +144,13 @@ public class AuthManagerService {
         Store store = storeRepository.findByManagerId(manager.getId())
                 .orElseThrow(() -> new NotFoundException("등록된 가게가 없습니다."));
 
+        String refreshToken = jwtUtil.createRefreshToken(info);
+        manager.setRefreshToken(refreshToken);
+
         return SignInResponse.builder()
                 .role(RoleType.ROLE_MANAGER)
                 .accessToken(jwtUtil.createAccessToken(info))
-                .refreshToken(jwtUtil.createRefreshToken(info))
+                .refreshToken(refreshToken)
                 .storeId(store.getId())
                 .build();
     }
