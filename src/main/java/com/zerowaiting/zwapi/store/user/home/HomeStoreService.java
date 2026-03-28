@@ -22,13 +22,19 @@ public class HomeStoreService {
     private final HomeStoreRepository homeStoreRepository;
     private final ModelMapper modelMapper;
 
-//    //새로 오픈한 가게 리스트 조회
-//    public List<NewStoreResponse> getNewStores() {
-//        return homeStoreRepository.findTop10ByOrderByCreateAtDesc()
-//                .stream()
-//                .map(NewStoreResponse::fromEntity)
-//                .toList();
-//    }
+    //새로 오픈한 가게 리스트 조회
+    public List<NewStoreResponse> getNewStores() {
+        checkUser();
+        try{
+            return homeStoreRepository.findTop10ByOrderByCreateAtDesc()
+                    .stream()
+                    .map(store->modelMapper.map(store, NewStoreResponse.class))
+                    .toList();
+        } catch (Exception e) {
+            throw new IllegalStateException("새로 오픈한 가게 불러오기에 실패했습니다.");
+        }
+
+    }
 
     //할인/이벤트 가게 리스트 조회
     public List<EventStoreResponse> getDiscountEventStores() {

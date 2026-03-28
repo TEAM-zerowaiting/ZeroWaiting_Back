@@ -19,12 +19,12 @@ import java.util.Map;
 public class HomeStoreController {
     private final HomeStoreService homeStoreService;
 
-//    //새로 오픈한 가게 불러오기
-//    @GetMapping("/new")
-//    public ResponseEntity<List<NewStoreResponse>> getNewStores() {
-//        List<NewStoreResponse> responses = homeStoreService.getNewStores();
-//        return ResponseEntity.ok(responses);
-//    }
+    //새로 오픈한 가게 불러오기
+    @GetMapping("/new")
+    @ResponseStatus(HttpStatus.OK)
+    public List<NewStoreResponse> getNewStores() {
+        return homeStoreService.getNewStores();
+    }
 
     //할인/이벤트 가게 불러오기
     @GetMapping("/discount-event")
