@@ -5,10 +5,9 @@ import com.zerowaiting.zwapi.global.exception.BadRequestException;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.exception.NotMatchedException;
 import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
-import com.zerowaiting.zwapi.global.security.CustomUserDetails;
+import com.zerowaiting.zwapi.global.redis.RedisService;
 import com.zerowaiting.zwapi.global.security.JwtUtil;
 import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
-import com.zerowaiting.zwapi.global.redis.RedisService;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
 import com.zerowaiting.zwapi.member.admin.Admin;
 import com.zerowaiting.zwapi.member.admin.AdminRepository;
@@ -16,8 +15,6 @@ import com.zerowaiting.zwapi.member.manager.domain.Manager;
 import com.zerowaiting.zwapi.member.manager.domain.ManagerPassword;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerPWRepository;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerRepository;
-import com.zerowaiting.zwapi.member.shared.dto.duplication.PhoneRequest;
-import com.zerowaiting.zwapi.member.shared.dto.email.EmailFinderRequest;
 import com.zerowaiting.zwapi.member.shared.dto.password.CodeRequest;
 import com.zerowaiting.zwapi.member.shared.dto.password.SetPasswordRequest;
 import com.zerowaiting.zwapi.member.shared.dto.sign.TokenGetterResponse;
@@ -28,14 +25,10 @@ import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -109,40 +102,29 @@ public class AuthVerificationService {
 
     @Transactional
     public void signWithdrawal(String password) {
+        Identity identity = getIdentityInfo();
+        long id = identity.getId();
 
-        // SecurityContextHolder가 요청 쓰레드마다 존재
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
-        Object principal = Objects.requireNonNull(auth).getPrincipal();
-
-        long id = -1;
-        if (principal instanceof CustomUserDetails userDetails) {
-            String strId = userDetails.getUsername();
-            id = Long.parseLong(strId);
-        }
-
-        String roleCode = auth.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .findFirst()
-                .orElse("");
-
-        if (roleCode.equals(RoleType.ROLE_MANAGER.getCode())) {
+        if (identity.getRole().equals(RoleType.ROLE_MANAGER)) {
             authManagerRepository.findById(id).orElseThrow(
                     () -> new NotFoundException("계정이 존재하지 않습니다."));
             ManagerPassword managerPassword =
                     authManagerPWRepository.findByManagerId(id)
                             .orElseThrow(() -> new NotFoundException("계정이 존재하지 않습니다."));
-            if (passwordEncoder.matches(password, managerPassword.getPasswordHashed()))
+            if (passwordEncoder.matches(password, managerPassword.getPasswordHashed())) {
+                System.out.println("회원탈퇴 되나?");
                 authManagerRepository.deleteById(id);
+            }
 
-        } else if (roleCode.equals(ROLE_USER.getCode())) {
+        } else if (identity.getRole().equals(ROLE_USER)) {
             userRepository.findById(id).orElseThrow(
                     () -> new NotFoundException("계정이 존재하지 않습니다."));
             UserPassword userPassword =
                     authUserPWRepository.findByUserId(id)
                             .orElseThrow(() -> new NotFoundException("계정이 존재하지 않습니다."));
-            if (passwordEncoder.matches(password, userPassword.getPasswordHashed()))
+            if (passwordEncoder.matches(password, userPassword.getPasswordHashed())) {
                 userRepository.deleteById(id);
+            }
         }
     }
 
