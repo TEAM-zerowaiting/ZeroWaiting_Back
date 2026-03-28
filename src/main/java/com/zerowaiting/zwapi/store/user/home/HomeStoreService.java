@@ -88,7 +88,7 @@ public class HomeStoreService {
     public List<NewStoreResponse> getNewStores() {
         checkUser();
         try{
-            return homeStoreRepository.findTop10ByOrderByCreateAtDesc()
+            return homeStoreRepository.findTop10ByOrderByCreatedAtDesc()
                     .stream()
                     .map(store -> {
                         NewStoreResponse response = modelMapper.map(store, NewStoreResponse.class);

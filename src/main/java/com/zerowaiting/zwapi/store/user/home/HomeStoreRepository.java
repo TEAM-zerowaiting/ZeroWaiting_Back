@@ -11,7 +11,7 @@ import java.util.List;
 public interface HomeStoreRepository extends JpaRepository<Store, Long> {
     //새로 오픈한 가게
     //creat_at기준 내림차순 상위10개
-    List<Store> findTop10ByOrderByCreateAtDesc();
+    List<Store> findTop10ByOrderByCreatedAtDesc();
 
     //할인/이벤트 진행 가게
     List<Store> findByDiscountEventIsNotNull();
