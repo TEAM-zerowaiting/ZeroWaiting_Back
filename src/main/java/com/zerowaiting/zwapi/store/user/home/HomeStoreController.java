@@ -19,11 +19,11 @@ import java.util.Map;
 public class HomeStoreController {
     private final HomeStoreService homeStoreService;
 
-    //새로 오픈한 가게 불러오기
-    @GetMapping("/new")
+    //최근 방문 가게 불러오기
+    @GetMapping("/recent")
     @ResponseStatus(HttpStatus.OK)
-    public List<NewStoreResponse> getNewStores() {
-        return homeStoreService.getNewStores();
+    public List<RecentStoreResponse> getRecentStores() {
+        return homeStoreService.getRecentStores();
     }
 
     //할인/이벤트 가게 불러오기
@@ -33,20 +33,20 @@ public class HomeStoreController {
         return homeStoreService.getDiscountEventStores();
     }
 
-//    //가격대별 가게 불러오기
-//    @GetMapping
-//    public ResponseEntity<List<StoreByPriceResponse>> getStoreByPriceRange(
-//            @RequestParam(name = "minPrice") Integer minPrice,
-//            @RequestParam(name = "maxPrice") Integer maxPrice) {
-//        List<StoreByPriceResponse> responses = homeStoreService.getStoresByPriceRange(minPrice, maxPrice);
-//        return ResponseEntity.ok(responses);
-//    }
-
-    //최근 방문 가게 불러오기
-    @GetMapping("/recent")
+    //새로 오픈한 가게 불러오기
+    @GetMapping("/new")
     @ResponseStatus(HttpStatus.OK)
-    public List<RecentStoreResponse> getRecentStores() {
-        return homeStoreService.getRecentStores();
+    public List<NewStoreResponse> getNewStores() {
+        return homeStoreService.getNewStores();
+    }
+
+    //가격대별 가게 불러오기
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public List<StoreByPriceResponse> getStoreByPriceRange(
+            @RequestParam(name = "minPrice") Integer minPrice,
+            @RequestParam(name = "maxPrice") Integer maxPrice) {
+        return homeStoreService.getStoresByPriceRange(minPrice, maxPrice);
     }
 
     //예외 처리 핸들러 (400 Bad Request)
