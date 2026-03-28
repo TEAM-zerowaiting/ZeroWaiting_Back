@@ -40,7 +40,7 @@ public class AuthVerificationController {
         return true;
     }
 
-    @PostMapping("/")
+    @DeleteMapping("/")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void signWithdrawal(
             @RequestBody SignWithdrawalRequest request) {
