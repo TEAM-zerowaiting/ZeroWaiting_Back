@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.store.user.home;
 
+
 import com.zerowaiting.zwapi.store.user.home.dto.EventStoreResponse;
 import com.zerowaiting.zwapi.store.user.home.dto.NewStoreResponse;
 import com.zerowaiting.zwapi.store.user.home.dto.RecentStoreResponse;
@@ -28,15 +29,20 @@ public class HomeStoreService {
 //                .map(NewStoreResponse::fromEntity)
 //                .toList();
 //    }
-//
-//    //할인/이벤트 가게 리스트 조회
-//    public List<EventStoreResponse> getDiscountEventStores() {
-//        return homeStoreRepository.findByDiscountEventIsNotNull()
-//                .stream()
-//                .map(EventStoreResponse::fromEntity)
-//                .toList();
-//    }
-//
+
+    //할인/이벤트 가게 리스트 조회
+    public List<EventStoreResponse> getDiscountEventStores() {
+        checkUser();
+        try{
+            return homeStoreRepository.findByDiscountEventIsNotNull()
+                    .stream()
+                    .map(store->modelMapper.map(store, EventStoreResponse.class))
+                    .toList();
+        } catch (Exception e) {
+            throw new IllegalStateException("할인/이벤트 가게 불러오기에 실패하였습니다.");
+        }
+    }
+
 //    //가격대별 가게 목록 조회
 //    public List<StoreByPriceResponse> getStoresByPriceRange(Integer minPrice, Integer maxPrice) {
 //        return homeStoreRepository.findStoresByMenuPriceRange(minPrice, maxPrice)

@@ -1,6 +1,7 @@
 package com.zerowaiting.zwapi.store.user.home;
 
-import com.zerowaiting.zwapi.store.shared.store.dto.Store;
+
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

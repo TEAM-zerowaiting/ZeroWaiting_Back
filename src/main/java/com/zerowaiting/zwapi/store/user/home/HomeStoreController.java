@@ -25,14 +25,14 @@ public class HomeStoreController {
 //        List<NewStoreResponse> responses = homeStoreService.getNewStores();
 //        return ResponseEntity.ok(responses);
 //    }
-//
-//    //할인/이벤트 가게 불러오기
-//    @GetMapping("/discount-event")
-//    public ResponseEntity<List<EventStoreResponse>> getDiscountEventStores() {
-//        List<EventStoreResponse> responses = homeStoreService.getDiscountEventStores();
-//        return ResponseEntity.ok(responses);
-//    }
-//
+
+    //할인/이벤트 가게 불러오기
+    @GetMapping("/discount-event")
+    @ResponseStatus(HttpStatus.OK)
+    public List<EventStoreResponse> getDiscountEventStores() {
+        return homeStoreService.getDiscountEventStores();
+    }
+
 //    //가격대별 가게 불러오기
 //    @GetMapping
 //    public ResponseEntity<List<StoreByPriceResponse>> getStoreByPriceRange(
