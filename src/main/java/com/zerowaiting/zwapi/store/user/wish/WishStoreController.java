@@ -1,11 +1,13 @@
 package com.zerowaiting.zwapi.store.user.wish;
 
+import com.zerowaiting.zwapi.store.user.wish.dto.WishAllResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -29,13 +31,12 @@ public class WishStoreController {
         wishStoreService.removeWish(wishId);
     }
 
-//    //찜한 가게 불러오기
-//    @GetMapping("/stores/wish")
-//    public ResponseEntity<List<WishAllResponse>> getWishedStores(
-//            @RequestParam(name = "userId") Long userId){
-//        List<WishAllResponse> responses = wishStoreService.getWishedStores(userId);
-//        return ResponseEntity.ok(responses);
-//    }
+    //찜한 가게 불러오기
+    @GetMapping("/stores/wish")
+    @ResponseStatus(HttpStatus.OK)
+    public List<WishAllResponse> getWishedStores(){
+        return wishStoreService.getWishedStores();
+    }
 
     // 💡 예외 처리 핸들러 (400 Bad Request)
     @ExceptionHandler(IllegalStateException.class)
