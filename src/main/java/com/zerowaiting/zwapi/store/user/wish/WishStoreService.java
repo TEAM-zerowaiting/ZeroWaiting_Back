@@ -1,4 +1,78 @@
 package com.zerowaiting.zwapi.store.user.wish;
 
+import com.zerowaiting.zwapi.global.exception.NotFoundException;
+import com.zerowaiting.zwapi.member.user.shared.domain.User;
+import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
+
+import lombok.Builder;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import static com.zerowaiting.zwapi.global.util.identity.CheckRole.checkUser;
+import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
+import com.zerowaiting.zwapi.global.exception.NotFoundException; // 💡 404 에러용 임포트 추가
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+@Builder
 public class WishStoreService {
+    private final WishStoreRepository wishStoreRepository;
+    private final StoreRepository storeRepository;
+    private final UserRepository userRepository;
+
+    //찜하기
+    public void addWish(Long storeId) {
+        checkUser();
+        Long userId = getIdentityInfo().getId();
+
+        Store store = storeRepository.findById(storeId)
+                .orElseThrow(() -> new NotFoundException("존재하지 않는 가게입니다. id=" + storeId));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("존재하지 않는 유저입니다. id=" + userId));
+
+        try {
+            //중복 찜 방지
+            if (wishStoreRepository.existsByStore_IdAndUser_id(storeId, userId)) {
+                throw new IllegalArgumentException("이미 찜한 가게입니다.");
+            }
+
+            //찜 객체 생성
+            Wish wish = Wish.builder()
+                    .store(store)
+                    .user(user)
+                    .build();
+
+            wishStoreRepository.save(wish);
+        } catch (Exception e) {
+            throw new IllegalStateException("찜하기에 실패하였습니다.");
+        }
+    }
+
+//    //찜 해제
+//    public void removeWish(Long wishId, Long userId){
+//        //DB에서 찜 내역 조회
+//        Wish wish = wishStoreRepository.findById(wishId)
+//                .orElseThrow(()->new IllegalArgumentException("해당 찜 내역이 존재하지 않습니다."));
+//
+//        //권한 확인(요청한 유저의 찜내역 맞는지)
+//        if(!wish.getUser().getId().equals(userId)){
+//            throw new IllegalArgumentException("해당 찜 내역을 삭제할 권한이 없습니다.");
+//        }
+//
+//        //찜 내역 삭제
+//        wishStoreRepository.delete(wish);
+//    }
+//
+//    //찜한 가게 목록 조회
+//    public List<WishAllResponse> getWishedStores(Long userId){
+//        return wishStoreRepository.findWishStoreByUserId(userId)
+//                .stream()
+//                .map(WishAllResponse::fromEntity)
+//                .toList();
+//    }
+
 }
