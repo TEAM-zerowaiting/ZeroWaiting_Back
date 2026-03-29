@@ -21,15 +21,14 @@ public class WishStoreController {
             wishStoreService.addWish(storeId);
     }
 
-//    //찜 해제
-//    @DeleteMapping("store//wish/{wishId}")
-//    public ResponseEntity<String> removeWish(
-//            @PathVariable("wishId") Long wishId,
-//            @RequestParam(name = "userId") Long userId){
-//        wishStoreService.removeWish(wishId, userId);
-//        return ResponseEntity.ok("찜이 해제되었습니다.");
-//    }
-//
+    //찜 해제
+    @DeleteMapping("/store/wish/{wishId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeWish(
+            @PathVariable("wishId") Long wishId){
+        wishStoreService.removeWish(wishId);
+    }
+
 //    //찜한 가게 불러오기
 //    @GetMapping("/stores/wish")
 //    public ResponseEntity<List<WishAllResponse>> getWishedStores(
