@@ -1,7 +1,5 @@
 package com.zerowaiting.zwapi.global.util.img;
 
-import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
-import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreThumbnailRepository;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -32,7 +30,6 @@ import java.util.function.BiFunction;
 public class ImgStore {
     @Value("${file.business-declaration-img}")
     private String businessDeclarationImg;
-
     @Value("${file.thumbnail-img}")
     private String thumbnailImg;
     @Value("${file.menu-img}")
@@ -42,17 +39,29 @@ public class ImgStore {
     @Value("${file.improvement-inquiry-img}")
     private String improvementInquiryImg;
 
+    public final static String MENU = "menu";
+    public final static String DECLARATION = "declaration";
+
     private final LocalDate now = LocalDate.now();
     private final static String DEFAULT_NAME = "default.png";
     private final static String DEFAULT_PATH = System.getProperty("user.dir") + "userImages/";
 
-    public ImgData getStorageMainImgName(MultipartFile imgFile)  {
+    public ImgData getStorageImgName(MultipartFile imgFile, String type)  {
         if (imgFile == null || imgFile.isEmpty()) {
             return new ImgData(DEFAULT_NAME, DEFAULT_PATH);
         }
 
         String storeFilename = createStoreFileName(imgFile.getOriginalFilename());
-        String fullPath = getNewFullPath(businessDeclarationImg, storeFilename);
+        String fullPath = "";
+
+        switch (type) {
+            case MENU -> {
+                fullPath = getNewFullPath(menuImg, storeFilename);
+            }
+            case DECLARATION -> {
+                fullPath = getNewFullPath(businessDeclarationImg, storeFilename);
+            }
+        }
 
         makeFileDir(fullPath);
         makeFile(fullPath);
@@ -98,19 +107,25 @@ public class ImgStore {
         return imgDataList;
     }
 
-    public ImgData updateMainImgName(MainImageable entity, MultipartFile updateImg) {
+    public ImgData updateImgName(Imageable entity, MultipartFile updateImg, String type) {
         if (updateImg.isEmpty())
-            return new ImgData(entity.getMainImgName(), entity.getMainImgPath());
+            return new ImgData(entity.getImgName(), entity.getImgPath());
 
-        String updateMainImgName = createStoreFileName(updateImg.getOriginalFilename());
-        String updateMainImgFullPath = getNewFullPath(businessDeclarationImg, updateMainImgName);
-        updateImg(updateImg, updateMainImgFullPath + "/" + updateMainImgName);
+        String updateImgName = createStoreFileName(updateImg.getOriginalFilename());
+        String updateImgFullPath = "";
 
-        String pastImgName = entity.getMainImgName();
-        String pastImgPath = entity.getMainImgPath();
-        deleteImg(pastImgPath + "/" + pastImgName);
+        switch (type) {
+            case MENU -> {
+                updateImgFullPath = getNewFullPath(menuImg, updateImgName);
+            }
+            case DECLARATION -> {
+                updateImgFullPath = getNewFullPath(businessDeclarationImg, updateImgName);
+            }
+        }
+        updateImg(updateImg, updateImgFullPath);
+        deleteImg(entity.getImgPath());
 
-        return new ImgData(updateMainImgName, getRelativePath(updateMainImgFullPath));
+        return new ImgData(updateImgName, getRelativePath(updateImgFullPath));
     }
 
     public List<ImgData> updateSubFileName(
@@ -184,9 +199,9 @@ public class ImgStore {
         }
     }
 
-    private void deleteImg(String pastImgName) {
-        Path oldImgPath = Paths.get(pastImgName);
-
+    public void deleteImg(String pastImgName) {
+        String oldFullPath = getOldFullPath(pastImgName);
+        Path oldImgPath = Paths.get(oldFullPath);
         if (Files.exists(oldImgPath)) {
             try {
                 Files.delete(oldImgPath);
