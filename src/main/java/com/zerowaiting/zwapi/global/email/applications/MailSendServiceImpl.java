@@ -5,10 +5,9 @@ import com.zerowaiting.zwapi.global.email.dto.HtmlEmailDto;
 import com.zerowaiting.zwapi.global.email.dto.TxtEmailDto;
 import com.zerowaiting.zwapi.global.enums.RoleType;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
-import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.global.redis.RedisService;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
-import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerPWRepository;
+import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerRepository;
 import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -37,7 +36,7 @@ public class MailSendServiceImpl implements MailSendService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
     private final RedisService redisService;
-    private final AuthManagerPWRepository managerPWRepository;
+    private final AuthManagerRepository authManagerRepository;
     private final UserRepository userRepository;
 
     @Value("${spring.mail.username}")
@@ -48,15 +47,15 @@ public class MailSendServiceImpl implements MailSendService {
 
     /**
      * 인증 코드 메일 발송
-     * @param codeSenderDto
+     * @param
      */
     @Override
-    public void sendCodeEmail(CodeSenderDto codeSenderDto) {
+    public void sendCodeEmail(CodeSenderDto dto) {
         // 받은 이메일과 본인의 이메일이 일치하는지 검증
         Identity identity = getIdentityInfo();
 
         if (identity.getRole().equals(RoleType.ROLE_MANAGER)) {
-            if (!managerPWRepository.existsById(identity.getId())) {
+            if (!authManagerRepository.existsById(identity.getId())) {
                 throw new NotFoundException("이메일이 존재하지 않습니다.");
             }
         } else if (identity.getRole().equals(RoleType.ROLE_USER)) {
@@ -67,14 +66,14 @@ public class MailSendServiceImpl implements MailSendService {
 
         String code = String.format("%06d", new SecureRandom().nextInt(1_000_000));
         SimpleMailMessage smm = new SimpleMailMessage();
-        smm.setTo(codeSenderDto.email());
+        smm.setTo(dto.email());
         smm.setFrom(EMAIL_SENDER);
         smm.setSubject("인증코드 6자리");
         smm.setText(code);
 
         try {
             mailSender.send(smm);
-            redisService.setValues(codeSenderDto.email(), code, REDIS_TIMEOUT);
+            redisService.setValues(dto.email(), code, REDIS_TIMEOUT);
             System.out.println("인증코드 전송 성공");
         } catch (MailException e) {
             System.out.println("[-] 인증코드 전송중에 오류가 발생하였습니다." + e.getMessage());
