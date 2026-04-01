@@ -40,7 +40,7 @@ public class MenuMgmtService {
         checkManager();
         Store store = storeFinder.checkAuthAndGetStore(storeId);
 
-        ImgData imgInfo = imgStore.getStorageMainImgName(img);
+        ImgData imgInfo = imgStore.getStorageImgName(img, ImgStore.MENU);
 
         Menu menu = modelMapper.map(menuAdderRequest, Menu.class);
         menu.setImgName(imgInfo.getImgName());
@@ -66,14 +66,18 @@ public class MenuMgmtService {
     //삭제
     @Transactional
     public void deleteMenu(Long menuId){
-        menuRepository.delete(checkAuthorizationByMenuId(menuId));
+        Menu menu = checkAuthorizationByMenuId(menuId);
+        String path = menu.getImgPath();
+        imgStore.deleteImg(path);
+        menuRepository.delete(menu);
     }
 
     //수정
     @Transactional
-    public void updateMenu(Long menuId, MultipartFile img, MenuEditorRequest dto) {
-        Menu menu = checkAuthorizationByMenuId(menuId);
-        ImgData imgInfo = imgStore.updateMainImgName(menu, img);
+    public void updateMenu(MultipartFile img, MenuEditorRequest dto) {
+        Menu menu = checkAuthorizationByMenuId(dto.getMenuId());
+        ImgData imgInfo = imgStore.updateImgName(menu, img, ImgStore.MENU);
+
 
         menu.setDishCategory(dto.getDishCategory());
         menu.setClassification(dto.getClassification());
