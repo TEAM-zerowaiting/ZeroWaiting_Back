@@ -17,37 +17,36 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/store/{storeId}/menu")
+@RequestMapping("/api/store")
 public class MenuMgmtController {
     private final MenuMgmtService menuMgmtService;
 
-    @PostMapping
+    @PostMapping("/{storeId}/menu")
     @ResponseStatus(HttpStatus.CREATED)
     public Long createMenu(
             @PathVariable Long storeId,
             @RequestPart("menuImg") MultipartFile img,
-            @Valid @RequestPart("MenuAdderRequest") MenuAdderRequest menuAdderRequest) {
+            @Valid @RequestPart("menuDto") MenuAdderRequest menuAdderRequest) {
         return menuMgmtService.registerMenu(storeId, img, menuAdderRequest);
     }
 
-    @GetMapping
+    @GetMapping("/{storeId}/menus")
     @ResponseStatus(HttpStatus.OK)
     public List<MenuDto> getMenus(@PathVariable Long storeId) {
         return menuMgmtService.getMenuListByStoreId(storeId);
     }
 
-    @DeleteMapping("/{menuId}")
+    @DeleteMapping("/menu/{menuId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMenu(@PathVariable Long menuId) {
         menuMgmtService.deleteMenu(menuId);
     }
 
-    @PatchMapping("/{menuId}")
+    @PatchMapping("/menu")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateMenu(
-            @PathVariable Long menuId,
             @RequestPart("menuImg") MultipartFile img,
-            @Valid @RequestPart MenuEditorRequest requestDto) {
-        menuMgmtService.updateMenu(menuId, img, requestDto);
+            @Valid @RequestPart("menuDto") MenuEditorRequest requestDto) {
+        menuMgmtService.updateMenu(img, requestDto);
     }
 }
