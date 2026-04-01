@@ -20,7 +20,7 @@ public class TableMgmtController {
         tableMgmtService.registerTable(storeId, request);
     }
 
-    @PostMapping("/{storeId}/table")
+    @PutMapping("/{storeId}/table")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void editTable(@RequestParam Long storeId, @RequestBody TableEditorRequest request) {
         tableMgmtService.editTable(storeId, request);
