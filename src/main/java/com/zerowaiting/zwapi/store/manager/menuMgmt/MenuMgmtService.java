@@ -38,7 +38,9 @@ public class MenuMgmtService {
     @Transactional
     public Long registerMenu(Long storeId, MultipartFile img, MenuAdderRequest menuAdderRequest) {
         checkManager();
-        storeFinder.checkAuthorizationByStoreId(storeId);
+
+        //가게 받아오기
+        Store store = storeFinder.checkAuthAndGetStore(storeId);
 
         try {
             ImgData imgInfo = imgStore.getStorageMainImgName(img);
@@ -46,6 +48,9 @@ public class MenuMgmtService {
             Menu menu = modelMapper.map(menuAdderRequest, Menu.class);
             menu.setImgName(imgInfo.getImgName());
             menu.setImgPath(imgInfo.getImgPath());
+
+            //가게 정보 추가
+            menu.setStore(store);
 
             Menu savedMenu = menuRepository.save(menu);
             return savedMenu.getId();
