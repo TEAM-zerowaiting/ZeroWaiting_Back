@@ -10,29 +10,29 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/store/table")
+@RequestMapping("/api/store")
 public class TableMgmtController {
     private final TableMgmtService tableMgmtService;
 
-    @PostMapping("/{storeId}/register")
+    @PostMapping("/{storeId}/table")
     @ResponseStatus(HttpStatus.CREATED)
     public void registerTable(@RequestParam Long storeId, @RequestBody TableAdderRequest request) {
         tableMgmtService.registerTable(storeId, request);
     }
 
-    @PostMapping("/{storeId}/edit")
+    @PostMapping("/{storeId}/table")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void editTable(@RequestParam Long storeId, @RequestBody TableEditorRequest request) {
         tableMgmtService.editTable(storeId, request);
     }
 
-    @PostMapping("/{tableId}")
+    @DeleteMapping("/table/{tableId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTable(@RequestParam Long tableId) {
         tableMgmtService.deleteTable(tableId);
     }
 
-    @PostMapping("/{tableId}/update")
+    @PostMapping("/table")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateTableStatus(@RequestBody TableUpdaterRequest request) {
         tableMgmtService.updateTableStatus(request);

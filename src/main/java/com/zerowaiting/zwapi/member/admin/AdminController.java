@@ -34,7 +34,7 @@ public class AdminController {
         adminService.changeApprovement(request);
     }
 
-    @PatchMapping("/managers/rejecting")
+    @PatchMapping("/managers/rejection")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void updateManagerReject(@RequestBody ManagerRejectRequest request) {
         adminService.changeRejecting(request);

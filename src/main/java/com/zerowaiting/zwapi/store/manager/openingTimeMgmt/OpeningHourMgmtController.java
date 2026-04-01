@@ -20,13 +20,13 @@ public class OpeningHourMgmtController {
         return openingHourMgmtService.getOpeningHoursAndTablesInfo(storeId);
     }
 
-    @PostMapping("/{storeId}/upload/openinghours")
+    @PostMapping("/{storeId}/openinghours")
     @ResponseStatus(HttpStatus.CREATED)
     public void registerOpeningHours(@RequestParam Long storeId, @RequestBody StoreOpeningHourDto request) {
         openingHourMgmtService.registerOpeningHours(storeId, request);
     }
 
-    @PutMapping("/{storeId}/edit/openinghours")
+    @PutMapping("/{storeId}/openinghours")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateOpeningHours(@RequestParam Long storeId, @RequestBody List<StoreOpeningHourDto> request) {
         openingHourMgmtService.updateOpeningHours(storeId, request);

@@ -26,7 +26,7 @@ public class StoreMgmtController {
         return storeMgmtService.findStoreInfo(storeId);
     }
 
-    @PutMapping("/{storeId}/updating/info")
+    @PutMapping("/{storeId}/info")
     @ResponseStatus(HttpStatus.OK)
     public void updateStoreInfo(
             @RequestPart("thumbnails") List<MultipartFile> imgs,
@@ -35,13 +35,13 @@ public class StoreMgmtController {
         storeMgmtService.updateStoreInfo(imgs, request);
     }
 
-    @PatchMapping("/{storeId}/early-closing")
+    @PatchMapping("/{storeId}/early-close")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void closeEarly(@RequestParam Long storeId) {
         storeMgmtService.closeStore(storeId);
     }
 
-    @PatchMapping("/{storeId}/opening")
+    @PatchMapping("/{storeId}/open")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void openStore(@RequestParam Long storeId) {
         storeMgmtService.openStore(storeId);
