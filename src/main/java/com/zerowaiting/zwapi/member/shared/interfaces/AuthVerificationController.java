@@ -31,12 +31,14 @@ public class AuthVerificationController {
     private final AuthVerificationService authVerificationService;
 
     @PostMapping("/access-token")
-    @ResponseStatus TokenGetterResponse getTokens(@RequestBody TokenGetterRequest request) {
+    @ResponseStatus(HttpStatus.OK)
+    public TokenGetterResponse getTokens(@RequestBody TokenGetterRequest request) {
         return authVerificationService.getTokens(request.getRefreshToken());
     }
 
     @GetMapping("/valid/access-token")
-    @ResponseStatus boolean checkToken() {
+    @ResponseStatus(HttpStatus.OK)
+    public boolean checkToken() {
         return true;
     }
 
