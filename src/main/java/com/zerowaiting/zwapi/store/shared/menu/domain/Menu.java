@@ -1,14 +1,12 @@
 package com.zerowaiting.zwapi.store.shared.menu.domain;
 
-import com.zerowaiting.zwapi.global.util.img.MainImageable;
+import com.zerowaiting.zwapi.global.util.img.Imageable;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -21,7 +19,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-public class Menu implements MainImageable {
+public class Menu implements Imageable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "menu_id")
@@ -80,12 +78,12 @@ public class Menu implements MainImageable {
     private LocalDateTime updatedAt;
 
     @Override
-    public String getMainImgName() {
-        return getImgName();
+    public String getImgName() {
+        return this.imgName;
     }
 
     @Override
-    public String getMainImgPath() {
-        return getImgPath();
+    public String getImgPath() {
+        return this.imgPath;
     }
 }

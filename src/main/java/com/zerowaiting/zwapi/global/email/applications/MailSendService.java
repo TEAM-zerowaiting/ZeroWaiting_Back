@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public interface MailSendService {
-    void sendCodeEmail(CodeSenderDto mailRequestDto);
+    void sendCodeEmail(CodeSenderDto dto);
     void sendTxtEmail(TxtEmailDto mailTxtSendDto);
     void sendHtmlEmail(HtmlEmailDto mailHtmlSendDto);
 }

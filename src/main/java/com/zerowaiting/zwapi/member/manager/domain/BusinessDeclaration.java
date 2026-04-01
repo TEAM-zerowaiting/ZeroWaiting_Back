@@ -1,7 +1,7 @@
 package com.zerowaiting.zwapi.member.manager.domain;
 
 
-import com.zerowaiting.zwapi.global.util.img.MainImageable;
+import com.zerowaiting.zwapi.global.util.img.Imageable;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -34,7 +34,7 @@ import java.time.LocalDateTime;
         )
     }
 )
-public class BusinessDeclaration implements MainImageable {
+public class BusinessDeclaration implements Imageable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "business_declaration_id")
@@ -92,12 +92,12 @@ public class BusinessDeclaration implements MainImageable {
 
 
     @Override
-    public String getMainImgName() {
+    public String getImgName() {
         return getImgName();
     }
 
     @Override
-    public String getMainImgPath() {
+    public String getImgPath() {
         return getImgPath();
     }
 }

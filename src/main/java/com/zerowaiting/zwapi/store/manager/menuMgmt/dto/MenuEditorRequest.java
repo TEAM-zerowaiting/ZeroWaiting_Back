@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MenuEditorRequest {
-    private Long id;                // 메뉴 식별자
+    private Long menuId;                // 메뉴 식별자
     private String dishCategory;    // 메뉴 카테고리
     private String classification;  // 구분 (식사류, 안주류 등)
     private String name;            // 메뉴 이름

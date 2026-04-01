@@ -70,7 +70,7 @@ public class AuthManagerService {
             encodedPassword = passwordEncoder.encode(request.getPassword());
         } while (!checkDupPassword(encodedPassword));
 
-        ImgData imgInfo = imgStore.getStorageMainImgName(img);
+        ImgData imgInfo = imgStore.getStorageImgName(img, ImgStore.DECLARATION);
 
         Manager newManager = Manager.builder()
                 .email(request.getEmail())

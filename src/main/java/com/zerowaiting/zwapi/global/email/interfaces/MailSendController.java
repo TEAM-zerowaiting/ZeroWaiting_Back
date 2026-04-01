@@ -4,6 +4,7 @@ import com.zerowaiting.zwapi.global.email.applications.MailSendService;
 import com.zerowaiting.zwapi.global.email.dto.CodeSenderDto;
 import com.zerowaiting.zwapi.global.email.dto.HtmlEmailDto;
 import com.zerowaiting.zwapi.global.email.dto.TxtEmailDto;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -20,8 +21,8 @@ public class MailSendController {
      */
     @PostMapping("/code")
     @ResponseStatus(HttpStatus.OK)
-    public void sendCodeEmail(@RequestBody CodeSenderDto codeSenderDto) {
-        mailSendService.sendCodeEmail(codeSenderDto);
+    public void sendCodeEmail(@RequestBody CodeSenderDto dto) {
+        mailSendService.sendCodeEmail(dto);
     }
 
 
