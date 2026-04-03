@@ -125,7 +125,7 @@ public class StoreMgmtService {
 
                 thumbnailRepository.saveAll(savingThumbnails);
             } else {
-                System.out.println("imgs.getFirst().getName():" + imgs.getFirst().getName());
+                System.out.println("imgs.getFirst().getName():" + imgs.getFirst().getOriginalFilename());
                 List<String> imgsString = imgs.stream().map(
                         MultipartFile::getName
                 ).toList();
