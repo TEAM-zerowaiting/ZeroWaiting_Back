@@ -80,7 +80,6 @@ public class ImgStore {
     }
 
     public List<ImgData> getStorageSubFileName(List<MultipartFile> subFiles, String imgType) {
-        final int NAME_AND_PATH_NUM = 2;
         if (subFiles.stream().allMatch(MultipartFile::isEmpty))
             return subFiles.stream()
                     .map(file -> new ImgData("default.png", DEFAULT_PATH))

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class StoreThumbnailDto {
-    private Long imgId;
+    private Long id;
     private String imgName;
     private String imgPath;
     private Long imgOrder;
