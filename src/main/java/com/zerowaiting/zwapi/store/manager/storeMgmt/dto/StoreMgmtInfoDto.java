@@ -20,12 +20,6 @@ public class StoreMgmtInfoDto {
     @NotNull(message = "잘못된 입력입니다.")
     private Long id;
 
-    @NotBlank(message = "가게명 입력은 필수입니다.")
-    private String name;
-
-    @NotBlank(message = "가게 주소 입력은 필수입니다.")
-    private String address;
-
     private String addressDetail;
     private String intro;
     private String explanation;

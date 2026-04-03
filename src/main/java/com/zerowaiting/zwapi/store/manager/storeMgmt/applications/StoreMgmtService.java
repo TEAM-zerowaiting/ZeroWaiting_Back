@@ -111,6 +111,7 @@ public class StoreMgmtService {
         }
         else {
             if(safeThumbnails.isEmpty()) {
+                System.out.println("imgs.getFirst().getName(): 1   " + imgs.getFirst().getOriginalFilename());
                 List<ImgData> imgDataList = imgStore.getStorageSubFileName(imgs, ImgStore.THUMBNAILS);
 
                 List<StoreThumbnail> savingThumbnails = imgDataList.stream()
@@ -125,7 +126,7 @@ public class StoreMgmtService {
 
                 thumbnailRepository.saveAll(savingThumbnails);
             } else {
-                System.out.println("imgs.getFirst().getName():" + imgs.getFirst().getOriginalFilename());
+                System.out.println("imgs.getFirst().getName(): 2   " + imgs.getFirst().getOriginalFilename());
                 List<String> imgsString = imgs.stream().map(
                         MultipartFile::getName
                 ).toList();
