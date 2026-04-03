@@ -16,19 +16,19 @@ public class TableMgmtController {
 
     @PostMapping("/{storeId}/table")
     @ResponseStatus(HttpStatus.CREATED)
-    public void registerTable(@RequestParam Long storeId, @RequestBody TableAdderRequest request) {
+    public void registerTable(@PathVariable Long storeId, @RequestBody TableAdderRequest request) {
         tableMgmtService.registerTable(storeId, request);
     }
 
     @PutMapping("/{storeId}/table")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void editTable(@RequestParam Long storeId, @RequestBody TableEditorRequest request) {
+    public void editTable(@PathVariable Long storeId, @RequestBody TableEditorRequest request) {
         tableMgmtService.editTable(storeId, request);
     }
 
     @DeleteMapping("/table/{tableId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteTable(@RequestParam Long tableId) {
+    public void deleteTable(@PathVariable Long tableId) {
         tableMgmtService.deleteTable(tableId);
     }
 

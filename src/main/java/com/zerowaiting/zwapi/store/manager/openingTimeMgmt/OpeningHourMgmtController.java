@@ -16,25 +16,25 @@ public class OpeningHourMgmtController {
 
     @GetMapping("/{storeId}/openinghours-table")
     @ResponseStatus(HttpStatus.OK)
-    public OHTGetterResponse getOpeningHoursAndTables(@RequestParam Long storeId) {
+    public OHTGetterResponse getOpeningHoursAndTables(@PathVariable Long storeId) {
         return openingHourMgmtService.getOpeningHoursAndTablesInfo(storeId);
     }
 
     @PostMapping("/{storeId}/openinghours")
     @ResponseStatus(HttpStatus.CREATED)
-    public void registerOpeningHours(@RequestParam Long storeId, @RequestBody StoreOpeningHourDto request) {
+    public void registerOpeningHours(@PathVariable Long storeId, @RequestBody StoreOpeningHourDto request) {
         openingHourMgmtService.registerOpeningHours(storeId, request);
     }
 
     @PutMapping("/{storeId}/openinghours")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateOpeningHours(@RequestParam Long storeId, @RequestBody List<StoreOpeningHourDto> request) {
+    public void updateOpeningHours(@PathVariable Long storeId, @RequestBody List<StoreOpeningHourDto> request) {
         openingHourMgmtService.updateOpeningHours(storeId, request);
     }
 
     @DeleteMapping("/openinghours/{openingHoursId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteOpeningHours(@RequestParam Long openingHoursId) {
+    public void deleteOpeningHours(@PathVariable Long openingHoursId) {
         openingHourMgmtService.deleteOpeningHours(openingHoursId);
     }
 }
