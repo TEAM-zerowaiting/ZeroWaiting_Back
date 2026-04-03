@@ -41,6 +41,10 @@ public class ImgStore {
 
     public final static String MENU = "menu";
     public final static String DECLARATION = "declaration";
+    public final static String THUMBNAILS = "thumbnails";
+    public final static String PERSONAL = "personal";
+    public final static String IMPROVEMENT = "improvement";
+
 
     private final LocalDate now = LocalDate.now();
     private final static String DEFAULT_NAME = "default.png";
@@ -87,10 +91,10 @@ public class ImgStore {
         for (MultipartFile subFile : subFiles) {
             String storeFilename = createStoreFileName(subFile.getOriginalFilename());
             switch (imgType) {
-                case "thumbnails": imgType = thumbnailImg; break;
-                case "menu": imgType = menuImg; break;
-                case "personal": imgType = personalInquiryImg; break;
-                case "improvement": imgType = improvementInquiryImg; break;
+                case THUMBNAILS: imgType = thumbnailImg; break;
+                case MENU: imgType = menuImg; break;
+                case PERSONAL: imgType = personalInquiryImg; break;
+                case IMPROVEMENT: imgType = improvementInquiryImg; break;
             }
             String fullSubPath = getNewFullPath(imgType, storeFilename);
             makeFileDir(fullSubPath);
@@ -148,14 +152,13 @@ public class ImgStore {
         List<ImgData> imgDataList = new ArrayList<>();
         for (MultipartFile updateFile : updateFiles) {
             String updatedSubImgName = createStoreFileName(updateFile.getOriginalFilename());
-            updateImg(updateFile, updatedSubImgPath + "/" + updatedSubImgName);
+            updateImg(updateFile, updatedSubImgPath);
             imgDataList.add(new ImgData(updatedSubImgName, getRelativePath(updatedSubImgPath)));
         }
 
         // 기존 이미지 삭제
         for (ImgData delete : deleteList) {
-            String pastFileName = delete.getImgName();
-            deleteImg(updatedSubImgPath + "/" + pastFileName);
+            deleteImg(updatedSubImgPath);
         }
 
         return imgDataList;
