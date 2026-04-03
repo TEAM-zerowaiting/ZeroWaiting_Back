@@ -26,7 +26,7 @@ public class StoreSubCategory {
     @Column(name = "store_id")
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "manager_id")
     private Store store;

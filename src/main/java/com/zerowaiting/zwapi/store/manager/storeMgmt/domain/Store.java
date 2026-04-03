@@ -2,6 +2,9 @@ package com.zerowaiting.zwapi.store.manager.storeMgmt.domain;
 
 import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
 import com.zerowaiting.zwapi.member.manager.domain.Manager;
+import com.zerowaiting.zwapi.store.shared.menu.domain.Menu;
+import com.zerowaiting.zwapi.store.shared.openingTime.domain.StoreOpeningHours;
+import com.zerowaiting.zwapi.store.shared.table.domain.StoreTable;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,6 +17,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Data
@@ -31,6 +35,30 @@ public class Store {
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "manager_id")
     private Manager manager;
+
+    @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StoreSubCategory> subCategoryList;
+
+    @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StoreThumbnail> storeThumbnailList;
+
+    @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StorePaymentMethod> storePaymentMethodList;
+
+    @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StoreAmenity> storeAmenityList;
+
+    @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StoreDiscountEvent> storeDiscountEventList;
+
+    @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Menu> storeMenuList;
+
+    @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StoreOpeningHours> storeOpeningHoursList;
+
+    @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StoreTable> storeTableList;
 
     @Column(name = "store_name", nullable = false, unique = true)
     private String name;
