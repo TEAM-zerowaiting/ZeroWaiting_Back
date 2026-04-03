@@ -178,7 +178,7 @@ public class ImgStore {
     ) {
         List<E> updatedList = new ArrayList<>();
 
-        for (int i = 0; i < updateTargetList.size(); i++) {
+        for (int i = 0; i < imgDataList.size(); i++) {
             E updated = entityUpdater.apply(updateTargetList.get(i), imgDataList.get(i));
             updatedList.add(updated);
         }
