@@ -176,9 +176,8 @@ public class ImgStore {
             E updated = entityUpdater.apply(updateTargetList.get(i), imgDataList.get(i));
             updatedList.add(updated);
         }
-
-        repository.saveAll(updatedList);
         repository.deleteAll(deleteList);
+        repository.saveAll(updatedList);
     }
 
     private String createStoreFileName(String originalFilename) {

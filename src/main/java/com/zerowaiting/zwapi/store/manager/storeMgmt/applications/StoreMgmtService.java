@@ -162,7 +162,7 @@ public class StoreMgmtService {
                             existingThumbnail.setImgPath(newFileInfo.getImgPath());
 
                             int orderIndex = imgsString.indexOf(newFileInfo.getImgName());
-                            existingThumbnail.setImgOrder(orderIndex + 1);
+                            existingThumbnail.setImgOrder(orderIndex);
 
                             return existingThumbnail;
                         },
