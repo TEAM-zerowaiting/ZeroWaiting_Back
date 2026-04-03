@@ -151,8 +151,12 @@ public class StoreMgmtService {
                 List<StoreThumbnail> deleteThumbnailList = safeThumbnails.stream()
                         .filter(th -> !requestImgNames.contains(th.getImgName()))
                         .toList();
+                System.out.println("keepList:  " + keepList);
+                System.out.println("deleteList:  " + deleteList);
+                System.out.println("deleteThumbnailList:  " + deleteThumbnailList);
 
                 List<ImgData> imgDataList = imgStore.updateSubFileName(deleteList, keepList, imgs);
+                System.out.println("imgDataList:  " + imgDataList);
                 imgStore.updateSubFilesDB(
                         safeThumbnails,
                         deleteThumbnailList,

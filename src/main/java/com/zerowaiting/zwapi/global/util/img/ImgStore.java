@@ -139,11 +139,14 @@ public class ImgStore {
         if (updateFiles.stream().allMatch(MultipartFile::isEmpty))
             return new ArrayList<>();
 
+        if (!deleteList.isEmpty()) {
+            // 기존 이미지 삭제
+            for (ImgData delete : deleteList) {
+                deleteImg(getOldFullPath(deleteList.getFirst().getImgPath()));
+            }
+        }
 
         String updatedSubImgPath = "";
-        if (!deleteList.isEmpty())
-            updatedSubImgPath = getOldFullPath(deleteList.getFirst().getImgPath());
-
         if (!keepList.isEmpty())
             updatedSubImgPath = getOldFullPath(keepList.getFirst().getImgPath());
 
@@ -153,11 +156,6 @@ public class ImgStore {
             String updatedSubImgName = createStoreFileName(updateFile.getOriginalFilename());
             updateImg(updateFile, updatedSubImgPath);
             imgDataList.add(new ImgData(updatedSubImgName, getRelativePath(updatedSubImgPath)));
-        }
-
-        // 기존 이미지 삭제
-        for (ImgData delete : deleteList) {
-            deleteImg(updatedSubImgPath);
         }
 
         return imgDataList;
