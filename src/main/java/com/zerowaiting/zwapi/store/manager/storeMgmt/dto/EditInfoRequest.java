@@ -13,8 +13,6 @@ import java.util.List;
 @NoArgsConstructor
 public class EditInfoRequest {
     private StoreMgmtInfoDto storeMgmtInfoDto;
-    private List<StoreSubCategoryDto> subCategoryList;
-    private List<String> thumbnails;
     private List<StorePaymentMethodDto> paymentMethods;
     private List<StoreAmenityDto> amenities;
     private List<StoreDiscountEventDto> discountEvents;

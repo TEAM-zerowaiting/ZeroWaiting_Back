@@ -14,12 +14,15 @@ import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.*;
 import com.zerowaiting.zwapi.store.manager.utils.StoreFinder;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -30,7 +33,7 @@ import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getI
 @RequiredArgsConstructor
 public class StoreMgmtService {
     private final MongoTemplate mongoTemplate;
-    private final StoreSubCategoryRepository storeSubCategoryRepository;
+    private final StoreSubCategoryRepository subCategoryRepository;
     private final StoreThumbnailRepository thumbnailRepository;
     private final StorePaymentMethodRepository paymentMethodRepository;
     private final StoreAmenityRepository amenityRepository;
@@ -47,7 +50,7 @@ public class StoreMgmtService {
     public AllInfoResponse findStoreInfo(Long storeId) {
         Store store = storeFinder.checkAuthAndGetStore(storeId);
 
-        List<StoreSubCategory> subCategoryList = storeSubCategoryRepository.findByStoreId(storeId);
+        List<StoreSubCategory> subCategoryList = subCategoryRepository.findByStoreId(storeId);
         List<StoreThumbnail> thumbnails = thumbnailRepository.findByStoreId(storeId);
         List<StorePaymentMethod> paymentMethods = paymentMethodRepository.findByStoreId(storeId);
         List<StoreAmenity> amenities = amenityRepository.findByStoreId(storeId);
@@ -72,11 +75,9 @@ public class StoreMgmtService {
     public void updateStoreInfo(List<MultipartFile> imgs, EditInfoRequest request) {
         Store store = storeFinder.checkAuthAndGetStore(request.getStoreMgmtInfoDto().getId());
 
-        validateCategory(request.getStoreMgmtInfoDto().getMainCategory(), request.getSubCategoryList());
+        validateCategory(request.getStoreMgmtInfoDto().getMainCategory(), request.getStoreMgmtInfoDto().getSubCategoryList());
 
         StoreMgmtInfoDto dto = request.getStoreMgmtInfoDto();
-        store.setName(dto.getName());
-        store.setAddress(dto.getAddress());
         store.setAddressDetail(dto.getAddressDetail());
         store.setIntro(dto.getIntro());
         store.setExplanation(dto.getExplanation());
@@ -86,7 +87,7 @@ public class StoreMgmtService {
         store.setCloseDate(dto.getCloseDate());
         store.setIsActive(dto.getIsActive());
 
-        List<StoreSubCategory> subCategoryList = storeSubCategoryRepository.findByStoreId(store.getId());
+        List<StoreSubCategory> subCategoryList = subCategoryRepository.findByStoreId(store.getId());
         List<StoreThumbnail> thumbnails = thumbnailRepository.findByStoreId(store.getId());
         List<StorePaymentMethod> paymentMethods = paymentMethodRepository.findByStoreId(store.getId());
         List<StoreAmenity> amenities = amenityRepository.findByStoreId(store.getId());
@@ -94,7 +95,7 @@ public class StoreMgmtService {
 
         List<StoreThumbnail> safeThumbnails = (thumbnails != null) ? thumbnails : new ArrayList<>();
 
-        if (request.getThumbnails() == null || request.getThumbnails().isEmpty()) {
+        if (imgs == null || imgs.isEmpty()) {
 
             if (!safeThumbnails.isEmpty()) {
                 List<ImgData> imgDataList = safeThumbnails.stream()
@@ -109,119 +110,186 @@ public class StoreMgmtService {
             }
         }
         else {
-            Set<String> requestImgNames = new HashSet<>(request.getThumbnails());
+            if(safeThumbnails.isEmpty()) {
+                List<ImgData> imgDataList = imgStore.getStorageSubFileName(imgs, ImgStore.THUMBNAILS);
 
-            List<ImgData> keepList = safeThumbnails.stream()
-                    .filter(th -> requestImgNames.contains(th.getImgName()))
-                    .map(th -> ImgData.builder()
-                            .imgName(th.getImgName())
-                            .imgPath(th.getImgPath())
-                            .build())
-                    .toList();
+                List<StoreThumbnail> savingThumbnails = imgDataList.stream()
+                        .map(imgData ->
+                                    StoreThumbnail.builder()
+                                            .store(store)
+                                            .imgName(imgData.getImgName())
+                                            .imgPath(imgData.getImgPath())
+                                            .imgOrder(imgDataList.indexOf(imgData))
+                                            .build())
+                        .toList();
 
-            List<ImgData> deleteList = safeThumbnails.stream()
-                    .filter(th -> !requestImgNames.contains(th.getImgName()))
-                    .map(th -> ImgData.builder()
-                            .imgName(th.getImgName())
-                            .imgPath(th.getImgPath())
-                            .build())
-                    .toList();
+                thumbnailRepository.saveAll(savingThumbnails);
+            } else {
+                List<String> imgsString = imgs.stream().map(
+                        MultipartFile::getName
+                ).toList();
+                Set<String> requestImgNames = new HashSet<>(imgsString);
 
-            List<StoreThumbnail> deleteThumbnailList = safeThumbnails.stream()
-                    .filter(th -> !requestImgNames.contains(th.getImgName()))
-                    .toList();
+                List<ImgData> keepList = safeThumbnails.stream()
+                        .filter(th -> requestImgNames.contains(th.getImgName()))
+                        .map(th -> ImgData.builder()
+                                .imgName(th.getImgName())
+                                .imgPath(th.getImgPath())
+                                .build())
+                        .toList();
 
-            List<ImgData> imgDataList = imgStore.updateSubFileName(deleteList, keepList, imgs);
-            imgStore.updateSubFilesDB(
-                    safeThumbnails,
-                    deleteThumbnailList,
-                    imgDataList,
-                    (existingThumbnail, newFileInfo) -> {
-                        existingThumbnail.setImgName(newFileInfo.getImgName());
-                        existingThumbnail.setImgPath(newFileInfo.getImgPath());
+                List<ImgData> deleteList = safeThumbnails.stream()
+                        .filter(th -> !requestImgNames.contains(th.getImgName()))
+                        .map(th -> ImgData.builder()
+                                .imgName(th.getImgName())
+                                .imgPath(th.getImgPath())
+                                .build())
+                        .toList();
 
-                        int orderIndex = request.getThumbnails().indexOf(newFileInfo.getImgName());
-                        existingThumbnail.setImgOrder(orderIndex + 1);
+                List<StoreThumbnail> deleteThumbnailList = safeThumbnails.stream()
+                        .filter(th -> !requestImgNames.contains(th.getImgName()))
+                        .toList();
 
-                        return existingThumbnail;
-                    },
-                    thumbnailRepository
-            );
+                List<ImgData> imgDataList = imgStore.updateSubFileName(deleteList, keepList, imgs);
+                imgStore.updateSubFilesDB(
+                        safeThumbnails,
+                        deleteThumbnailList,
+                        imgDataList,
+                        (existingThumbnail, newFileInfo) -> {
+                            existingThumbnail.setImgName(newFileInfo.getImgName());
+                            existingThumbnail.setImgPath(newFileInfo.getImgPath());
+
+                            int orderIndex = imgsString.indexOf(newFileInfo.getImgName());
+                            existingThumbnail.setImgOrder(orderIndex + 1);
+
+                            return existingThumbnail;
+                        },
+                        thumbnailRepository
+                );
+            }
         }
 
-        syncList(
-                request.getSubCategoryList(),
+        syncWithRepository(
+                subCategoryRepository,
+                request.getStoreMgmtInfoDto().getSubCategoryList(),
                 subCategoryList,
                 StoreSubCategoryDto::getSubCategoryId,
                 StoreSubCategory::getId,
-                StoreSubCategory.class
+                StoreSubCategory.class,
+                entity -> entity.setStore(store),
+                (requestDto, existing) -> existing.setSubCategory(requestDto.getSubCategory())
         );
 
-        syncList(
+        syncWithRepository(
+                paymentMethodRepository,
                 request.getPaymentMethods(),
                 paymentMethods,
                 StorePaymentMethodDto::getPaymentMethodId,
                 StorePaymentMethod::getId,
-                StorePaymentMethod.class
+                StorePaymentMethod.class,
+                entity -> entity.setStore(store),
+                (requestDto, existing) -> existing.setPaymentMethod(requestDto.getPaymentMethod())
+
         );
 
-        syncList(
+        syncWithRepository(
+                amenityRepository,
                 request.getAmenities(),
                 amenities,
                 StoreAmenityDto::getAmenityId,
                 StoreAmenity::getId,
-                StoreAmenity.class
+                StoreAmenity.class,
+                entity -> entity.setStore(store),
+                (requestDto, existing) -> existing.setAmenity(requestDto.getAmenity())
         );
 
-        syncList(
+        syncWithRepository(
+                eventRepository,
                 request.getDiscountEvents(),
                 discountEvents,
                 StoreDiscountEventDto::getDiscountEventId,
                 StoreDiscountEvent::getId,
-                StoreDiscountEvent.class
-        );
+                StoreDiscountEvent.class,
+                entity -> entity.setStore(store),
+                (requestDto, existing) -> {
+                    existing.setTitle(requestDto.getTitle());
+                    existing.setText(requestDto.getText());
+                });
     }
 
-    private <D, E, ID> void syncList(
-            List<D> requestDtoList,
-            List<E> entityList,
-            Function<D, ID> dtoIdExtractor,      // DTO에서 ID를 추출하는 함수
-            Function<E, ID> entityIdExtractor,   // Entity에서 ID를 추출하는 함수
-            Class<E> entityClass) {              // 새로 생성할 Entity의 클래스 타입
+    private <D, E, ID> void syncWithRepository(
+            JpaRepository<E, ID> repository, // DB 조작을 위해 Repository를 직접 받음
+            List<D> dtoList,                 // 클라이언트가 보낸 요청 DTO 리스트
+            List<E> entityList,              // DB에서 꺼내온 기존 엔티티 리스트
+            Function<D, ID> dtoIdExtractor,
+            Function<E, ID> entityIdExtractor,
+            Class<E> entityClass,
+            Consumer<E> fkSetter,
+            BiConsumer<D, E> updater) {
 
-        if (requestDtoList != null) {
+        boolean isDtoEmpty = (dtoList == null || dtoList.isEmpty());
+        boolean isEntityEmpty = (entityList == null || entityList.isEmpty());
 
-            Set<ID> requestedIds = requestDtoList.stream()
-                    .map(dtoIdExtractor)
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toSet());
+        // 1. 기존 0 && 요청 0 -> 아무 일도 하지 않음
+        if (isEntityEmpty && isDtoEmpty) {
+            return;
+        }
 
-            entityList.removeIf(entity -> {
-                ID entityId = entityIdExtractor.apply(entity);
-                return entityId != null && !requestedIds.contains(entityId);
-            });
+        // 2. 기존 N && 요청 0 -> 모두 삭제
+        if (!isEntityEmpty && isDtoEmpty) {
+            repository.deleteAll(entityList);
+            return;
+        }
 
-            requestDtoList.forEach(dto -> {
-                ID dtoId = dtoIdExtractor.apply(dto);
+        // 3. 기존 0 && 요청 N -> 모두 삽입 (새로운 등록)
+        if (isEntityEmpty && !isDtoEmpty) {
+            List<E> newEntities = dtoList.stream().map(dto -> {
+                E newEntity = modelMapper.map(dto, entityClass);
+                fkSetter.accept(newEntity); // 부모(Store) FK 세팅
+                return newEntity;
+            }).collect(Collectors.toList());
 
-                E existingEntity = entityList.stream()
-                        .filter(entity -> {
-                            ID entityId = entityIdExtractor.apply(entity);
-                            return entityId != null && entityId.equals(dtoId);
-                        })
-                        .findFirst()
-                        .orElse(null);
+            repository.saveAll(newEntities);
+            return;
+        }
 
-                if (existingEntity != null) {
-                    modelMapper.map(dto, existingEntity);
-                } else {
-                    E newEntity = modelMapper.map(dto, entityClass);
-                    entityList.add(newEntity);
-                }
-            });
+        // 4. 기존 N && 요청 M -> 분기 처리 (수정, 삭제, 추가)
+        // DTO에서 유효한 ID(null 제외)를 가진 항목들을 Map으로 추출 (빠른 검색용)
+        Map<ID, D> dtoMap = dtoList.stream()
+                .filter(dto -> dtoIdExtractor.apply(dto) != null)
+                .collect(Collectors.toMap(dtoIdExtractor, dto -> dto));
 
-        } else {
-            entityList.clear();
+        List<E> toDelete = new ArrayList<>();
+        List<E> toSave = new ArrayList<>();
+
+        // 기존 엔티티를 순회하며 '수정할 것'과 '삭제할 것' 분류
+        for (E entity : entityList) {
+            ID entityId = entityIdExtractor.apply(entity);
+            if (dtoMap.containsKey(entityId)) {
+                // ID가 같으면 수정 (Update)
+                updater.accept(dtoMap.get(entityId), entity);
+                toSave.add(entity);
+            } else {
+                // DB엔 있는데 DTO엔 없으면 삭제 (Delete)
+                toDelete.add(entity);
+            }
+        }
+
+        // DTO 중 ID가 null인 것은 '새로운 삽입'으로 분류
+        for (D dto : dtoList) {
+            if (dtoIdExtractor.apply(dto) == null) {
+                E newEntity = modelMapper.map(dto, entityClass);
+                fkSetter.accept(newEntity);
+                toSave.add(newEntity);
+            }
+        }
+
+        // 분류된 결과에 따라 명시적으로 DB 쿼리(Repository) 실행
+        if (!toDelete.isEmpty()) {
+            repository.deleteAll(toDelete);
+        }
+        if (!toSave.isEmpty()) {
+            repository.saveAll(toSave);
         }
     }
 
