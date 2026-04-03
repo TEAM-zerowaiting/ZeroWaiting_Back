@@ -93,7 +93,7 @@ public class StoreMgmtService {
         List<StoreAmenity> amenities = amenityRepository.findByStoreId(store.getId());
         List<StoreDiscountEvent> discountEvents = eventRepository.findByStoreId(store.getId());
 
-        List<StoreThumbnail> safeThumbnails = (thumbnails != null) ? thumbnails : new ArrayList<>();
+        List<StoreThumbnail> safeThumbnails = (!thumbnails.isEmpty()) ? thumbnails : new ArrayList<>();
 
         if (imgs == null || imgs.isEmpty()) {
 
@@ -128,7 +128,7 @@ public class StoreMgmtService {
             } else {
                 System.out.println("imgs.getFirst().getName(): 2   " + imgs.getFirst().getOriginalFilename());
                 List<String> imgsString = imgs.stream().map(
-                        MultipartFile::getName
+                        MultipartFile::getOriginalFilename
                 ).toList();
                 Set<String> requestImgNames = new HashSet<>(imgsString);
 
