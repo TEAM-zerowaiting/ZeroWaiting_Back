@@ -35,7 +35,7 @@ public class StoreMgmtInfoDto {
     private String phoneNumber;
 
     private StoreCategoryEnum mainCategory;
-    private List<StoreSubCategory> subCategoryList;
+    private List<StoreSubCategoryDto> subCategoryList;
 
     private String note;
     private String closeDate;
