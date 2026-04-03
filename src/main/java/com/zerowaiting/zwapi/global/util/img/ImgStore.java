@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.global.util.img;
 
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -134,9 +135,9 @@ public class ImgStore {
     public List<ImgData> updateSubFileName(
             List<ImgData> deleteList,
             List<ImgData> keepList,
-            List<MultipartFile> updateFiles
+            List<MultipartFile> inputFiles
     ) {
-        if (updateFiles.stream().allMatch(MultipartFile::isEmpty))
+        if (inputFiles.stream().allMatch(MultipartFile::isEmpty))
             return new ArrayList<>();
 
         if (!deleteList.isEmpty()) {
@@ -149,6 +150,12 @@ public class ImgStore {
         String updatedSubImgPath = "";
         if (!keepList.isEmpty())
             updatedSubImgPath = getOldFullPath(keepList.getFirst().getImgPath());
+
+        // keepList에 들어가있는거면 여기 들어온거라도 업데이트에서 빼줘야 한다.
+
+        List<MultipartFile> updateFiles = inputFiles.stream()
+                .filter(f -> !keepList.contains(f.getOriginalFilename()))
+                .toList();
 
         // 이미지 업데이트
         List<ImgData> imgDataList = new ArrayList<>();
