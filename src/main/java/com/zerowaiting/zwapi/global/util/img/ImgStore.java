@@ -154,7 +154,8 @@ public class ImgStore {
         // keepList에 들어가있는거면 여기 들어온거라도 업데이트에서 빼줘야 한다.
 
         List<MultipartFile> updateFiles = inputFiles.stream()
-                .filter(f -> !keepList.contains(f.getOriginalFilename()))
+                .filter(f -> keepList.stream()
+                        .noneMatch(keepObj -> keepObj.getImgName().equals(f.getOriginalFilename())))
                 .toList();
 
         // 이미지 업데이트
