@@ -1,6 +1,7 @@
 package com.zerowaiting.zwapi.notification.user;
 
 import com.zerowaiting.zwapi.notification.user.dto.NotificationAllResponse;
+import com.zerowaiting.zwapi.notification.user.dto.NotificationDetailResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -17,11 +18,18 @@ public class NotificationController {
     // 내 활동에 대한 알림 -> redis
     // 공지사항 같은 알림
 
-    //알람 목록 불러오기 API
+    //알람 목록 불러오기
     @GetMapping("/alarms")
     @ResponseStatus(HttpStatus.OK)
     public List<NotificationAllResponse> getAlarms(){
         return notificationService.getMyAlarms();
+    }
+
+    //알림 상세보기
+    @GetMapping("/alarm/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public List<NotificationDetailResponse> getAlarmDetail(@PathVariable("id") Long alarmId){
+        return notificationService.getAlarmDetail(alarmId);
     }
 
     @ExceptionHandler(IllegalStateException.class)
