@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.store.shared.menu.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.zerowaiting.zwapi.global.util.img.MainImageable;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import jakarta.persistence.*;
@@ -29,6 +30,7 @@ public class Menu implements MainImageable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "store_id", nullable = false)
+    @JsonIgnore
     private Store store;
 
     @Column(name = "menu_img_name", nullable = false)
