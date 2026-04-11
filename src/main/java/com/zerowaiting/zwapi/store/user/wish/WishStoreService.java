@@ -39,12 +39,12 @@ public class WishStoreService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("존재하지 않는 유저입니다. id=" + userId));
 
-        try {
-            //중복 찜 방지
-            if (wishStoreRepository.existsByStore_IdAndUser_id(storeId, userId)) {
-                throw new IllegalStateException("이미 찜한 가게입니다.");
-            }
+        //중복 찜 방지
+        if (wishStoreRepository.existsByStore_IdAndUser_id(storeId, userId)) {
+            throw new IllegalStateException("이미 찜한 가게입니다.");
+        }
 
+        try {
             //찜 객체 생성
             Wish wish = Wish.builder()
                     .store(store)
