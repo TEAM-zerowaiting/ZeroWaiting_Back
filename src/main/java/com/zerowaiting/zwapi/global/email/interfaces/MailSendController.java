@@ -17,7 +17,7 @@ public class MailSendController {
 
     /**
      * 인증 코드 전송
-     * @param codeSenderDto
+     * @param
      */
     @PostMapping("/code")
     @ResponseStatus(HttpStatus.OK)

@@ -19,6 +19,7 @@ import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StreamUtils;
 import org.thymeleaf.TemplateEngine;
@@ -50,6 +51,7 @@ public class MailSendServiceImpl implements MailSendService {
      * @param
      */
     @Override
+    @Async
     public void sendCodeEmail(CodeSenderDto dto) {
         // 받은 이메일과 본인의 이메일이 일치하는지 검증
         Identity identity = getIdentityInfo();
@@ -86,6 +88,7 @@ public class MailSendServiceImpl implements MailSendService {
      * @param txtEmailDto
      */
     @Override
+    @Async
     public void sendTxtEmail(TxtEmailDto txtEmailDto) {
         SimpleMailMessage smm = new SimpleMailMessage();
         smm.setTo(txtEmailDto.email());
@@ -107,6 +110,7 @@ public class MailSendServiceImpl implements MailSendService {
      * @param mailHtmlSendDto
      */
     @Override
+    @Async
     public void sendHtmlEmail(HtmlEmailDto mailHtmlSendDto) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
