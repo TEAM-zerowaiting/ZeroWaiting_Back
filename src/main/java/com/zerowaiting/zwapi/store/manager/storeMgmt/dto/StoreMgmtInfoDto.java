@@ -18,7 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 public class StoreMgmtInfoDto {
     @NotNull(message = "잘못된 입력입니다.")
-    private Long id;
+    private Long storeId;
 
     private String addressDetail;
     private String intro;

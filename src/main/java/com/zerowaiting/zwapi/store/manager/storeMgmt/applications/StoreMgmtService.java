@@ -73,7 +73,7 @@ public class StoreMgmtService {
 
     @Transactional
     public void updateStoreInfo(List<MultipartFile> imgs, EditInfoRequest request) {
-        Store store = storeFinder.checkAuthAndGetStore(request.getStoreMgmtInfoDto().getId());
+        Store store = storeFinder.checkAuthAndGetStore(request.getStoreMgmtInfoDto().getStoreId());
 
         validateCategory(request.getStoreMgmtInfoDto().getMainCategory(), request.getStoreMgmtInfoDto().getSubCategoryList());
 

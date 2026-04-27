@@ -26,7 +26,7 @@ public class StoreMgmtController {
         return storeMgmtService.findStoreInfo(storeId);
     }
 
-    @PutMapping("/{storeId}/info")
+    @PutMapping("/info")
     @ResponseStatus(HttpStatus.OK)
     public void updateStoreInfo(
             @RequestPart("thumbnailImg") List<MultipartFile> imgs,
