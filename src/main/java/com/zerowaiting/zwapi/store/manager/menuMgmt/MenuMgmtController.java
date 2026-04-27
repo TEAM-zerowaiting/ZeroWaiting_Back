@@ -25,7 +25,7 @@ public class MenuMgmtController {
     @ResponseStatus(HttpStatus.CREATED)
     public Long createMenu(
             @PathVariable Long storeId,
-            @RequestPart("menuImg") MultipartFile img,
+            @RequestPart(value = "menuImg") MultipartFile img,
             @Valid @RequestPart("menuDto") MenuAdderRequest menuAdderRequest) {
         return menuMgmtService.registerMenu(storeId, img, menuAdderRequest);
     }
@@ -45,7 +45,7 @@ public class MenuMgmtController {
     @PatchMapping("/menu")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateMenu(
-            @RequestPart("menuImg") MultipartFile img,
+            @RequestPart(value = "menuImg", required = false) MultipartFile img,
             @Valid @RequestPart("menuDto") MenuEditorRequest requestDto) {
         menuMgmtService.updateMenu(img, requestDto);
     }

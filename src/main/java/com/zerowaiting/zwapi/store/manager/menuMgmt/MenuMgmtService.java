@@ -40,11 +40,12 @@ public class MenuMgmtService {
         checkManager();
         Store store = storeFinder.checkAuthAndGetStore(storeId);
 
-        ImgData imgInfo = imgStore.getStorageImgName(img, ImgStore.MENU);
-
         Menu menu = modelMapper.map(menuAdderRequest, Menu.class);
-        menu.setImgName(imgInfo.getImgName());
-        menu.setImgPath(imgInfo.getImgPath());
+        if (img != null) {
+            ImgData imgInfo = imgStore.getStorageImgName(img, ImgStore.MENU);
+            menu.setImgName(imgInfo.getImgName());
+            menu.setImgPath(imgInfo.getImgPath());
+        }
         menu.setStore(store);
 
         Menu savedMenu = menuRepository.save(menu);
@@ -76,15 +77,16 @@ public class MenuMgmtService {
     @Transactional
     public void updateMenu(MultipartFile img, MenuEditorRequest dto) {
         Menu menu = checkAuthorizationByMenuId(dto.getMenuId());
-        ImgData imgInfo = imgStore.updateImgName(menu, img, ImgStore.MENU);
-
 
         menu.setDishCategory(dto.getDishCategory());
         menu.setClassification(dto.getClassification());
         menu.setName(dto.getName());
         menu.setPrice(dto.getPrice());
-        menu.setImgName(imgInfo.getImgName());
-        menu.setImgPath(imgInfo.getImgPath());
+        if (img != null) {
+            ImgData imgInfo = imgStore.getStorageImgName(img, ImgStore.MENU);
+            menu.setImgName(imgInfo.getImgName());
+            menu.setImgPath(imgInfo.getImgPath());
+        }
         menu.setSignatureDish(dto.isSignatureDish());
         menu.setRecommendedDish(dto.isRecommendedDish());
         menu.setTimeAttack(dto.isTimeAttack());
