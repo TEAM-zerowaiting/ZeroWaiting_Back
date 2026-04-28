@@ -7,7 +7,7 @@ import tools.jackson.databind.annotation.JsonNaming;
 
 @Data
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public class KakaoTokenResponse {
+public class KakaoTokenResponse implements OauthTokenResponse {
     private String tokenType;
     private String accessToken;
     private Long expiresIn;

@@ -58,7 +58,7 @@ public class User {
     @Column(name = "user_refresh_token")
     private String refreshToken;
 
-    private Long providerId;
+    private String providerId;
 
     @Column(nullable = false)
     private String provider;

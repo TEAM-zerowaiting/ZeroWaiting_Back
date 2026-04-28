@@ -7,11 +7,9 @@ import org.springframework.boot.hibernate.SpringJtaPlatform;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class KakaoLoginResponse {
-    private Long id;
-    private String email;
-    private String nickname;
-    private String phoneNumber;
+public class KakaoLoginResponse implements OauthLoginResponse {
+    private String id;
+    private String provider;
     private String accessToken;
     private String refreshToken;
 }

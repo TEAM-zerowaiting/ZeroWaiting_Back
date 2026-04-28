@@ -1,9 +1,7 @@
 package com.zerowaiting.zwapi.member.user.auth.applications;
 
 import com.zerowaiting.zwapi.global.enums.RoleType;
-import com.zerowaiting.zwapi.member.user.auth.dto.KakaoLoginResponse;
-import com.zerowaiting.zwapi.member.user.auth.dto.KakaoTokenResponse;
-import com.zerowaiting.zwapi.member.user.auth.dto.KakaoUserInfoResponse;
+import com.zerowaiting.zwapi.member.user.auth.dto.*;
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
 import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,12 +12,18 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -29,22 +33,50 @@ import static com.zerowaiting.zwapi.member.user.shared.PlausibleNameGenerator.ge
 @Service
 @RequiredArgsConstructor
 public class OAuthService {
+    private static final String KAKAO_PROVIDER = "KAKAO";
+    private static final String NAVER_PROVIDER = "NAVER";
+
     @Value("${kakao.rest-api-key}")
-    private String clientId;
+    private String kakaoClientId;
     @Value("${kakao.client-secret}")
-    private String clientSecret;
+    private String kakaoClientSecret;
+    @Value("${kakao.authorization-grant-type}")
+    private String kakaoAuthorizationGrantType;
+    @Value("${kakao.redirect-uri}")
+    private String kakaoRedirectUri;
+    @Value("${kakao.authorization-uri}")
+    private String kakaoAuthorizationUri;
+    @Value("${kakao.token-uri}")
+    private String kakaoTokenUri;
+    @Value("${kakao.user-info-uri}")
+    private String kakaoUserInfoUri;
+
+    @Value("${naver.rest-api-key}")
+    private String naverClientId;
+    @Value("${naver.client-secret}")
+    private String naverClientSecret;
+    @Value("${naver.authorization-grant-type}")
+    private String naverAuthorizationGrantType;
+    @Value("${naver.redirect-uri}")
+    private String naverRedirectUri;
+    @Value("${naver.authorization-uri}")
+    private String naverAuthorizationUri;
+    @Value("${naver.token-uri}")
+    private String naverTokenUri;
+    @Value("${naver.user-info-uri}")
+    private String naverUserInfoUri;
 
     private final UserRepository userRepository;
 
-    public KakaoLoginResponse getAuth(String code, HttpServletResponse response) throws IOException {
+    public KakaoLoginResponse getKakaoAuth(String code, HttpServletResponse response) throws IOException {
         // 1. 카카오 서버로 보낼 RestTemplate 객체 생성
         RestTemplate restTemplate = new RestTemplate();
 
         // 2. HTTP Header 설정
-        HttpEntity<MultiValueMap<String, String>> kakaoTokenRequest = getMultiValueMapHttpEntity(code);
+        HttpEntity<MultiValueMap<String, String>> kakaoTokenRequest = getMultiValueMapHttpEntity(code, KAKAO_PROVIDER);
 
         ResponseEntity<KakaoTokenResponse> responseEntity = restTemplate.exchange(
-                "https://kauth.kakao.com/oauth/token",
+                kakaoTokenUri,
                 HttpMethod.POST,
                 kakaoTokenRequest,
                 KakaoTokenResponse.class
@@ -57,18 +89,17 @@ public class OAuthService {
             String refreshToken = tokenResponse.getRefreshToken();
 
             KakaoUserInfoResponse userInfo = getKakaoUserInfo(accessToken, restTemplate);
-            Long kakaoId = Objects.requireNonNull(userInfo).getId();
+            String kakaoId = Objects.requireNonNull(userInfo).getId().toString();
             String kakaoEmail = userInfo.getKakaoAccount().getEmail();
             String kakaoPhoneNumber = userInfo.getKakaoAccount().getPhoneNumber();
 
             String randNickname = generate(GENERATE_LENGTH);
 
-            processLoginOrSignup("KAKAO", kakaoId, kakaoEmail, kakaoPhoneNumber, randNickname, refreshToken);
+            processLoginOrSignup(KAKAO_PROVIDER, kakaoId, kakaoEmail, kakaoPhoneNumber, randNickname, refreshToken);
 
             return KakaoLoginResponse.builder()
                     .id(kakaoId)
-                    .email(kakaoEmail)
-                    .nickname(randNickname)
+                    .provider(KAKAO_PROVIDER)
                     .accessToken(accessToken)
                     .refreshToken(refreshToken)
                     .build();
@@ -85,7 +116,7 @@ public class OAuthService {
 
         HttpEntity<MultiValueMap<String, String>> infoRequest = new HttpEntity<>(infoHeaders);
         ResponseEntity<KakaoUserInfoResponse> infoResponse = restTemplate.exchange(
-                "https://kapi.kakao.com/v2/user/me",
+                kakaoUserInfoUri,
                 HttpMethod.POST,
                 infoRequest,
                 KakaoUserInfoResponse.class
@@ -94,25 +125,95 @@ public class OAuthService {
         return infoResponse.getBody();
     }
 
-    private @NonNull HttpEntity<MultiValueMap<String, String>> getMultiValueMapHttpEntity(String code) {
+    private @NonNull HttpEntity<MultiValueMap<String, String>> getMultiValueMapHttpEntity(String code, String provider) {
         HttpHeaders headers = new HttpHeaders();
-        headers.add("Content-type", "application/x-www-form-urlencoded;charset=utf-8");
+        headers.add(HttpHeaders.CONTENT_TYPE, "application/x-www-form-urlencoded;charset=utf-8");
 
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-        params.add("grant_type", "authorization_code");
-        params.add("client_id", clientId);
-        String redirectUri = "http://localhost:8080/api/oauth/kakao/callback";
-        params.add("redirect_uri", redirectUri);
-        params.add("code", code);
-        params.add("client_secret", clientSecret);
+        switch (provider) {
+            case KAKAO_PROVIDER: {
+                params.add("grant_type", kakaoAuthorizationGrantType);
+                params.add("client_id", kakaoClientId);
+                params.add("redirect_uri", kakaoRedirectUri);
+                params.add("code", code);
+                params.add("client_secret", kakaoClientSecret);
+                break;
+            }
+            case NAVER_PROVIDER: {
+                params.add("grant_type", naverAuthorizationGrantType);
+                params.add("client_id", naverClientId);
+                params.add("redirect_uri", naverRedirectUri);
+                params.add("code", code);
+                params.add("client_secret", naverClientSecret);
+                break;
+            }
+        }
 
         return new HttpEntity<>(params, headers);
     }
 
-    public void processLoginOrSignup(String provider, Long oauthId, String email, String phoneNumber, String nickname, String refreshToken) {
-        Optional<User> userOptional = userRepository.findByProviderAndProviderId(provider, oauthId);
+    public NaverLoginResponse getNaverAuth(@RequestParam("code") String code, HttpServletResponse response) throws IOException {
+        RestTemplate restTemplate = new RestTemplate();
 
-        if (userOptional.isEmpty()) {
+        // 2. HTTP Header 설정
+        HttpEntity<MultiValueMap<String, String>> naverTokenRequest = getMultiValueMapHttpEntity(code, NAVER_PROVIDER);
+        ResponseEntity<NaverTokenResponse> responseEntity = restTemplate.exchange(
+                naverTokenUri,
+                HttpMethod.POST,
+                naverTokenRequest,
+                NaverTokenResponse.class
+        );
+
+        NaverTokenResponse tokenResponse = responseEntity.getBody();
+
+        if (tokenResponse != null) {
+            String accessToken = tokenResponse.getAccessToken();
+            String refreshToken = tokenResponse.getRefreshToken();
+
+            NaverUserInfoResponse userInfo = getNaverUserInfo(accessToken, restTemplate);
+
+            String naverId = userInfo.getNaverResponse().getId();
+            String naverEmail = userInfo.getNaverResponse().getEmail();
+            String naverPhoneNumber = userInfo.getNaverResponse().getMobile();
+            String randNickname = generate(GENERATE_LENGTH);
+
+            processLoginOrSignup(NAVER_PROVIDER, naverId, naverEmail, naverPhoneNumber, randNickname, refreshToken);
+
+            return NaverLoginResponse.builder()
+                    .id(naverId)
+                    .provider(NAVER_PROVIDER)
+                    .accessToken(accessToken)
+                    .refreshToken(refreshToken)
+                    .build();
+        } else {
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "네이버 로그인 실패");
+            return null;
+        }
+    }
+
+    private NaverUserInfoResponse getNaverUserInfo(String accessToken, RestTemplate restTemplate) {
+        HttpHeaders infoHeaders = new HttpHeaders();
+        infoHeaders.add(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
+        infoHeaders.add(HttpHeaders.CONTENT_TYPE, "application/x-www-form-urlencoded;charset=utf-8");
+
+        HttpEntity<MultiValueMap<String, String>> infoRequest = new HttpEntity<>(infoHeaders);
+        ResponseEntity<NaverUserInfoResponse> infoResponse = restTemplate.exchange(
+                naverUserInfoUri,
+                HttpMethod.GET,
+                infoRequest,
+                NaverUserInfoResponse.class
+        );
+
+        return infoResponse.getBody();
+    }
+
+    public void processLoginOrSignup(String provider, String oauthId, String email, String phoneNumber, String nickname, String refreshToken) {
+        // 이거 쓰레드 3개로 나눠서 비동기 처리 해도 괜찮을 듯. 나중에 DB가 커지면 체감 심할 것.
+        Optional<User> userOptional = userRepository.findByProviderAndProviderId(provider, oauthId);
+        Optional<User> emailUser = userRepository.findByEmail(email);
+        Optional<User> phoneUser = userRepository.findByPhoneNumber(phoneNumber);
+
+        if (userOptional.isEmpty() && emailUser.isEmpty() && phoneUser.isEmpty()) {
             User newUser = User.builder()
                     .nickname(nickname)
                     .email(email)
@@ -126,5 +227,3 @@ public class OAuthService {
         }
     }
 }
-
-// https://kauth.kakao.com/oauth/authorize?client_id=20c157e149704d50f4359eb7da095295&redirect_uri=http://localhost:8080/api/oauth/kakao/callback&response_type=code

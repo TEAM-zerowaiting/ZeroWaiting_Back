@@ -5,6 +5,7 @@ import com.zerowaiting.zwapi.member.user.auth.applications.OAuthService;
 import com.zerowaiting.zwapi.member.user.auth.dto.KakaoLoginResponse;
 import com.zerowaiting.zwapi.member.user.auth.dto.KakaoTokenResponse;
 import com.zerowaiting.zwapi.member.user.auth.dto.KakaoUserInfoResponse;
+import com.zerowaiting.zwapi.member.user.auth.dto.NaverLoginResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
@@ -32,7 +33,12 @@ public class OAuthController {
 
     @GetMapping("/kakao/callback")
     public KakaoLoginResponse kakaoCallback(@RequestParam("code") String code, HttpServletResponse response) throws IOException, java.io.IOException {
-        return oauthService.getAuth(code, response);
+        return oauthService.getKakaoAuth(code, response);
+    }
+
+    @GetMapping("/naver/callback")
+    public NaverLoginResponse naverCallback(@RequestParam("code") String code, HttpServletResponse response) throws IOException, java.io.IOException {
+        return oauthService.getNaverAuth(code, response);
     }
 
 }
