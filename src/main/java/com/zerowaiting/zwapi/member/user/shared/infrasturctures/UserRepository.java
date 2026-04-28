@@ -14,4 +14,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT u.email FROM User u WHERE u.phoneNumber = :phoneNumber")
     Optional<String> findEmailByPhoneNumber(@Param("phoneNumber") String phoneNumber);
     Optional<User> findByEmail(String email);
+    Optional<User> findByProviderAndProviderId(String provider, Long ProviderId);
 }

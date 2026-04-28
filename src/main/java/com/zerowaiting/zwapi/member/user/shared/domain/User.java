@@ -19,7 +19,18 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-@Table(name = "users")
+@Table(
+    name="users",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "oauthUnique",
+            columnNames = {
+                "provider_id",
+                "provider"
+            }
+        )
+    }
+)
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,7 +43,7 @@ public class User {
     @Column(nullable = false, unique = true, name = "user_email")
     private String email;
 
-    @Column(nullable = false, unique = true, name = "user_phone_number")
+    @Column(unique = true, name = "user_phone_number")
     private String phoneNumber;
 
     @Builder.Default
@@ -46,6 +57,11 @@ public class User {
 
     @Column(name = "user_refresh_token")
     private String refreshToken;
+
+    private Long providerId;
+
+    @Column(nullable = false)
+    private String provider;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
