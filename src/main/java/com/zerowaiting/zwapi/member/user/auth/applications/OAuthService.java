@@ -43,7 +43,6 @@ public class OAuthService {
         // 2. HTTP Header 설정
         HttpEntity<MultiValueMap<String, String>> kakaoTokenRequest = getMultiValueMapHttpEntity(code);
 
-        // 5. 카카오 서버로 POST 요청 쏘기 및 응답 받기
         ResponseEntity<KakaoTokenResponse> responseEntity = restTemplate.exchange(
                 "https://kauth.kakao.com/oauth/token",
                 HttpMethod.POST,
@@ -51,7 +50,6 @@ public class OAuthService {
                 KakaoTokenResponse.class
         );
 
-        // 6. 응답 본문에서 토큰 정보 추출
         KakaoTokenResponse tokenResponse = responseEntity.getBody();
 
         if (tokenResponse != null) {
@@ -64,11 +62,8 @@ public class OAuthService {
             String kakaoPhoneNumber = userInfo.getKakaoAccount().getPhoneNumber();
 
             String randNickname = generate(GENERATE_LENGTH);
-            System.out.println("userInfo: " + userInfo);
 
             processLoginOrSignup("KAKAO", kakaoId, kakaoEmail, kakaoPhoneNumber, randNickname, refreshToken);
-            // 처리가 완료되면 프론트엔드의 메인 페이지 등으로 리다이렉트
-            response.sendRedirect("https://zero-test.kgt.pe.kr/home");
 
             return KakaoLoginResponse.builder()
                     .id(kakaoId)
@@ -78,7 +73,6 @@ public class OAuthService {
                     .refreshToken(refreshToken)
                     .build();
         } else {
-            // 토큰을 받아오지 못한 경우의 에러 처리
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "카카오 로그인 실패");
             return null;
         }
@@ -104,22 +98,18 @@ public class OAuthService {
         HttpHeaders headers = new HttpHeaders();
         headers.add("Content-type", "application/x-www-form-urlencoded;charset=utf-8");
 
-        // 3. HTTP Body 설정 (받아온 인가 code 등을 폼 데이터로 구성)
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("grant_type", "authorization_code");
         params.add("client_id", clientId);
-        // 프론트엔드와 카카오 디벨로퍼스에 등록한 그 주소
         String redirectUri = "http://localhost:8080/api/oauth/kakao/callback";
         params.add("redirect_uri", redirectUri);
         params.add("code", code);
         params.add("client_secret", clientSecret);
 
-        // 4. Header와 Body를 합쳐서 하나의 HttpEntity 객체로 만듦
         return new HttpEntity<>(params, headers);
     }
 
     public void processLoginOrSignup(String provider, Long oauthId, String email, String phoneNumber, String nickname, String refreshToken) {
-        // 1. DB에서 해당 카카오 ID를 가진 유저가 있는지 확인
         Optional<User> userOptional = userRepository.findByProviderAndProviderId(provider, oauthId);
 
         if (userOptional.isEmpty()) {
