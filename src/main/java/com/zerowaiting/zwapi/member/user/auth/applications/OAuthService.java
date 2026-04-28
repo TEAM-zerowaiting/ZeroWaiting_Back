@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.util.Objects;
 import java.util.Optional;
 
+import static com.zerowaiting.zwapi.member.user.shared.PlausibleNameGenerator.GENERATE_LENGTH;
 import static com.zerowaiting.zwapi.member.user.shared.PlausibleNameGenerator.generate;
 
 @Service
@@ -62,7 +63,7 @@ public class OAuthService {
             String kakaoEmail = userInfo.getKakaoAccount().getEmail();
             String kakaoPhoneNumber = userInfo.getKakaoAccount().getPhoneNumber();
 
-            String randNickname = generate(8);
+            String randNickname = generate(GENERATE_LENGTH);
             System.out.println("userInfo: " + userInfo);
 
             processLoginOrSignup("KAKAO", kakaoId, kakaoEmail, kakaoPhoneNumber, randNickname, refreshToken);

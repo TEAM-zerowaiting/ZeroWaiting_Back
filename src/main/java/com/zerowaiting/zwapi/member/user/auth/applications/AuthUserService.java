@@ -20,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import static com.zerowaiting.zwapi.member.user.shared.PlausibleNameGenerator.GENERATE_LENGTH;
+import static com.zerowaiting.zwapi.member.user.shared.PlausibleNameGenerator.generate;
+
 @Service
 @RequiredArgsConstructor
 public class AuthUserService {
@@ -28,6 +31,7 @@ public class AuthUserService {
     private final PasswordEncoder passwordEncoder;
     private final ModelMapper modelMapper;
     private final JwtUtil jwtUtil;
+    private static final String LOCAL_PROVIDER = "LOCAL";
 
     public void userSignUp(SignUpRequest request) {
         String encodedPassword;
@@ -43,9 +47,10 @@ public class AuthUserService {
         } while (!checkDupPassword(encodedPassword));
 
         User newUser = User.builder()
-                .nickname(request.getNickname())
+                .nickname(generate(GENERATE_LENGTH))
                 .email(request.getEmail())
                 .phoneNumber(request.getPhoneNumber())
+                .provider(LOCAL_PROVIDER)
                 .build();
 
         User savedUser = userRepository.save(newUser);

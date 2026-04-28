@@ -13,6 +13,8 @@ public class PlausibleNameGenerator {
     // 0을 여러 개 넣어서 '받침 없는 글자'가 나올 확률을 높임 (소리가 더 예뻐짐)
     private static final int[] JONG = {0, 0, 0, 0, 4, 8, 16, 21};
 
+    public static final int GENERATE_LENGTH = 8;
+
     public static String generate(int length) {
         Random random = new Random();
         StringBuilder nickname = new StringBuilder();
