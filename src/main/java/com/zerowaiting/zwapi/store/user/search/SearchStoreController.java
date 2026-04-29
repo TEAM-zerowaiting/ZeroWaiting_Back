@@ -19,7 +19,16 @@ public class SearchStoreController {
     public List<RequirementsResponse> searchStore(
             @RequestBody RequirementsRequest request) {
 
-        return searchStoreService.searchStores(request);
+        return searchStoreService.searchStores(request, 0L);
+    }
+
+    @GetMapping(params = "prev")
+    @ResponseStatus(HttpStatus.OK)
+    public List<RequirementsResponse> searchStore(
+            @RequestParam("prev") Long prev,
+            @RequestBody RequirementsRequest request){
+
+        return searchStoreService.searchStores(request, prev);
     }
 
 }

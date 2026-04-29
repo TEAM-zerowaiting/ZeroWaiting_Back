@@ -16,9 +16,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class StoreRepositoryImpl implements StoreRepositoryCustom {
     private final JPAQueryFactory queryFactory;
+    private final int PAGE_SIZE = 10;   //한 번에 가져올 데이터 양
 
     @Override
-    public List<Store> findStoresByDynamicQuery(RequirementsRequest request) {
+    public List<Store> findStoresByDynamicQuery(RequirementsRequest request, Long prev) {
+        long offset = (prev != null) ? prev: 0L;
+
         return queryFactory
                 .selectFrom(store)
                 .distinct()
@@ -31,7 +34,9 @@ public class StoreRepositoryImpl implements StoreRepositoryCustom {
                         containsKeyword(request.getKeyword()),
                         isEvent(request.getEvent())
                 )
-                .where(store.isActive.isTrue())
+                .offset(offset)     //시작 지점 설정
+                .limit(PAGE_SIZE)   //10개로 제한
+                //.where(store.isActive.isTrue())
                 .fetch();
     }
 

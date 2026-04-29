@@ -22,13 +22,13 @@ public class SearchStoreService {
     private final WishStoreRepository wishStoreRepository;
     private final ModelMapper modelMapper;
 
-    public List<RequirementsResponse> searchStores(RequirementsRequest request) {
+    public List<RequirementsResponse> searchStores(RequirementsRequest request, Long prev) {
         checkUser();
         Long userId = getIdentityInfo().getId();
 
         try{
             //1. QueryDSL 동적 쿼리 호출하여 조건에 맞는 가게들 가가졍ㅁ
-            var stores = storeRepository.findStoresByDynamicQuery(request);
+            var stores = storeRepository.findStoresByDynamicQuery(request, prev);
 
             //2. RequirementsResponse DTO로 변환
             return stores.stream()
