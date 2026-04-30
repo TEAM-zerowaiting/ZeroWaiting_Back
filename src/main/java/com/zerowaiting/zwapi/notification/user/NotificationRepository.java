@@ -1,4 +1,7 @@
 package com.zerowaiting.zwapi.notification.user;
 
-public interface NotificationRepository {
+import com.zerowaiting.zwapi.notification.user.domain.UserNotificationAgreement;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface NotificationRepository extends JpaRepository<UserNotificationAgreement, Long> {
 }
