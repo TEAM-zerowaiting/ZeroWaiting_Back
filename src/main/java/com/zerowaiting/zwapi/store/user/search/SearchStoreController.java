@@ -30,5 +30,4 @@ public class SearchStoreController {
 
         return searchStoreService.searchStores(request, prev);
     }
-
 }

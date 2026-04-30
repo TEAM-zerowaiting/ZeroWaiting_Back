@@ -1,6 +1,7 @@
 package com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures;
 
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.user.search.dto.RequirementsRequest;
@@ -37,6 +38,21 @@ public class StoreRepositoryImpl implements StoreRepositoryCustom {
                 .offset(offset)     //시작 지점 설정
                 .limit(PAGE_SIZE)   //10개로 제한
                 //.where(store.isActive.isTrue())
+                .fetch();
+    }
+
+    @Override
+    public List<Store> findNearbyStores(List<Long> storeIds) {
+        if(storeIds == null || storeIds.isEmpty()) {
+            return List.of();   //주변에 가게가 없으면 빈 리스트 반환
+        }
+
+        return queryFactory
+                .selectFrom(store)
+                .where(
+                        store.id.in(storeIds),    // 🌟 MongoDB에서 찾은 ID들만 조회
+                        store.isActive.isTrue()
+                )
                 .fetch();
     }
 
