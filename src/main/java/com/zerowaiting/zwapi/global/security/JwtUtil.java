@@ -34,9 +34,8 @@ public class JwtUtil {
         this.refreshTokenExpTime = refreshTokenExpTime;
     }
 
-    public ZonedDateTime getExpiredTime(Long expireTime) {
-        ZonedDateTime now = ZonedDateTime.now();
-        return now.plusSeconds(expireTime);
+    public Long getExpiredTime(long expireTime) {
+        return System.currentTimeMillis() + 1000L * expireTime;
     }
 
     /**
@@ -62,7 +61,7 @@ public class JwtUtil {
     private String createToken(CustomUserInfoDto info, long expireTime) {
 
         ZonedDateTime now = ZonedDateTime.now();
-        ZonedDateTime tokenValidity = getExpiredTime(expireTime);
+        ZonedDateTime tokenValidity = now.plusSeconds(expireTime);
 
         // 1. 공통 부분 먼저 생성
         var builder = Jwts.builder()

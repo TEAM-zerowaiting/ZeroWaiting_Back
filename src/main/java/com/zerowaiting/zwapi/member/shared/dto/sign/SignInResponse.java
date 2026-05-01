@@ -6,8 +6,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.ZonedDateTime;
-
 @Data
 @Builder
 @AllArgsConstructor
@@ -15,7 +13,7 @@ import java.time.ZonedDateTime;
 public class SignInResponse {
     private RoleType role;
     private String accessToken;
-    private ZonedDateTime accessExpiration;
+    private Long accessExpiration;
     private String refreshToken;
-    private ZonedDateTime refreshExpiration;
+    private Long refreshExpiration;
 }
