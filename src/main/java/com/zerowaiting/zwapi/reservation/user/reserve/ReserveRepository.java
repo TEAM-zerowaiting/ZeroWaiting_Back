@@ -1,4 +1,8 @@
 package com.zerowaiting.zwapi.reservation.user.reserve;
 
-public interface ReserveRepository {
+import com.zerowaiting.zwapi.reservation.shared.domain.Reservation;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ReserveRepository extends JpaRepository<Reservation, Long> {
+
 }

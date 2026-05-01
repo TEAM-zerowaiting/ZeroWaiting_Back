@@ -37,4 +37,9 @@ public class TableMgmtController {
     public void updateTableStatus(@RequestBody TableUpdaterRequest request) {
         tableMgmtService.updateTableStatus(request);
     }
+
+    // 예약 가능 테이블 시간대 추가 30일치 있는거 그거 말하는거
+
+
+    // 예약 없음 & 날짜 지난 테이블 시간대 삭제
 }

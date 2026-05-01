@@ -32,10 +32,10 @@ public class ReserveMenu {
     @JoinColumn(name = "reservation_id", nullable = false)
     private Reservation reservation;
 
-     @OneToOne(fetch = FetchType.LAZY)
-     @OnDelete(action = OnDeleteAction.NO_ACTION)
-     @JoinColumn(name = "menu_id", nullable = false)
-     private Menu menu;
+    @OneToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.NO_ACTION)
+    @JoinColumn(name = "menu_id", nullable = false)
+    private Menu menu;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

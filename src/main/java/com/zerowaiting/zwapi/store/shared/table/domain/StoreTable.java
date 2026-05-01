@@ -49,9 +49,7 @@ public class StoreTable {
     @Column(nullable = false)
     private Integer tableCapacity;
 
-    @Builder.Default
-    @Column(nullable = false)
-    private Boolean isActive = true;
+    private Integer minimumOrderAmount;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
@@ -69,7 +67,6 @@ public class StoreTable {
         this.endX = dto.getEndX();
         this.endY = dto.getEndY();
         this.tableCapacity = dto.getTableCapacity();
-        this.isActive = dto.getIsActive();
         this.updatedAt = LocalDateTime.now();
     }
 }
