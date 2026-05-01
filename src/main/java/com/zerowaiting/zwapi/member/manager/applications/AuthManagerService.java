@@ -95,6 +95,7 @@ public class AuthManagerService {
                 .dateOfBirth(dtoBD.getDateOfBirth())
                 .businessName(dtoBD.getBusinessName())
                 .registeredAddress(dtoBD.getRegisteredAddress())
+                .registeredAddressDetail(dtoBD.getRegisteredAddressDetail())
                 .businessArea(dtoBD.getBusinessArea())
                 .typeOfBusiness(dtoBD.getTypeOfBusiness())
                 .formOfBusiness(dtoBD.getFormOfBusiness())

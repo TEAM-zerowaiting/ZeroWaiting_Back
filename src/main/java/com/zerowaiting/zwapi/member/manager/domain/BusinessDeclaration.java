@@ -62,6 +62,9 @@ public class BusinessDeclaration implements Imageable {
     private String registeredAddress;
 
     @Column(nullable = false)
+    private String registeredAddressDetail;
+
+    @Column(nullable = false)
     private Float businessArea;
 
     @Column(nullable = false)

@@ -29,6 +29,9 @@ public class BusinessDeclarationDto {
     @NotNull(message = "소재지은 필수입니다.")
     private String registeredAddress;
 
+    @NotNull(message = "상세주소 입력은 필수입니다.")
+    private String registeredAddressDetail;
+
     @NotNull(message = "영업장 면적은 필수입니다.")
     private Float businessArea;
 
