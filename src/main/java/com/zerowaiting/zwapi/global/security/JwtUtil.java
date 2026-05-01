@@ -34,17 +34,22 @@ public class JwtUtil {
         this.refreshTokenExpTime = refreshTokenExpTime;
     }
 
+    public ZonedDateTime getExpiredTime(Long expireTime) {
+        ZonedDateTime now = ZonedDateTime.now();
+        return now.plusSeconds(expireTime);
+    }
+
     /**
      * Access Token 생성
      * @param info
      * @return Access Token String
      */
     public TokenData createAccessToken(CustomUserInfoDto info) {
-        return new TokenData(createToken(info, accessTokenExpTime), accessTokenExpTime);
+        return new TokenData(createToken(info, accessTokenExpTime), getExpiredTime(accessTokenExpTime));
     }
 
     public TokenData createRefreshToken(CustomUserInfoDto info) {
-        return new TokenData(createToken(info, refreshTokenExpTime), refreshTokenExpTime);
+        return new TokenData(createToken(info, refreshTokenExpTime), getExpiredTime(refreshTokenExpTime));
     }
 
     /**
@@ -57,7 +62,7 @@ public class JwtUtil {
     private String createToken(CustomUserInfoDto info, long expireTime) {
 
         ZonedDateTime now = ZonedDateTime.now();
-        ZonedDateTime tokenValidity = now.plusSeconds(expireTime);
+        ZonedDateTime tokenValidity = getExpiredTime(expireTime);
 
         // 1. 공통 부분 먼저 생성
         var builder = Jwts.builder()

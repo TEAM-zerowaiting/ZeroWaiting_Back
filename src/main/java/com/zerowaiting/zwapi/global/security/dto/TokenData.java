@@ -1,4 +1,6 @@
 package com.zerowaiting.zwapi.global.security.dto;
 
-public record TokenData(String token, Long expiredAt) {
+import java.time.ZonedDateTime;
+
+public record TokenData(String token, ZonedDateTime expiredAt) {
 }
