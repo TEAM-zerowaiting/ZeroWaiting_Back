@@ -5,6 +5,7 @@ import com.zerowaiting.zwapi.global.exception.DuplicateException;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.security.JwtUtil;
 import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
+import com.zerowaiting.zwapi.global.security.dto.TokenData;
 import com.zerowaiting.zwapi.member.shared.dto.sign.SignInRequest;
 import com.zerowaiting.zwapi.member.shared.dto.sign.SignInResponse;
 import com.zerowaiting.zwapi.member.user.auth.domain.UserPassword;
@@ -81,13 +82,16 @@ public class AuthUserService {
         if (!passwordEncoder.matches(requestPassword, passwordHash))
             throw new NotFoundException("비밀번호가 일치하지 않습니다.");
         info = modelMapper.map(user, CustomUserInfoDto.class);
-        String refreshToken = jwtUtil.createRefreshToken(info);
-        user.setRefreshToken(refreshToken);
+        TokenData accessTokenData = jwtUtil.createAccessToken(info);
+        TokenData refreshTokenData = jwtUtil.createRefreshToken(info);
+        user.setRefreshToken(refreshTokenData.token());
 
         return SignInResponse.builder()
                 .role(RoleType.ROLE_USER)
-                .accessToken(jwtUtil.createAccessToken(info))
-                .refreshToken(refreshToken)
+                .accessToken(accessTokenData.token())
+                .accessExpiration(accessTokenData.expiredAt())
+                .refreshToken(refreshTokenData.token())
+                .refreshExpiration(refreshTokenData.expiredAt())
                 .build();
     }
 }

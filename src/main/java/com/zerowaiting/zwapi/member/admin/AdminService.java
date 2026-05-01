@@ -9,6 +9,8 @@ import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.global.location.LocationService;
 import com.zerowaiting.zwapi.global.security.JwtUtil;
 import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
+import com.zerowaiting.zwapi.global.security.dto.TokenData;
+import com.zerowaiting.zwapi.global.util.identity.CheckRole;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
 import com.zerowaiting.zwapi.member.admin.dto.*;
 import com.zerowaiting.zwapi.member.admin.password.AdminPWRepository;
@@ -64,18 +66,19 @@ public class AdminService {
         if (!passwordHash.equals(request.getPassword()))
             throw new NotFoundException("비밀번호가 일치하지 않습니다.");
         info = modelMapper.map(admin, CustomUserInfoDto.class);
+        TokenData accessTokenData = jwtUtil.createAccessToken(info);
+        TokenData refreshTokenData = jwtUtil.createAccessToken(info);
         return SignInResponse.builder()
                 .role(RoleType.ROLE_ADMIN)
-                .accessToken(jwtUtil.createAccessToken(info))
-                .refreshToken(jwtUtil.createRefreshToken(info))
+                .accessToken(accessTokenData.token())
+                .accessExpiration(accessTokenData.expiredAt())
+                .refreshToken(refreshTokenData.token())
+                .refreshExpiration(refreshTokenData.expiredAt())
                 .build();
     }
 
     public ManagerPendingListResponse getPendingList() {
-        Identity identity = getIdentityInfo();
-
-        if (!identity.getRole().equals(RoleType.ROLE_ADMIN))
-            throw new UnauthorizedException("권한이 없습니다.");
+        CheckRole.checkAdmin();
 
         List<Manager> managerList = authManagerRepository.findByStatus(ManagerStatus.PENDING);
 

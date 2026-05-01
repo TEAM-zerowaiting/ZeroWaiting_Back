@@ -8,6 +8,7 @@ import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.global.redis.RedisService;
 import com.zerowaiting.zwapi.global.security.JwtUtil;
 import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
+import com.zerowaiting.zwapi.global.security.dto.TokenData;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
 import com.zerowaiting.zwapi.member.admin.Admin;
 import com.zerowaiting.zwapi.member.admin.AdminRepository;
@@ -89,13 +90,16 @@ public class AuthVerificationService {
         }
 
         CustomUserInfoDto info = modelMapper.map(entity, CustomUserInfoDto.class);
-        String newRefreshToken = jwtUtil.createRefreshToken(info);
+        TokenData newAccessTokenData = jwtUtil.createAccessToken(info);
+        TokenData newRefreshToken = jwtUtil.createRefreshToken(info);
 
-        tokenSetter.accept(entity, newRefreshToken);
+        tokenSetter.accept(entity, newRefreshToken.token());
 
         return TokenGetterResponse.builder()
-                .accessToken(jwtUtil.createAccessToken(info))
-                .refreshToken(newRefreshToken)
+                .accessToken(newAccessTokenData.token())
+                .accessExpiredAt(newAccessTokenData.expiredAt())
+                .refreshToken(newRefreshToken.token())
+                .refreshExpiredAt(newRefreshToken.expiredAt())
                 .build();
     }
 
@@ -171,10 +175,10 @@ public class AuthVerificationService {
         if (request.getCode().equals(redisService.getValues(request.getEmail()))) {
 
             CustomUserInfoDto info = modelMapper.map(request, CustomUserInfoDto.class);
-            String token = jwtUtil.createAccessToken(info);
-            redisService.setValues(token, request.getEmail(), REDIS_TIMEOUT);
+            TokenData tokenData = jwtUtil.createAccessToken(info);
+            redisService.setValues(tokenData.token(), request.getEmail(), REDIS_TIMEOUT);
 
-            return token;
+            return tokenData.token();
         } else {
             throw new NotMatchedException("인증코드가 일치하지 않습니다.");
         }

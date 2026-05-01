@@ -8,6 +8,7 @@ import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.global.security.JwtUtil;
 import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
+import com.zerowaiting.zwapi.global.security.dto.TokenData;
 import com.zerowaiting.zwapi.global.util.img.ImgData;
 import com.zerowaiting.zwapi.global.util.img.ImgStore;
 import com.zerowaiting.zwapi.member.manager.domain.Account;
@@ -25,6 +26,7 @@ import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerRepositor
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
 import lombok.RequiredArgsConstructor;
+import org.antlr.v4.runtime.Token;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -144,13 +146,16 @@ public class AuthManagerService {
         Store store = storeRepository.findByManagerId(manager.getId())
                 .orElseThrow(() -> new NotFoundException("등록된 가게가 없습니다."));
 
-        String refreshToken = jwtUtil.createRefreshToken(info);
-        manager.setRefreshToken(refreshToken);
+        TokenData accessTokenData = jwtUtil.createAccessToken(info);
+        TokenData refreshTokenData = jwtUtil.createRefreshToken(info);
+        manager.setRefreshToken(refreshTokenData.token());
 
         return SignInResponse.builder()
                 .role(RoleType.ROLE_MANAGER)
-                .accessToken(jwtUtil.createAccessToken(info))
-                .refreshToken(refreshToken)
+                .accessToken(accessTokenData.token())
+                .accessExpiredAt(accessTokenData.expiredAt())
+                .refreshToken(refreshTokenData.token())
+                .refreshExpiredAt(refreshTokenData.expiredAt())
                 .storeId(store.getId())
                 .build();
     }

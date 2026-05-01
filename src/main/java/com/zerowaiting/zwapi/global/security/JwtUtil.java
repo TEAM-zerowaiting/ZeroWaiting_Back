@@ -1,6 +1,8 @@
 package com.zerowaiting.zwapi.global.security;
 
+import ch.qos.logback.core.joran.sanity.Pair;
 import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
+import com.zerowaiting.zwapi.global.security.dto.TokenData;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -37,12 +39,12 @@ public class JwtUtil {
      * @param info
      * @return Access Token String
      */
-    public String createAccessToken(CustomUserInfoDto info) {
-        return createToken(info, accessTokenExpTime);
+    public TokenData createAccessToken(CustomUserInfoDto info) {
+        return new TokenData(createToken(info, accessTokenExpTime), accessTokenExpTime);
     }
 
-    public String createRefreshToken(CustomUserInfoDto info) {
-        return createToken(info, refreshTokenExpTime);
+    public TokenData createRefreshToken(CustomUserInfoDto info) {
+        return new TokenData(createToken(info, refreshTokenExpTime), refreshTokenExpTime);
     }
 
     /**

@@ -14,5 +14,7 @@ public class SignInResponse {
     private Long storeId;
     private RoleType role;
     private String accessToken;
+    private Long accessExpiredAt;
     private String refreshToken;
+    private Long refreshExpiredAt;
 }

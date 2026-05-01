@@ -13,5 +13,7 @@ import lombok.NoArgsConstructor;
 public class SignInResponse {
     private RoleType role;
     private String accessToken;
+    private Long accessExpiration;
     private String refreshToken;
+    private Long refreshExpiration;
 }
