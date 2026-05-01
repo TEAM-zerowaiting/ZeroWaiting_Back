@@ -16,5 +16,5 @@ public class TableUpdaterRequest {
     private Long tableNumber;
 
     @NotNull(message = "테이블 활성화 여부는 필수입니다.")
-    private Boolean isActive;
+    private Long isActive;
 }
