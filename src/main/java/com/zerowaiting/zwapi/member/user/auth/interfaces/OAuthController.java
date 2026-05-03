@@ -2,10 +2,7 @@ package com.zerowaiting.zwapi.member.user.auth.interfaces;
 
 import com.zerowaiting.zwapi.global.exception.IOException;
 import com.zerowaiting.zwapi.member.user.auth.applications.OAuthService;
-import com.zerowaiting.zwapi.member.user.auth.dto.KakaoLoginResponse;
-import com.zerowaiting.zwapi.member.user.auth.dto.KakaoTokenResponse;
-import com.zerowaiting.zwapi.member.user.auth.dto.KakaoUserInfoResponse;
-import com.zerowaiting.zwapi.member.user.auth.dto.NaverLoginResponse;
+import com.zerowaiting.zwapi.member.user.auth.dto.*;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
@@ -16,10 +13,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Objects;
@@ -36,9 +30,19 @@ public class OAuthController {
         return oauthService.getKakaoAuth(code, response);
     }
 
+    @GetMapping("/kakao")
+    public KakaoLoginResponse kakaoAuth(@RequestBody KakaoOAuthRequest request) throws IOException {
+        return oauthService.getKakaoInfo(request);
+    }
+
     @GetMapping("/naver/callback")
     public NaverLoginResponse naverCallback(@RequestParam("code") String code, HttpServletResponse response) throws IOException, java.io.IOException {
         return oauthService.getNaverAuth(code, response);
+    }
+
+    @GetMapping("/naver")
+    public NaverLoginResponse naverAuth(@RequestBody NaverOAuthRequest request) throws IOException, java.io.IOException {
+        return oauthService.getNaverInfo(request);
     }
 
 }

@@ -19,18 +19,6 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-@Table(
-    name="users",
-    uniqueConstraints = {
-        @UniqueConstraint(
-            name = "oauthUnique",
-            columnNames = {
-                "provider_id",
-                "provider"
-            }
-        )
-    }
-)
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -47,21 +35,12 @@ public class User {
     private String phoneNumber;
 
     @Builder.Default
-    @Column(nullable = false)
-    private Boolean isIntro = false;
-
-    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private RoleType role = RoleType.ROLE_USER;
 
-    @Column(name = "user_refresh_token")
-    private String refreshToken;
-
-    private String providerId;
-
-    @Column(nullable = false)
-    private String provider;
+    private String imgName;
+    private String imgPath;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

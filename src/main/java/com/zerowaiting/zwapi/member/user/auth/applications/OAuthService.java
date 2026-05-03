@@ -16,6 +16,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
 
@@ -109,6 +110,28 @@ public class OAuthService {
         }
     }
 
+    public KakaoLoginResponse getKakaoInfo(KakaoOAuthRequest request) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        KakaoUserInfoResponse userInfo = getKakaoUserInfo(request.getAccessToken(), restTemplate);
+        String kakaoId = Objects.requireNonNull(userInfo).getId().toString();
+        String kakaoEmail = userInfo.getKakaoAccount().getEmail();
+        String kakaoPhoneNumber = userInfo.getKakaoAccount().getPhoneNumber();
+
+        String randNickname = generate(GENERATE_LENGTH);
+        String accessToken = request.getAccessToken();
+        String refreshToken = request.getRefreshToken();
+
+        processLoginOrSignup(KAKAO_PROVIDER, kakaoId, kakaoEmail, kakaoPhoneNumber, randNickname, refreshToken);
+
+        return KakaoLoginResponse.builder()
+                .id(kakaoId)
+                .provider(KAKAO_PROVIDER)
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .build();
+    }
+
     private KakaoUserInfoResponse getKakaoUserInfo(String accessToken, RestTemplate restTemplate) {
         HttpHeaders infoHeaders = new HttpHeaders();
         infoHeaders.add(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
@@ -189,6 +212,28 @@ public class OAuthService {
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "네이버 로그인 실패");
             return null;
         }
+    }
+
+    public NaverLoginResponse getNaverInfo(@RequestBody NaverOAuthRequest request) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        NaverUserInfoResponse userInfo = getNaverUserInfo(request.getAccessToken(), restTemplate);
+
+        String naverId = userInfo.getNaverResponse().getId();
+        String naverEmail = userInfo.getNaverResponse().getEmail();
+        String naverPhoneNumber = userInfo.getNaverResponse().getMobile();
+        String randNickname = generate(GENERATE_LENGTH);
+
+        String accessToken = request.getAccessToken();
+        String refreshToken = request.getRefreshToken();
+        processLoginOrSignup(NAVER_PROVIDER, naverId, naverEmail, naverPhoneNumber, randNickname, refreshToken);
+
+        return NaverLoginResponse.builder()
+                .id(naverId)
+                .provider(NAVER_PROVIDER)
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .build();
     }
 
     private NaverUserInfoResponse getNaverUserInfo(String accessToken, RestTemplate restTemplate) {
