@@ -1,4 +1,7 @@
 package com.zerowaiting.zwapi.support.user.inquiry.infrastructures;
 
-public interface InquiryRepository {
+import com.zerowaiting.zwapi.support.user.inquiry.domain.PersonalInquiry;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface InquiryRepository extends JpaRepository<PersonalInquiry, Long> {
 }
