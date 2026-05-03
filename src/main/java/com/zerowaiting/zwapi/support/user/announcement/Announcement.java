@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 public class Announcement {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "payment_id")
+    @Column(name = "announcement_id")
     private Long id;
 
     @Column(name = "announcement_title", nullable = false)
