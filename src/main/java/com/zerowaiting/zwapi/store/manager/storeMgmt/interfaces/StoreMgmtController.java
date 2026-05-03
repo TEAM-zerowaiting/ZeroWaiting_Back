@@ -29,7 +29,7 @@ public class StoreMgmtController {
     @PutMapping("/info")
     @ResponseStatus(HttpStatus.OK)
     public void updateStoreInfo(
-            @RequestPart("thumbnailImg") List<MultipartFile> imgs,
+            @RequestPart(value = "thumbnailImg", required = false) List<MultipartFile> imgs,
             @Valid @RequestPart("shopInfoDto") EditInfoRequest request
     ) {
         storeMgmtService.updateStoreInfo(imgs, request);

@@ -56,10 +56,14 @@ public class StoreMgmtService {
         List<StoreAmenity> amenities = amenityRepository.findByStoreId(storeId);
         List<StoreDiscountEvent> discountEvents = eventRepository.findByStoreId(storeId);
 
+        List<StoreSubCategoryDto> subCategoryListDto = subCategoryList.stream()
+                .map(s -> modelMapper.map(s, StoreSubCategoryDto.class)).toList();
+        StoreMgmtInfoResponse storeMgmtInfoResponse = modelMapper.map(store, StoreMgmtInfoResponse.class);
+        storeMgmtInfoResponse.setSubCategoryList(subCategoryListDto);
+
+
         return AllInfoResponse.builder()
-                .storeMgmtInfoDto(modelMapper.map(store, StoreMgmtInfoDto.class))
-                .subCategoryList(subCategoryList.stream()
-                        .map(s -> modelMapper.map(s, StoreSubCategoryDto.class)).toList())
+                .storeMgmtInfoResponse(storeMgmtInfoResponse)
                 .thumbnails(thumbnails.stream()
                         .map(t -> modelMapper.map(t, StoreThumbnailDto.class)).toList())
                 .paymentMethods(paymentMethods.stream()
@@ -96,83 +100,97 @@ public class StoreMgmtService {
         List<StoreThumbnail> safeThumbnails = (!thumbnails.isEmpty()) ? thumbnails : new ArrayList<>();
 
         if (imgs == null || imgs.isEmpty()) {
-
             if (!safeThumbnails.isEmpty()) {
-                List<ImgData> imgDataList = safeThumbnails.stream()
-                        .map(th -> ImgData.builder()
-                                .imgName(th.getImgName())
-                                .imgPath(th.getImgPath())
-                                .build())
+                List<ImgData> keepList = new ArrayList<>();
+                List<ImgData> deleteList = new ArrayList<>();
+                List<StoreThumbnail> deleteDBList = new ArrayList<>();
+                List<StoreThumbnail> keepDBList = new ArrayList<>();
+
+
+                List<String> requestNames = request.getThumbnails().stream()
+                        .map(StoreThumbnailDto::getImgName)
                         .toList();
 
-                imgStore.updateSubFileName(imgDataList, null, null);
-                thumbnails.clear();
+                for (StoreThumbnail img : safeThumbnails) {
+                    if (requestNames.contains(img.getImgName())) {
+                        keepList.add(modelMapper.map(img, ImgData.class));
+                        keepDBList.add(img);
+                    } else {
+                        deleteList.add(modelMapper.map(img, ImgData.class));
+                        deleteDBList.add(img);
+                    }
+                }
+
+                for (int i = 0; i < keepList.size(); i++) {
+                    keepDBList.get(i).setImgOrder(i);
+                }
+
+                imgStore.updateSubFileName(deleteList, keepList, null);
+                thumbnailRepository.deleteAllInBatch(deleteDBList);
             }
         }
         else {
-            if(safeThumbnails.isEmpty()) {
-                System.out.println("imgs.getFirst().getName(): 1   " + imgs.getFirst().getOriginalFilename());
-                List<ImgData> imgDataList = imgStore.getStorageSubFileName(imgs, ImgStore.THUMBNAILS);
+                List<ImgData> keepList = new ArrayList<>();
+                List<ImgData> deleteList = new ArrayList<>();
+                List<StoreThumbnail> deleteDBList = new ArrayList<>();
+                List<StoreThumbnail> keepDBList = new ArrayList<>();
+                List<MultipartFile> filteredImgs = imgs;
 
-                List<StoreThumbnail> savingThumbnails = imgDataList.stream()
-                        .map(imgData ->
-                                    StoreThumbnail.builder()
-                                            .store(store)
-                                            .imgName(imgData.getImgName())
-                                            .imgPath(imgData.getImgPath())
-                                            .imgOrder(imgDataList.indexOf(imgData))
-                                            .build())
-                        .toList();
+                if (!safeThumbnails.isEmpty()) {
+                    List<String> thumbnailNames = safeThumbnails.stream().map(
+                            StoreThumbnail::getImgName
+                    ).toList();
 
-                thumbnailRepository.saveAll(savingThumbnails);
-            } else {
-                System.out.println("imgs.getFirst().getName(): 2   " + imgs.getFirst().getOriginalFilename());
-                List<String> imgsString = imgs.stream().map(
-                        MultipartFile::getOriginalFilename
-                ).toList();
-                Set<String> requestImgNames = new HashSet<>(imgsString);
+                    filteredImgs = imgs.stream().filter(
+                            file -> !thumbnailNames.contains(file.getOriginalFilename())
+                    ).toList();
+                }
 
-                List<ImgData> keepList = safeThumbnails.stream()
-                        .filter(th -> requestImgNames.contains(th.getImgName()))
-                        .map(th -> ImgData.builder()
-                                .imgName(th.getImgName())
-                                .imgPath(th.getImgPath())
-                                .build())
-                        .toList();
 
-                List<ImgData> deleteList = safeThumbnails.stream()
-                        .filter(th -> !requestImgNames.contains(th.getImgName()))
-                        .map(th -> ImgData.builder()
-                                .imgName(th.getImgName())
-                                .imgPath(th.getImgPath())
-                                .build())
-                        .toList();
+                if (request.getThumbnails() != null) {
+                    List<String> requestNames = request.getThumbnails().stream()
+                            .map(StoreThumbnailDto::getImgName)
+                            .toList();
 
-                List<StoreThumbnail> deleteThumbnailList = safeThumbnails.stream()
-                        .filter(th -> !requestImgNames.contains(th.getImgName()))
-                        .toList();
-                System.out.println("keepList:  " + keepList);
-                System.out.println("deleteList:  " + deleteList);
-                System.out.println("deleteThumbnailList:  " + deleteThumbnailList);
+                    for (StoreThumbnail img : safeThumbnails) {
+                        if (requestNames.contains(img.getImgName())) {
+                            keepList.add(modelMapper.map(img, ImgData.class));
+                            keepDBList.add(img);
+                        } else {
+                            deleteList.add(modelMapper.map(img, ImgData.class));
+                            deleteDBList.add(img);
+                        }
+                    }
+                } else {
+                    for (StoreThumbnail img : safeThumbnails) {
+                        deleteList.add(modelMapper.map(img, ImgData.class));
+                        deleteDBList.add(img);
+                    }
+                }
+                System.out.println(deleteList);
 
-                List<ImgData> imgDataList = imgStore.updateSubFileName(deleteList, keepList, imgs);
-                System.out.println("imgDataList:  " + imgDataList);
-                imgStore.updateSubFilesDB(
-                        safeThumbnails,
-                        deleteThumbnailList,
-                        imgDataList,
-                        (existingThumbnail, newFileInfo) -> {
-                            existingThumbnail.setImgName(newFileInfo.getImgName());
-                            existingThumbnail.setImgPath(newFileInfo.getImgPath());
+                for (int i = 0; i < keepList.size(); i++) {
+                    keepDBList.get(i).setImgOrder(i);
+                }
 
-                            int orderIndex = imgsString.indexOf(newFileInfo.getImgName());
-                            existingThumbnail.setImgOrder(orderIndex);
+                List<ImgData> imgDataList = imgStore.updateSubFileName(deleteList, keepList, filteredImgs);
+                List<StoreThumbnail> imgDataDBList = new ArrayList<>();
+                int startOrder = Math.max((keepList.size() - deleteList.size()), 0);
+                for (int i = 0; i < imgDataList.size(); i++) {
+                    imgDataDBList.add(
+                            StoreThumbnail.builder()
+                                    .store(store)
+                                    .imgName(imgDataList.get(i).getImgName())
+                                    .imgPath(imgDataList.get(i).getImgPath())
+                                    .imgOrder(startOrder + i)
+                                    .build()
+                    );
+                }
 
-                            return existingThumbnail;
-                        },
-                        thumbnailRepository
-                );
-            }
+                imgStore.updateSubFileName(deleteList, keepList, filteredImgs);
+                thumbnailRepository.deleteAllInBatch(deleteDBList);
+                thumbnailRepository.saveAll(imgDataDBList);
+
         }
 
         syncWithRepository(

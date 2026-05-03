@@ -13,8 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AllInfoResponse {
-    private StoreMgmtInfoDto storeMgmtInfoDto;
-    private List<StoreSubCategoryDto> subCategoryList;
+    private StoreMgmtInfoResponse storeMgmtInfoResponse;
     private List<StoreThumbnailDto> thumbnails;
     private List<StorePaymentMethodDto> paymentMethods;
     private List<StoreAmenityDto> amenities;

@@ -137,21 +137,15 @@ public class ImgStore {
             List<ImgData> keepList,
             List<MultipartFile> inputFiles
     ) {
-        if (inputFiles.stream().allMatch(MultipartFile::isEmpty))
-            return new ArrayList<>();
-
         if (!deleteList.isEmpty()) {
             // 기존 이미지 삭제
             for (ImgData delete : deleteList) {
-                deleteImg(getOldFullPath(deleteList.getFirst().getImgPath()));
+                deleteImg(getOldFullPath(delete.getImgPath()));
             }
         }
 
-        String updatedSubImgPath = "";
-        if (!keepList.isEmpty())
-            updatedSubImgPath = getOldFullPath(keepList.getFirst().getImgPath());
-
-        // keepList에 들어가있는거면 여기 들어온거라도 업데이트에서 빼줘야 한다.
+        if (inputFiles == null)
+            return new ArrayList<>();
 
         List<MultipartFile> updateFiles = inputFiles.stream()
                 .filter(f -> keepList.stream()
@@ -161,9 +155,9 @@ public class ImgStore {
         // 이미지 업데이트
         List<ImgData> imgDataList = new ArrayList<>();
         for (MultipartFile updateFile : updateFiles) {
-            String updatedSubImgName = createStoreFileName(updateFile.getOriginalFilename());
+            String updatedSubImgPath = keepList.isEmpty() ? getNewFullPath(thumbnailImg, createStoreFileName(updateFile.getOriginalFilename())): getOldFullPath(keepList.getFirst().getImgPath());
             updateImg(updateFile, updatedSubImgPath);
-            imgDataList.add(new ImgData(updatedSubImgName, getRelativePath(updatedSubImgPath)));
+            imgDataList.add(new ImgData(updateFile.getOriginalFilename(), getRelativePath(updatedSubImgPath)));
         }
 
         return imgDataList;
@@ -199,6 +193,7 @@ public class ImgStore {
 
     private void updateImg(MultipartFile updateImg, String updatedSubImgName) {
         Path updatedSubImgPath = Paths.get(updatedSubImgName);
+        System.out.println("updatedSubImgPath: " + updatedSubImgPath + "updatedSubImgName: " + updatedSubImgName);
         try {
             Files.write(updatedSubImgPath, updateImg.getBytes());
         } catch (Exception e) {
@@ -207,8 +202,7 @@ public class ImgStore {
     }
 
     public void deleteImg(String pastImgName) {
-        String oldFullPath = getOldFullPath(pastImgName);
-        Path oldImgPath = Paths.get(oldFullPath);
+        Path oldImgPath = Paths.get(pastImgName);
         if (Files.exists(oldImgPath)) {
             try {
                 Files.delete(oldImgPath);
