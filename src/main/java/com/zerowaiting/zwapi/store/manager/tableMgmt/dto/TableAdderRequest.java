@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 public class TableAdderRequest {
     @NotNull(message = "테이블 번호 입력은 필수입니다.")
     private Long tableNumber;
+
     private String tableName;
 
     @NotNull(message = "좌표 입력은 필수입니다.")
@@ -30,6 +31,5 @@ public class TableAdderRequest {
     @NotNull(message = "테이블 수용인원 입력은 필수입니다.")
     private Integer tableCapacity;
 
-    @NotNull(message = "테이블 활성화 여부는 필수입니다.")
-    private Boolean isActive;
+    private Integer minimumOrderAmount;
 }

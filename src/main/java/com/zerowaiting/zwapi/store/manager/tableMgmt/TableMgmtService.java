@@ -31,6 +31,9 @@ public class TableMgmtService {
     public void registerTable(Long storeId, TableAdderRequest request) {
         storeFinder.checkAuthorizationByStoreId(storeId);
 
+        if (request.getTableName() == null) request.setTableName("");
+        if (request.getMinimumOrderAmount() == null) request.setMinimumOrderAmount(0);
+
         StoreTable table = modelMapper.map(request, StoreTable.class);
         tableMgmtRepository.save(table);
     }
@@ -39,7 +42,14 @@ public class TableMgmtService {
     public void editTable(Long storeId, TableEditorRequest request) {
         storeFinder.checkAuthorizationByStoreId(storeId);
 
-        Map<Long, StoreTableDto> requestMap = request.getStoreTableList().stream()
+        List<StoreTableDto> storeTableDtoList = request.getStoreTableList().stream()
+                .peek(dto -> {
+                    if (dto.getTableName() == null) dto.setTableName("");
+                    if (dto.getMinimumOrderAmount() == null) dto.setMinimumOrderAmount(0);
+                }).toList();
+
+
+        Map<Long, StoreTableDto> requestMap = storeTableDtoList.stream()
                 .collect(Collectors.toMap(
                         StoreTableDto::getTableId,
                         req -> req
