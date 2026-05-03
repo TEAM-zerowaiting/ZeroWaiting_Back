@@ -2,6 +2,7 @@ package com.zerowaiting.zwapi.reservation.shared.domain;
 
 import com.zerowaiting.zwapi.global.enums.ReservationStatus;
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
+import com.zerowaiting.zwapi.payment.user.Payment;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.shared.table.domain.StoreTable;
 import jakarta.persistence.*;
@@ -15,6 +16,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Getter
@@ -73,6 +75,12 @@ public class Reservation {
     @LastModifiedDate
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "reservation", fetch = FetchType.LAZY)
+    private List<ReserveMenu> reserveMenus;
+
+    @OneToOne(mappedBy = "reservation", fetch = FetchType.LAZY)
+    private Payment payment;
 
     public void updateStatus(ReservationStatus status, String statusReason) {
         this.status = status;
