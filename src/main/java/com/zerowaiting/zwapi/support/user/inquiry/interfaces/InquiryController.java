@@ -1,7 +1,7 @@
 package com.zerowaiting.zwapi.support.user.inquiry.interfaces;
 
 import com.zerowaiting.zwapi.support.user.inquiry.applications.InquiryService;
-import com.zerowaiting.zwapi.support.user.inquiry.domain.PersonalInquiry;
+import com.zerowaiting.zwapi.support.user.inquiry.dto.ImprovementRequest;
 import com.zerowaiting.zwapi.support.user.inquiry.dto.PersonalRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -26,5 +26,15 @@ public class InquiryController {
             @RequestPart(value = "inquiryDto")PersonalRequest inquiryDto
             ) {
         inquiryService.createPersonalInquiry(inquiryDto, inquiryImg);
+    }
+
+    //개선 제안
+    @PostMapping("/api/inquiry/improvement")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void createImprovementInquiry(
+            @RequestPart(value = "inquiryImg", required = false) MultipartFile inquiryImg,
+            @RequestPart(value = "inquiryDto")ImprovementRequest inquiryDto
+            ){
+        inquiryService.createImprovementInquiry(inquiryDto, inquiryImg);
     }
 }
