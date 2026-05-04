@@ -9,8 +9,10 @@ import com.zerowaiting.zwapi.global.security.dto.TokenData;
 import com.zerowaiting.zwapi.member.shared.dto.sign.SignInRequest;
 import com.zerowaiting.zwapi.member.shared.dto.sign.SignInResponse;
 import com.zerowaiting.zwapi.member.user.auth.domain.UserPassword;
+import com.zerowaiting.zwapi.member.user.auth.domain.UserToken;
 import com.zerowaiting.zwapi.member.user.auth.dto.SignUpRequest;
 import com.zerowaiting.zwapi.member.user.auth.infrasturcture.AuthUserPWRepository;
+import com.zerowaiting.zwapi.member.user.auth.infrasturcture.AuthUserTokenRepository;
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
 import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 import static com.zerowaiting.zwapi.member.user.shared.PlausibleNameGenerator.GENERATE_LENGTH;
 import static com.zerowaiting.zwapi.member.user.shared.PlausibleNameGenerator.generate;
@@ -31,6 +34,7 @@ public class AuthUserService {
     private final AuthUserPWRepository userPWRepository;
     private final PasswordEncoder passwordEncoder;
     private final ModelMapper modelMapper;
+    private final AuthUserTokenRepository userTokenRepository;
     private final JwtUtil jwtUtil;
     private static final String LOCAL_PROVIDER = "LOCAL";
 
@@ -51,10 +55,16 @@ public class AuthUserService {
                 .nickname(generate(GENERATE_LENGTH))
                 .email(request.getEmail())
                 .phoneNumber(request.getPhoneNumber())
-                .provider(LOCAL_PROVIDER)
                 .build();
 
         User savedUser = userRepository.save(newUser);
+
+        UserToken userToken = UserToken.builder()
+                .providerId(newUser.getId().toString())
+                .provider(LOCAL_PROVIDER)
+                .build();
+
+        userTokenRepository.save(userToken);
 
         UserPassword userPassword = UserPassword.builder()
                 .user(savedUser)
@@ -73,6 +83,7 @@ public class AuthUserService {
     public SignInResponse getUserToken(SignInRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new NotFoundException("이메일이 일치하지 않습니다."));
+
         String requestPassword = request.getPassword();
 
         CustomUserInfoDto info;
@@ -81,10 +92,27 @@ public class AuthUserService {
                 .orElseThrow().getPasswordHashed();
         if (!passwordEncoder.matches(requestPassword, passwordHash))
             throw new NotFoundException("비밀번호가 일치하지 않습니다.");
+
+        Optional<UserToken> userToken = userTokenRepository.findByUser(user);
+
         info = modelMapper.map(user, CustomUserInfoDto.class);
         TokenData accessTokenData = jwtUtil.createAccessToken(info);
         TokenData refreshTokenData = jwtUtil.createRefreshToken(info);
-        user.setRefreshToken(refreshTokenData.token());
+
+        if (userToken.isEmpty()) {
+            UserToken newUserToken = UserToken.builder()
+                    .user(user)
+                    .refreshToken(refreshTokenData.token())
+                    .provider(LOCAL_PROVIDER)
+                    .providerId(user.getId().toString())
+                    .build();
+
+            userTokenRepository.save(newUserToken);
+        } else {
+            userToken.get().setRefreshToken(refreshTokenData.token());
+            userToken.get().setProvider(LOCAL_PROVIDER);
+            userToken.get().setProviderId(user.getId().toString());
+        }
 
         return SignInResponse.builder()
                 .role(RoleType.ROLE_USER)

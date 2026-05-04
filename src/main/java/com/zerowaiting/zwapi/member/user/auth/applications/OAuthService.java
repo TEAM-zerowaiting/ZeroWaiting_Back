@@ -1,7 +1,9 @@
 package com.zerowaiting.zwapi.member.user.auth.applications;
 
 import com.zerowaiting.zwapi.global.enums.RoleType;
+import com.zerowaiting.zwapi.member.user.auth.domain.UserToken;
 import com.zerowaiting.zwapi.member.user.auth.dto.*;
+import com.zerowaiting.zwapi.member.user.auth.infrasturcture.AuthUserTokenRepository;
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
 import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
@@ -68,6 +70,7 @@ public class OAuthService {
     private String naverUserInfoUri;
 
     private final UserRepository userRepository;
+    private final AuthUserTokenRepository userTokenRepository;
 
     public KakaoLoginResponse getKakaoAuth(String code, HttpServletResponse response) throws IOException {
         // 1. 카카오 서버로 보낼 RestTemplate 객체 생성
@@ -254,21 +257,26 @@ public class OAuthService {
 
     public void processLoginOrSignup(String provider, String oauthId, String email, String phoneNumber, String nickname, String refreshToken) {
         // 이거 쓰레드 3개로 나눠서 비동기 처리 해도 괜찮을 듯. 나중에 DB가 커지면 체감 심할 것.
-        Optional<User> userOptional = userRepository.findByProviderAndProviderId(provider, oauthId);
+        Optional<UserToken> userToken = userTokenRepository.findByProviderAndProviderId(provider, oauthId);
         Optional<User> emailUser = userRepository.findByEmail(email);
         Optional<User> phoneUser = userRepository.findByPhoneNumber(phoneNumber);
 
-        if (userOptional.isEmpty() && emailUser.isEmpty() && phoneUser.isEmpty()) {
+        if (userToken.isEmpty() && emailUser.isEmpty() && phoneUser.isEmpty()) {
             User newUser = User.builder()
                     .nickname(nickname)
                     .email(email)
                     .phoneNumber(phoneNumber)
                     .role(RoleType.ROLE_USER)
+                    .build();
+            UserToken newUserToken = UserToken.builder()
+                    .user(newUser)
                     .refreshToken(refreshToken)
                     .provider(provider)
                     .providerId(oauthId)
                     .build();
             userRepository.save(newUser);
+            userTokenRepository.save(newUserToken);
+
         }
     }
 }

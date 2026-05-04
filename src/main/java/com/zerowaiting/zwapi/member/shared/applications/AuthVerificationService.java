@@ -20,7 +20,9 @@ import com.zerowaiting.zwapi.member.shared.dto.password.CodeRequest;
 import com.zerowaiting.zwapi.member.shared.dto.password.SetPasswordRequest;
 import com.zerowaiting.zwapi.member.shared.dto.sign.TokenGetterResponse;
 import com.zerowaiting.zwapi.member.user.auth.domain.UserPassword;
+import com.zerowaiting.zwapi.member.user.auth.domain.UserToken;
 import com.zerowaiting.zwapi.member.user.auth.infrasturcture.AuthUserPWRepository;
+import com.zerowaiting.zwapi.member.user.auth.infrasturcture.AuthUserTokenRepository;
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
 import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +46,7 @@ public class AuthVerificationService {
     private final AuthManagerPWRepository authManagerPWRepository;
     private final UserRepository userRepository;
     private final AuthUserPWRepository authUserPWRepository;
+    private final AuthUserTokenRepository userTokenRepository;
     private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
     private final RedisService redisService;
@@ -71,7 +74,9 @@ public class AuthVerificationService {
             case ROLE_USER -> {
                 User user = userRepository.findById(identity.getId())
                         .orElseThrow(() -> new NotFoundException("사용자가 없습니다."));
-                yield processTokenRefresh(user, User::getRefreshToken, User::setRefreshToken, refreshToken);
+                UserToken userToken = userTokenRepository.findByUser(user)
+                        .orElseThrow(() -> new NotFoundException("다시 로그인 해주세요."));
+                yield processTokenRefresh(userToken, UserToken::getRefreshToken, UserToken::setRefreshToken, refreshToken);
             }
             default -> throw new UnauthorizedException("알 수 없는 권한입니다.");
         };
