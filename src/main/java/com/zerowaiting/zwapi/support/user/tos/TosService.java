@@ -20,7 +20,7 @@ public class TosService {
     public TosListResponse getTosList() {
         checkUser();
 
-        List<Tos> tosEntities = tosRepository.findALlByOrderByCreatedAtDesc();
+        List<Tos> tosEntities = tosRepository.findALlByOrderByCreatedAtAsc();
 
         //Entity -> DTO
         List<TosDto> dtoList = tosEntities.stream()
