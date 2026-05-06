@@ -11,7 +11,7 @@ import java.time.LocalDate;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PersonalPolicy {
+public class PersonalPolicyDto {
     private Long privacyPolicyId;
     private String title;
     private String text;

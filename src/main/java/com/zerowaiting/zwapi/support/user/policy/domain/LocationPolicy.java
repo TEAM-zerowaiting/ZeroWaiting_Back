@@ -20,22 +20,22 @@ import java.time.LocalDateTime;
 public class LocationPolicy {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "location_inquiry_id")
+    @Column(name = "location_policy_id")
     private Long id;
 
-    @Column(name = "location_inquiry_number", nullable = false)
+    @Column(name = "location_policy_number", nullable = false)
     private Integer number;
 
-    @Column(name = "location_inquiry_title", nullable = false)
+    @Column(name = "location_policy_title", nullable = false)
     private String title;
 
-    @Column(name = "location_inquiry_text", nullable = false)
+    @Column(name = "location_policy_text", nullable = false)
     private String text;
 
-    @Column(name = "location_inquiry_imgName")
+    @Column(name = "location_policy_imgName")
     private String imgName;
 
-    @Column(name = "location_inquiry_imgPath")
+    @Column(name = "location_policy_imgPath")
     private String imgPath;
 
     @CreatedDate

@@ -8,6 +8,6 @@ import java.util.List;
 @Getter
 @AllArgsConstructor
 public class PersonalResponse {
-    private List<PersonalPolicy> privacyPolicy;
+    private List<PersonalPolicyDto> privacyPolicy;
     private String subPrivacyPolicy;
 }

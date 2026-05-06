@@ -1,6 +1,7 @@
 package com.zerowaiting.zwapi.support.user.policy.interfaces;
 
 import com.zerowaiting.zwapi.support.user.policy.applications.PolicyService;
+import com.zerowaiting.zwapi.support.user.policy.dto.LocationResponse;
 import com.zerowaiting.zwapi.support.user.policy.dto.PersonalResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,5 +18,11 @@ public class PolicyController {
     @ResponseStatus(HttpStatus.OK)
     public PersonalResponse getPrivacyPolicy() {
         return policyService.getPrivacyPolicy();
+    }
+
+    @GetMapping("/api/policy/location")
+    @ResponseStatus(HttpStatus.OK)
+    public LocationResponse getLocationPolicy() {
+        return policyService.getLocationPolicy();
     }
 }
