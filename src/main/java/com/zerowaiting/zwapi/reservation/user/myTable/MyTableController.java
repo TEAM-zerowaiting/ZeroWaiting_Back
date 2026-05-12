@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class MyTableController {
     private final MyTableService myTableService;
 
+    //현재 테이블 내역 불러오기
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public MyTableDataResponse getMyCurrentTable() {
