@@ -3,13 +3,13 @@ package com.zerowaiting.zwapi.store.user.storeInfo;
 import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.OpeningHourMgmtRepository;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreAmenity;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreDiscountEvent;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreAmenityRepository;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreEventRepository;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreThumbnailRepository;
-import com.zerowaiting.zwapi.store.user.storeInfo.dto.OpeningTimeDto;
-import com.zerowaiting.zwapi.store.user.storeInfo.dto.StoreDto;
-import com.zerowaiting.zwapi.store.user.storeInfo.dto.StoreInfoHomeResponse;
+import com.zerowaiting.zwapi.store.user.storeInfo.dto.*;
 import com.zerowaiting.zwapi.store.user.wish.WishStoreRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -30,6 +30,7 @@ public class StoreInfoService {
     private final StoreAmenityRepository storeAmenityRepository;
     private final OpeningHourMgmtRepository openingHourMgmtRepository;
     private final WishStoreRepository wishStoreRepository;
+    private final StoreEventRepository storeEventRepository;
 
     public StoreInfoHomeResponse getStoreInfoHome(Long storeId) {
         checkUser();
@@ -84,4 +85,27 @@ public class StoreInfoService {
 
         return new StoreInfoHomeResponse(thumbnails, storeInfo);
     }
+
+
+    public DiscountEventResponse getDiscountEvent(Long storeId) {
+        checkUser();
+
+        if (!storeRepository.existsById(storeId)) {
+            throw new IllegalArgumentException("가게정보 불러오기에 실패하였습니다.");
+        }
+
+        List<StoreDiscountEvent> events = storeEventRepository.findByStoreId(storeId);
+
+        // 4. Entity -> DTO 변환
+        List<DiscountEventDto> eventDtos = events.stream()
+                .map(event -> DiscountEventDto.builder()
+                        .discountEventId(event.getId())
+                        .title(event.getTitle())
+                        .text(event.getText())
+                        .build())
+                .collect(Collectors.toList());
+
+        return new DiscountEventResponse(eventDtos);
+    }
+
 }
