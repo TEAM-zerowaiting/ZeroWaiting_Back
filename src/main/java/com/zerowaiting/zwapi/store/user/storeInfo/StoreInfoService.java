@@ -5,10 +5,7 @@ import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreAmenity;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreDiscountEvent;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
-import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreAmenityRepository;
-import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreEventRepository;
-import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
-import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreThumbnailRepository;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.*;
 import com.zerowaiting.zwapi.store.user.storeInfo.dto.*;
 import com.zerowaiting.zwapi.store.user.wish.WishStoreRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +28,7 @@ public class StoreInfoService {
     private final OpeningHourMgmtRepository openingHourMgmtRepository;
     private final WishStoreRepository wishStoreRepository;
     private final StoreEventRepository storeEventRepository;
+    private final StorePaymentMethodRepository storePaymentMethodRepository;
 
     public StoreInfoHomeResponse getStoreInfoHome(Long storeId) {
         checkUser();
@@ -106,6 +104,57 @@ public class StoreInfoService {
                 .collect(Collectors.toList());
 
         return new DiscountEventResponse(eventDtos);
+    }
+
+    public StoreInfoResponse getStoreInfo(Long storeId) {
+        checkUser();
+
+        Store store = storeRepository.findById(storeId)
+                .orElseThrow(()->new IllegalArgumentException("가게 정보 불러오기에 실패하였습니다."));
+
+        //영업시간 매핑
+        List<OpeningTimeDto> openingTimes = openingHourMgmtRepository.findByStoreId(storeId).stream()
+                .map(ot -> OpeningTimeDto.builder()
+                        // DayOfWeek(MONDAY)를 3글자(MON)로 잘라서 명세서 형태 맞춤
+                        .day(ot.getDayOfWeek().name().substring(0, 3))
+                        .openTime(ot.getOpenTime() != null ? ot.getOpenTime().toString() : null)
+                        .closeTime(ot.getCloseTime() != null ? ot.getCloseTime().toString() : null)
+                        .breakStartTime(ot.getBreakStart() != null ? ot.getBreakStart().toString() : null)
+                        .breakEndTime(ot.getBreakEnd() != null ? ot.getBreakEnd().toString() : null)
+                        .lastOrder(ot.getLastOrderTime() != null ? ot.getLastOrderTime().toString() : null)
+                        .build())
+                .collect(Collectors.toList());
+
+        //결제수단 매핑
+        List<StoreInfoResponse.PaymentMethodDto> paymentMethods = storePaymentMethodRepository.findByStoreId(storeId).stream()
+                .map(pm -> StoreInfoResponse.PaymentMethodDto.builder()
+                        .paymentMethodId(pm.getId())
+                        .paymentMethod(pm.getPaymentMethod())
+                        .build())
+                .collect(Collectors.toList());
+
+        //편의시설 매핑
+        List<StoreInfoResponse.AmenityDto> amenities = storeAmenityRepository.findByStoreId(storeId).stream()
+                .map(a -> StoreInfoResponse.AmenityDto.builder()
+                        .amenityId(a.getId())
+                        .amenity(a.getAmenity())
+                        .build())
+                .collect(Collectors.toList());
+
+        //응답 객체 조립 및 반환
+        return StoreInfoResponse.builder()
+                .storeId(store.getId())
+                .address(store.getAddress())
+                .addressDetail(store.getAddressDetail())
+                .intro(store.getIntro())
+                .phoneNumber(store.getPhoneNumber())
+                .note(store.getNote())
+                .closeDate(store.getCloseDate())
+                .isActive(store.getIsActive())
+                .openingTime(openingTimes)
+                .paymentMethods(paymentMethods)
+                .amenities(amenities)
+                .build();
     }
 
 }

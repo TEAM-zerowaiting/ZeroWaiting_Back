@@ -2,6 +2,7 @@ package com.zerowaiting.zwapi.store.user.storeInfo;
 
 import com.zerowaiting.zwapi.store.user.storeInfo.dto.DiscountEventResponse;
 import com.zerowaiting.zwapi.store.user.storeInfo.dto.StoreInfoHomeResponse;
+import com.zerowaiting.zwapi.store.user.storeInfo.dto.StoreInfoResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +27,13 @@ public class StoreInfoController {
     @ResponseStatus(HttpStatus.OK)
     public DiscountEventResponse getStoreEvent(@PathVariable Long storeId) {
         return storeInfoService.getDiscountEvent(storeId);
+    }
+
+    //가게 정보 가져오기
+    @GetMapping("/api/store/{storeId}/inform")
+    @ResponseStatus(HttpStatus.OK)
+    public StoreInfoResponse getStoreInfo(@PathVariable Long storeId) {
+        return storeInfoService.getStoreInfo(storeId);
     }
 
 }
