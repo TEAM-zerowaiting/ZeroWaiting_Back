@@ -10,4 +10,7 @@ public interface WishStoreRepository extends JpaRepository<Wish, Long> {
 
     //유저가 찜한 찜 내역 전체를 최신순으로 가져옴
     List<Wish> findByUserIdOrderByCreatedAtDesc(Long userId);
+
+    // 특정 가게가 받은 총 찜 개수 (dibsCount)
+    int countByStoreId(Long storeId);
 }

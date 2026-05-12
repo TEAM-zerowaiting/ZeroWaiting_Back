@@ -1,0 +1,87 @@
+package com.zerowaiting.zwapi.store.user.storeInfo;
+
+import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.OpeningHourMgmtRepository;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreAmenity;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreAmenityRepository;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreThumbnailRepository;
+import com.zerowaiting.zwapi.store.user.storeInfo.dto.OpeningTimeDto;
+import com.zerowaiting.zwapi.store.user.storeInfo.dto.StoreDto;
+import com.zerowaiting.zwapi.store.user.storeInfo.dto.StoreInfoHomeResponse;
+import com.zerowaiting.zwapi.store.user.wish.WishStoreRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static com.zerowaiting.zwapi.global.util.identity.CheckRole.checkUser;
+import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class StoreInfoService {
+    private final StoreRepository storeRepository;
+    private final StoreThumbnailRepository storeThumbnailRepository;
+    private final StoreAmenityRepository storeAmenityRepository;
+    private final OpeningHourMgmtRepository openingHourMgmtRepository;
+    private final WishStoreRepository wishStoreRepository;
+
+    public StoreInfoHomeResponse getStoreInfoHome(Long storeId) {
+        checkUser();
+        Long userId = getIdentityInfo().getId();
+
+        Store store = storeRepository.findById(storeId)
+                .orElseThrow(() -> new IllegalArgumentException("가게정보 불러오기에 실패하였습니다."));
+
+        List<String> thumbnails = storeThumbnailRepository.findByStoreIdOrderByImgOrderAsc(storeId)
+                .stream()
+                .map(StoreThumbnail::getImgPath)
+                .collect(Collectors.toList());
+
+        List<String> amenities = storeAmenityRepository.findByStoreId(storeId)
+                .stream()
+                .map(StoreAmenity::getAmenity)
+                .collect(Collectors.toList());
+
+        List<OpeningTimeDto> openingTimes = openingHourMgmtRepository.findByStoreId(storeId).stream()
+                .map(ot -> OpeningTimeDto.builder()
+                        // DayOfWeek(MONDAY)를 3글자(MON)로 잘라서 명세서 형태 맞춤
+                        .day(ot.getDayOfWeek().name().substring(0, 3))
+                        .openTime(ot.getOpenTime() != null ? ot.getOpenTime().toString() : null)
+                        .closeTime(ot.getCloseTime() != null ? ot.getCloseTime().toString() : null)
+                        .breakStartTime(ot.getBreakStart() != null ? ot.getBreakStart().toString() : null)
+                        .breakEndTime(ot.getBreakEnd() != null ? ot.getBreakEnd().toString() : null)
+                        .lastOrder(ot.getLastOrderTime() != null ? ot.getLastOrderTime().toString() : null)
+                        .build())
+                .collect(Collectors.toList());
+
+        boolean isDibs = wishStoreRepository.existsByStore_IdAndUser_id(storeId, userId);
+        int dibsCount = wishStoreRepository.countByStoreId(storeId);
+
+        // 타임어택 기능 연동 필요(미구현)
+        boolean isTimeAttack = false;
+
+        StoreDto storeInfo = StoreDto.builder()
+                .storeId(store.getId())
+                .name(store.getName())
+                .isTimeAttack(isTimeAttack)
+                .isDibs(isDibs)
+                .dibsCount(dibsCount)
+                .category(store.getCategory())
+                .intro(store.getIntro())
+                .discountEvent(store.getDiscountEvent())
+                .address(store.getAddress())
+                .addressDetail(store.getAddressDetail())
+                .phoneNumber(store.getPhoneNumber())
+                .openingTime(openingTimes)
+                .amenities(amenities)
+                .build();
+
+        return new StoreInfoHomeResponse(thumbnails, storeInfo);
+    }
+}
