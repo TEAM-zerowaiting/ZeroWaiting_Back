@@ -52,14 +52,14 @@ public class Menu implements MainImageable {
     private Integer price;
 
     @Column(nullable = false)
-    private boolean signatureDish;
+    private Boolean signatureDish;
 
     @Column(nullable = false)
-    private boolean recommendedDish;
+    private Boolean recommendedDish;
 
     @Builder.Default
     @Column(nullable = false)
-    private boolean timeAttack = false;
+    private Boolean timeAttack = false;
 
     @Builder.Default
     @Column(nullable = false)
