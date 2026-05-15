@@ -98,6 +98,28 @@ public class ReserveService {
         return new ReserveDetailResponse(resDto, payDto, menuList);
     }
 
+    @Transactional
+    public void deleteReservationHistory(Long reservationId) {
+        checkUser();
+        Long userId = getIdentityInfo().getId();
+
+        try{
+            Reservation reservation = reserveRepository.findByIdAndUserId(reservationId, userId)
+                    .orElseThrow(()->new NotFoundException("해당 예약 내역을 찾을 수 없습니다."));
+
+            //이미 삭제된 내역인지 방어 로직
+            if (reservation.getUserDelete()) {
+                throw new IllegalStateException("이미 삭제된 내역입니다.");
+            }
+
+            //엔티티 상태 변경
+            reservation.deleteByUser();
+
+        } catch (Exception e) {
+            throw new IllegalStateException("결제내역 삭제에 실패하였습니다.");
+        }
+    }
+
     // 상태 변환 로직
     private String resolveDisplayStatus(ReservationStatus resStatus, PaymentStatus payStatus) {
         if (resStatus == null || payStatus == null) return "상태 불명";

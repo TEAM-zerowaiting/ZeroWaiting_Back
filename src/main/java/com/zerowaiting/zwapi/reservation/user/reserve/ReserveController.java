@@ -16,4 +16,10 @@ public class ReserveController {
     public ReserveDetailResponse getReserveDetail(@PathVariable Long reservationId) {
         return reserveService.getReserveDetail(reservationId);
     }
+
+    @DeleteMapping("/api/reservation/{reservationId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteReservationHistory(@PathVariable Long reservationId) {
+        reserveService.deleteReservationHistory(reservationId);
+    }
 }

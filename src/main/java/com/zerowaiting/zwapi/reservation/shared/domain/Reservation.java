@@ -87,4 +87,9 @@ public class Reservation {
         this.statusReason = statusReason;
         this.updatedAt = LocalDateTime.now();
     }
+
+    public void deleteByUser(){
+        this.userDelete = true;
+        this.updatedAt = LocalDateTime.now();
+    }
 }

@@ -32,7 +32,7 @@ public class PaymentListService {
 
         try{
             // 2. 유저의 결제 내역 최신순 조회
-            List<Payment> payments = paymentListRepository.findByReservation_User_idOrderByCreatedAtDesc(userId);
+            List<Payment> payments = paymentListRepository.findByReservation_User_IdAndReservation_UserDeleteFalseOrderByCreatedAtDesc(userId);
 
             // 3. Entity -> DTO 변환
             List<PaymentListResponse.PaymentItemDto> paymentItems = payments.stream().map(payment -> {
