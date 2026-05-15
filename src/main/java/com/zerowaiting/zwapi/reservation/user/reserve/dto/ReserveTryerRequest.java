@@ -25,5 +25,5 @@ public class ReserveTryerRequest {
     private Integer headCount;
 
     @NotNull(message = "메뉴 선택은 필수입니다.")
-    private List<ReserveMenuDto> reserveMenuDto;
+    private List<ReserveMenuDto> reserveMenuDtoList;
 }
