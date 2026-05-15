@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor // 기본 생성자
 @AllArgsConstructor // 모든 필드값 대입하는 생성자
 @EntityListeners(AuditingEntityListener.class)
-public class Account {
+public class ManagerAccount {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "account_id")

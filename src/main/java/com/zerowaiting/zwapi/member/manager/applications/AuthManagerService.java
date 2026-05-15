@@ -11,7 +11,7 @@ import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
 import com.zerowaiting.zwapi.global.security.dto.TokenData;
 import com.zerowaiting.zwapi.global.util.img.ImgData;
 import com.zerowaiting.zwapi.global.util.img.ImgStore;
-import com.zerowaiting.zwapi.member.manager.domain.Account;
+import com.zerowaiting.zwapi.member.manager.domain.ManagerAccount;
 import com.zerowaiting.zwapi.member.manager.domain.BusinessDeclaration;
 import com.zerowaiting.zwapi.member.manager.domain.Manager;
 import com.zerowaiting.zwapi.member.manager.domain.ManagerPassword;
@@ -26,7 +26,6 @@ import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerRepositor
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
 import lombok.RequiredArgsConstructor;
-import org.antlr.v4.runtime.Token;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -105,7 +104,7 @@ public class AuthManagerService {
                 .businessNumber(dtoBD.getBusinessNumber())
                 .build();
 
-        Account account = Account.builder()
+        ManagerAccount account = ManagerAccount.builder()
                 .manager(savedManager)
                 .bankCode(dtoBD.getBankCode())
                 .accountNumber(dtoBD.getAccountNumber())
