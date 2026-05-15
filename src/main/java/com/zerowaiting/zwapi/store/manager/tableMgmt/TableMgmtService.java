@@ -5,8 +5,9 @@ import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.*;
 import com.zerowaiting.zwapi.store.manager.utils.StoreFinder;
+import com.zerowaiting.zwapi.store.shared.table.infrastructure.TableTimeSlotRepository;
 import com.zerowaiting.zwapi.store.shared.table.domain.StoreTable;
-import com.zerowaiting.zwapi.store.shared.table.domain.StoreTableReservation;
+import com.zerowaiting.zwapi.store.shared.table.domain.TableTimeSlot;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -24,7 +25,7 @@ import static com.zerowaiting.zwapi.global.util.identity.CheckRole.checkManager;
 @RequiredArgsConstructor
 public class TableMgmtService {
     private final TableMgmtRepository tableMgmtRepository;
-    private final TableReservationRepository tableReservationRepository;
+    private final TableTimeSlotRepository timeSlotRepository;
     private final StoreFinder storeFinder;
     private final ModelMapper modelMapper;
 
@@ -68,18 +69,18 @@ public class TableMgmtService {
 
     @Transactional
     public void deleteTable(Long tableId) {
-        tableReservationRepository.deleteAllByStoreTableIdAndIsActive(tableId);
+        timeSlotRepository.deleteAllByStoreTableIdAndIsActive(tableId);
         StoreTable table = checkAndGetTableByTableId(tableId);
         tableMgmtRepository.delete(table);
     }
 
     @Transactional
     public void updateTableStatus(TableUpdaterRequest request) {
-        List<StoreTableReservation> tableTimeSlotList = checkAndGetTableTimeSlotByTableId(request.getTableId());
+        List<TableTimeSlot> tableTimeSlotList = checkAndGetTableTimeSlotByTableId(request.getTableId());
         tableTimeSlotList.forEach(ttsl -> ttsl.setIsActive(request.getIsActive()));
     }
 
-    private List<StoreTableReservation> checkAndGetTableTimeSlotByTableId(Long tableId) {
+    private List<TableTimeSlot> checkAndGetTableTimeSlotByTableId(Long tableId) {
         checkManager();
         Store store = storeFinder.getStoreByManagerId();
 
@@ -87,7 +88,7 @@ public class TableMgmtService {
         LocalDateTime startOfDay = targetDate.atStartOfDay();
         LocalDateTime endOfDay = targetDate.atTime(23, 59, 59);
 
-        List<StoreTableReservation> tableTimeSlotList = tableReservationRepository.findAllByStoreTableIdAndDateTime(tableId, startOfDay, endOfDay);
+        List<TableTimeSlot> tableTimeSlotList = timeSlotRepository.findAllByStoreTableIdAndDateTime(tableId, startOfDay, endOfDay);
 
         if (!store.equals(tableTimeSlotList.getFirst().getStoreTable().getStore()))
             throw new UnauthorizedException("해당 테이블에 대한 접근 권한이 없습니다.");

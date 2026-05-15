@@ -11,6 +11,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.sql.Time;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Entity
 @Data
@@ -35,19 +36,19 @@ public class StoreOpeningHours {
     private Boolean isClosed;
 
     @Column(nullable = false)
-    private Time openTime;
+    private LocalTime openTime;
 
     @Column(nullable = false)
-    private Time closeTime;
+    private LocalTime closeTime;
 
     @Column(nullable = false)
-    private Time breakStart;
+    private LocalTime breakStart;
 
     @Column(nullable = false)
-    private Time breakEnd;
+    private LocalTime breakEnd;
 
     @Column(nullable = false)
-    private Time lastOrderTime;
+    private LocalTime lastOrderTime;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

@@ -1,6 +1,5 @@
 package com.zerowaiting.zwapi.store.shared.table.domain;
 
-import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -10,9 +9,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 @Entity
 @Data
@@ -20,18 +17,7 @@ import java.time.LocalTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-@Table(
-    uniqueConstraints = {
-        @UniqueConstraint(
-            name = "dateTimeUnique",
-            columnNames = {
-                "date",
-                "time"
-            }
-        )
-    }
-)
-public class StoreTableReservation {
+public class TableTimeSlot {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "store_table_reservation_id")
@@ -41,7 +27,7 @@ public class StoreTableReservation {
     @JoinColumn(name = "store_table_id", nullable = false)
     private StoreTable storeTable;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private LocalDateTime dateTime;
 
     @Builder.Default
