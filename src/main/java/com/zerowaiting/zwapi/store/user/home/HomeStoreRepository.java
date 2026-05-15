@@ -2,13 +2,22 @@ package com.zerowaiting.zwapi.store.user.home;
 
 
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
-import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
 public interface HomeStoreRepository extends JpaRepository<Store, Long> {
+    //타임어택 가게
+    @Query("SELECT DISTINCT s FROM Store s " +
+            "JOIN s.menus m " +
+            "LEFT JOIN FETCH s.thumbnails " +
+            "WHERE s.id IN :nearbyStoreIds " +
+            "AND m.timeAttack = true " +
+            "AND m.dishCategory = '메인 메뉴'")
+    List<Store> findStoresWithTimeAttackMainMenu(@Param("nearbyStoreIds") List<Long> nearbyStoreIds);
+
     //새로 오픈한 가게
     //creat_at기준 내림차순 상위10개
     List<Store> findTop10ByOrderByCreatedAtDesc();

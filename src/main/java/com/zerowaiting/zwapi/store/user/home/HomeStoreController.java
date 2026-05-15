@@ -1,9 +1,6 @@
 package com.zerowaiting.zwapi.store.user.home;
 
-import com.zerowaiting.zwapi.store.user.home.dto.EventStoreResponse;
-import com.zerowaiting.zwapi.store.user.home.dto.NewStoreResponse;
-import com.zerowaiting.zwapi.store.user.home.dto.RecentStoreResponse;
-import com.zerowaiting.zwapi.store.user.home.dto.StoreByPriceResponse;
+import com.zerowaiting.zwapi.store.user.home.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +15,16 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class HomeStoreController {
     private final HomeStoreService homeStoreService;
+
+    //타임어택 가게 불러오기
+    @GetMapping("/time-attack")
+    @ResponseStatus(HttpStatus.OK)
+    public TimeAttackStoreResponse getTimeAttackStores(
+            @RequestParam("longitude") Double longitude,
+            @RequestParam("latitude") Double latitude){
+        return homeStoreService.getTimeAttackStores(longitude, latitude);
+    }
+
 
     //최근 방문 가게 불러오기
     @GetMapping("/recent")
