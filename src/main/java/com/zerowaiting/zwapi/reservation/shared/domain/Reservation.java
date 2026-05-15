@@ -17,7 +17,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 
 @Entity
-@Getter
+@Data
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
@@ -37,11 +37,6 @@ public class Reservation {
     @OnDelete(action = OnDeleteAction.NO_ACTION)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @OnDelete(action = OnDeleteAction.NO_ACTION)
-    @JoinColumn(name = "store_table_id", nullable = false)
-    private StoreTable table;
 
     @Column(name = "reserve_date_time", nullable = false)
     private LocalDateTime dateTime;
