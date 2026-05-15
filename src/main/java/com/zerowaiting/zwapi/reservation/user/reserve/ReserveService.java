@@ -74,6 +74,10 @@ public class ReserveService {
                 .map(reserveMenu -> {
                     Menu menu = reserveMenu.getMenu(); // ReserveMenu에서 실제 Menu 객체 꺼내기
 
+                    // 🌟 할인된 최종 결제 금액 계산 로직
+                    // 예: 20,000원 메뉴에 10% 할인이면 -> 20,000 * (100 - 10) / 100 = 18,000원
+                    int calculatedPaymentPrice = menu.getPrice() * (100 - menu.getDiscountPercent()) / 100;
+
                     return ReserveDetailResponse.MenuInfoDto.builder()
                             .menuId(menu.getId())
                             .imgName(menu.getImgName()) // Menu 엔티티 필드명에 맞게 수정 필요 시 수정
@@ -82,7 +86,7 @@ public class ReserveService {
                             .classification(menu.getClassification())
                             .name(menu.getName())
                             .price(menu.getPrice())
-                            //.paymentPrice(menu.getPaymentPrice())
+                            .paymentPrice(calculatedPaymentPrice)
                             .signatureDish(menu.getSignatureDish())
                             .recommendedDish(menu.getRecommendedDish())
                             .timeAttack(menu.getTimeAttack())
