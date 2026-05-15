@@ -1,7 +1,6 @@
 package com.zerowaiting.zwapi.payment.user;
 
 import com.zerowaiting.zwapi.global.enums.PaymentStatus;
-import com.zerowaiting.zwapi.member.manager.domain.SubMallId;
 import com.zerowaiting.zwapi.reservation.shared.domain.Reservation;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -33,16 +32,8 @@ public class Payment {
     @JoinColumn(name = "reservation_id")
     private Reservation reservation;
 
-    @OneToOne
-    @OnDelete(action = OnDeleteAction.NO_ACTION)
-    @JoinColumn(name = "sub_mall_id_id")
-    private SubMallId subMallId;
-
     @Column(nullable = false)
     private Integer amountPaid;
-
-    @Column(nullable = false)
-    private String paymentKey;
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
