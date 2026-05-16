@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.store.user.storeInfo;
 
+import com.zerowaiting.zwapi.store.user.storeInfo.dto.AvailableTableTimeTodayResponse;
 import com.zerowaiting.zwapi.store.user.storeInfo.dto.DiscountEventResponse;
 import com.zerowaiting.zwapi.store.user.storeInfo.dto.StoreInfoHomeResponse;
 import com.zerowaiting.zwapi.store.user.storeInfo.dto.StoreInfoResponse;
@@ -34,6 +35,13 @@ public class StoreInfoController {
     @ResponseStatus(HttpStatus.OK)
     public StoreInfoResponse getStoreInfo(@PathVariable Long storeId) {
         return storeInfoService.getStoreInfo(storeId);
+    }
+
+    //금일 예약 가능한 테이블 및 시간대 불러오기
+    @GetMapping("/api/store/{storeId}/available/today")
+    @ResponseStatus(HttpStatus.OK)
+    public AvailableTableTimeTodayResponse getAvailableTableTimeToday(@PathVariable Long storeId) {
+        return storeInfoService.getAvailableTableTimeToday(storeId);
     }
 
 }
