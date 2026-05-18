@@ -3,12 +3,14 @@ package com.zerowaiting.zwapi.store.user.storeInfo;
 import com.zerowaiting.zwapi.global.enums.ReservationStatus;
 import com.zerowaiting.zwapi.reservation.shared.domain.Reservation;
 import com.zerowaiting.zwapi.reservation.user.reserve.ReserveRepository;
+import com.zerowaiting.zwapi.store.manager.menuMgmt.MenuRepository;
 import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.OpeningHourMgmtRepository;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreAmenity;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreDiscountEvent;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.*;
+import com.zerowaiting.zwapi.store.shared.menu.domain.Menu;
 import com.zerowaiting.zwapi.store.shared.table.StoreTableRepository;
 import com.zerowaiting.zwapi.store.shared.table.domain.StoreTable;
 import com.zerowaiting.zwapi.store.user.storeInfo.dto.*;
@@ -42,6 +44,7 @@ public class StoreInfoService {
     private final StorePaymentMethodRepository storePaymentMethodRepository;
     private final StoreTableRepository storeTableRepository;
     private final ReserveRepository reserveRepository;
+    private final MenuRepository menuRepository;
 
     public StoreInfoHomeResponse getStoreInfoHome(Long storeId) {
         checkUser();
@@ -391,6 +394,43 @@ public class StoreInfoService {
             throw e;
         } catch (Exception e) {
             throw new IllegalArgumentException("원하는 조건의 예약 가능한 테이블 및 시간대 불러오기에 실패하였습니다.");
+        }
+    }
+
+    public TimeAttackMenuResponse getTimeAttackMenus(Long storeId) {
+        try {
+            // 1. 가게 존재 여부 확인
+            Store store = storeRepository.findById(storeId)
+                    .orElseThrow(() -> new IllegalArgumentException("해당 가게를 찾을 수 없습니다."));
+
+            // 2. 해당 가게의 메뉴 중 타임어택이 적용된(true) 메뉴만 조회
+            List<Menu> timeAttackMenus = menuRepository.findByStoreIdAndTimeAttackTrue(storeId);
+
+            // 3. DTO 변환
+            List<TimeAttackMenuResponse.TimeAttackMenuDto> menuDtos = timeAttackMenus.stream()
+                    .map(menu -> TimeAttackMenuResponse.TimeAttackMenuDto.builder()
+                            .menuId(menu.getId())
+                            .imgName(menu.getMainImgName() != null ? menu.getMainImgName() : "") // null 방어 로직
+                            .imgPath(menu.getMainImgPath() != null ? menu.getMainImgPath() : "")
+                            .dishCategory(menu.getDishCategory())
+                            .classification(menu.getClassification())
+                            .name(menu.getName())
+                            .price(menu.getPrice())
+                            .signatureDish(menu.getSignatureDish())
+                            .recommendedDish(menu.getRecommendedDish())
+                            .timeAttack(menu.getTimeAttack())
+                            .discountPercent(menu.getDiscountPercent())
+                            .timeLimit(menu.getTimeLimit())
+                            .build())
+                    .collect(Collectors.toList());
+
+            return new TimeAttackMenuResponse(menuDtos);
+
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            // 명세서에 지정된 에러 메시지(기본) 처리
+            throw new IllegalArgumentException("타임어택 정보 불러오기에 실패하였습니다.");
         }
     }
 }

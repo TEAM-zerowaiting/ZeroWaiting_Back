@@ -38,7 +38,6 @@ public class StoreInfoController {
         return storeInfoService.getAvailableTableTimeToday(storeId);
     }
 
-
     //원하는 조건의 예약 가능한 테이블 및 시간대 불러오기
     @GetMapping("/api/store/{storeId}/available")
     @ResponseStatus(HttpStatus.OK)
@@ -47,4 +46,10 @@ public class StoreInfoController {
         return storeInfoService.getAvailableTableTime(storeId, request);
     }
 
+    //타임어택 정보 불러오기
+    @GetMapping("/api/store/{storeId}/time-attack")
+    @ResponseStatus(HttpStatus.OK)
+    public TimeAttackMenuResponse getTimeAttackMenus(@PathVariable long storeId) {
+        return storeInfoService.getTimeAttackMenus(storeId);
+    }
 }
