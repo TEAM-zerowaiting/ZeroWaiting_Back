@@ -1,15 +1,9 @@
 package com.zerowaiting.zwapi.store.user.storeInfo;
 
-import com.zerowaiting.zwapi.store.user.storeInfo.dto.AvailableTableTimeTodayResponse;
-import com.zerowaiting.zwapi.store.user.storeInfo.dto.DiscountEventResponse;
-import com.zerowaiting.zwapi.store.user.storeInfo.dto.StoreInfoHomeResponse;
-import com.zerowaiting.zwapi.store.user.storeInfo.dto.StoreInfoResponse;
+import com.zerowaiting.zwapi.store.user.storeInfo.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -42,6 +36,15 @@ public class StoreInfoController {
     @ResponseStatus(HttpStatus.OK)
     public AvailableTableTimeTodayResponse getAvailableTableTimeToday(@PathVariable Long storeId) {
         return storeInfoService.getAvailableTableTimeToday(storeId);
+    }
+
+
+    //원하는 조건의 예약 가능한 테이블 및 시간대 불러오기
+    @GetMapping("/api/store/{storeId}/available")
+    @ResponseStatus(HttpStatus.OK)
+    public AvailableTableTimeResponse getAvailableTableTime(@PathVariable Long storeId,
+                                                            @RequestBody AvailableConditionRequest request) {
+        return storeInfoService.getAvailableTableTime(storeId, request);
     }
 
 }

@@ -257,4 +257,137 @@ public class StoreInfoService {
             throw new IllegalArgumentException("금일 예약 가능한 테이블 및 시간대 불러오기에 실패하였습니다.");
         }
     }
+
+    public AvailableTableTimeResponse getAvailableTableTime(Long storeId, AvailableConditionRequest request) {
+        checkUser();
+
+        try {
+            Store store = storeRepository.findById(storeId)
+                    .orElseThrow(() -> new IllegalArgumentException("해당 가게를 찾을 수 없습니다."));
+
+            // 1. 요청받은 날짜와 시간 파싱
+            LocalDate targetDate = LocalDate.parse(request.getDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            LocalTime targetTime = LocalTime.parse(request.getTime(), DateTimeFormatter.ofPattern("HH:mm:ss"));
+
+            // 유저가 이용하길 원하는 정확한 시작/종료 시간
+            LocalDateTime reqStart = targetDate.atTime(targetTime);
+            LocalDateTime reqEnd = reqStart.plusMinutes(request.getOccupiedTime());
+
+            // 타임 슬롯 계산을 위한 해당 날짜의 0시와 23시59분
+            LocalDateTime startOfDay = targetDate.atStartOfDay();
+            LocalDateTime endOfDay = targetDate.atTime(23, 59, 59);
+
+            List<ReservationStatus> blockingStatuses = List.of(
+                    ReservationStatus.APPROVED,
+                    ReservationStatus.PAYMENT_CONFIRMED,
+                    ReservationStatus.USING_COMPLETED
+            );
+
+            List<StoreTable> tables = storeTableRepository.findByStoreId(storeId);
+            List<AvailableTableTimeDto> storeTableDtos = new ArrayList<>();
+
+            // 🌟 테이블 결합을 위한 '요청 시간에 비어있는 총 인원수' 합계 변수
+            int totalAvailableCapacityAtReqTime = 0;
+            List<Long> freeTableIdsAtReqTime = new ArrayList<>();
+
+            for (StoreTable table : tables) {
+                // 해당 날짜의 예약 내역 조회
+                List<Reservation> targetDayReservations = reserveRepository.findByTableIdAndDateTimeBetweenAndStatusIn(
+                        table.getId(), startOfDay, endOfDay, blockingStatuses
+                );
+
+                // 🌟 2. 유저가 요청한 [특정 시간대]에 이 테이블이 비어있는지 검사
+                boolean isFreeAtReqTime = true;
+                for (Reservation res : targetDayReservations) {
+                    LocalDateTime resStart = res.getDateTime();
+                    LocalDateTime resEnd = resStart.plusMinutes(res.getOccupiedTime());
+
+                    // 요청 시간이 기존 예약 시간과 겹친다면 차단
+                    if ((reqStart.isEqual(resStart) || reqStart.isAfter(resStart)) && reqStart.isBefore(resEnd) ||
+                            (reqEnd.isAfter(resStart) && (reqEnd.isEqual(resEnd) || reqEnd.isBefore(resEnd))) ||
+                            (reqStart.isBefore(resStart) && reqEnd.isAfter(resEnd))) {
+                        isFreeAtReqTime = false;
+                        break;
+                    }
+                }
+
+                // 해당 시간에 테이블이 비어있고, 테이블 자체가 활성 상태(고장X)라면 인원수 누적
+                if (isFreeAtReqTime && table.getIsActive()) {
+                    totalAvailableCapacityAtReqTime += table.getTableCapacity();
+                    freeTableIdsAtReqTime.add(table.getId());
+                }
+
+                // 3. 하루 전체의 타임 슬롯 생성 (09:00 ~ 22:00)
+                List<AvailableTimeDto> timeDtos = new ArrayList<>();
+                LocalTime slotTime = LocalTime.of(9, 0);
+                LocalTime closingTime = LocalTime.of(22, 0);
+
+                while (!slotTime.isAfter(closingTime)) {
+                    LocalDateTime currentSlotDateTime = targetDate.atTime(slotTime);
+                    boolean isAvailable = true;
+
+                    for (Reservation res : targetDayReservations) {
+                        LocalDateTime resStart = res.getDateTime();
+                        LocalDateTime resEnd = resStart.plusMinutes(res.getOccupiedTime());
+
+                        if ((currentSlotDateTime.isEqual(resStart) || currentSlotDateTime.isAfter(resStart))
+                                && currentSlotDateTime.isBefore(resEnd)) {
+                            isAvailable = false;
+                            break;
+                        }
+                    }
+                    timeDtos.add(new AvailableTimeDto(slotTime.format(DateTimeFormatter.ofPattern("HH:mm")), isAvailable));
+                    slotTime = slotTime.plusMinutes(30);
+                }
+
+                // 임시 DTO 생성 (isActive는 밑에서 일괄 계산 후 교체)
+                AvailableTableTimeDto tableDto = AvailableTableTimeDto.builder()
+                        .tableId(table.getId())
+                        .tableNumber(table.getTableNumber())
+                        .tableName(table.getTableName() != null ? table.getTableName() : "")
+                        .coordinates(AvailableTableTimeDto.CoordinatesDto.builder()
+                                .start(new AvailableTableTimeDto.PointDto(table.getStartX(), table.getStartY()))
+                                .end(new AvailableTableTimeDto.PointDto(table.getEndX(), table.getEndY()))
+                                .build())
+                        .tableCapacity(table.getTableCapacity())
+                        .isActive(false) // 임시로 false 부여
+                        .availableTime(timeDtos)
+                        .build();
+
+                storeTableDtos.add(tableDto);
+            }
+
+            // 🌟 4. 명세서 요구사항(테이블 결합) 적용하여 isActive 최종 결정
+            for (int i = 0; i < storeTableDtos.size(); i++) {
+                AvailableTableTimeDto dto = storeTableDtos.get(i);
+                boolean isThisTableFree = freeTableIdsAtReqTime.contains(dto.getTableId());
+                boolean finalIsActive = false;
+
+                if (isThisTableFree) {
+                    // 이 테이블 혼자서 인원을 수용할 수 있거나 OR 비어있는 테이블들을 합쳤을 때 인원 수용이 가능하다면 true!
+                    if (dto.getTableCapacity() >= request.getHeadCount() || totalAvailableCapacityAtReqTime >= request.getHeadCount()) {
+                        finalIsActive = true;
+                    }
+                }
+
+                // DTO 리스트 내 객체 업데이트 (isActive 값 확정)
+                storeTableDtos.set(i, AvailableTableTimeDto.builder()
+                        .tableId(dto.getTableId())
+                        .tableNumber(dto.getTableNumber())
+                        .tableName(dto.getTableName())
+                        .coordinates(dto.getCoordinates())
+                        .tableCapacity(dto.getTableCapacity())
+                        .isActive(finalIsActive) // 🌟 계산된 상태
+                        .availableTime(dto.getAvailableTime())
+                        .build());
+            }
+
+            return new AvailableTableTimeResponse(storeTableDtos);
+
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalArgumentException("원하는 조건의 예약 가능한 테이블 및 시간대 불러오기에 실패하였습니다.");
+        }
+    }
 }
