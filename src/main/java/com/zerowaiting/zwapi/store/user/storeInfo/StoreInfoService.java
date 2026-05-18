@@ -303,6 +303,9 @@ public class StoreInfoService {
                     LocalDateTime resEnd = resStart.plusMinutes(res.getOccupiedTime());
 
                     // 요청 시간이 기존 예약 시간과 겹친다면 차단
+                    //중첩 조건: 1. 유저의 시작 시간이 기존 예약 중간에 걸칠 때
+                    //2. 유저의 종료 시간이 기존 예약 중간에 걸칠 때
+                    //3. 유저가 예약하려는 시간이 기존 예약을 통째로 감쌀 때
                     if ((reqStart.isEqual(resStart) || reqStart.isAfter(resStart)) && reqStart.isBefore(resEnd) ||
                             (reqEnd.isAfter(resStart) && (reqEnd.isEqual(resEnd) || reqEnd.isBefore(resEnd))) ||
                             (reqStart.isBefore(resStart) && reqEnd.isAfter(resEnd))) {
