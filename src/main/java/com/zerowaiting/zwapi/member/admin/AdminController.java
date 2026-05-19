@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
@@ -38,5 +40,11 @@ public class AdminController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void updateManagerReject(@RequestBody ManagerRejectRequest request) {
         adminService.changeRejecting(request);
+    }
+
+    @PostMapping("/batch/timeslot/run")
+    @ResponseStatus(HttpStatus.OK)
+    public void makeTimeslot(@RequestBody LocalDate date) {
+        adminService.makeTimeslot(date);
     }
 }
