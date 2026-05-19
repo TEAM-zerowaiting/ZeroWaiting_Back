@@ -33,15 +33,6 @@ public class UserAccount {
     private User user;
 
     @Column(nullable = false)
-    private BankCode bankCode;
-
-    @Column(nullable = false)
-    private String accountNumber;
-
-    @Column(nullable = false)
-    private String accountHolderName;
-
-    @Column(nullable = false)
     private Integer money;
 
     @CreatedDate

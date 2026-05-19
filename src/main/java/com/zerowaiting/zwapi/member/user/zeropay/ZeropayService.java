@@ -33,9 +33,6 @@ public class ZeropayService {
         UserAccount account = findAccount();
 
         return AccountInfoResponse.builder()
-                .bankCode(account.getBankCode())
-                .accountNumber(account.getAccountNumber())
-                .accountHolderName(account.getAccountHolderName())
                 .balance(account.getMoney())
                 .build();
     }
