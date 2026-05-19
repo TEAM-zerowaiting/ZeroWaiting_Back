@@ -11,6 +11,6 @@ public class AgreementController {
 
     @PostMapping("/location/user")
     public void updateLocationAgreement(@RequestBody LocationAgreementRequest request) {
-        agreementService.updateUserLocationAgreementStatus(request.isStatus());
+        agreementService.updateUserLocationAgreementStatus(request);
     }
 }
