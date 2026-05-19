@@ -1,6 +1,6 @@
 package com.zerowaiting.zwapi.store.shared.table.infrastructure;
 
-import com.zerowaiting.zwapi.store.shared.table.domain.TableTimeSlot;
+import com.zerowaiting.zwapi.global.scheduler.timeslot.TableTimeSlot;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;

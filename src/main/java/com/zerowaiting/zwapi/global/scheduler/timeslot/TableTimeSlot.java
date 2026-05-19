@@ -1,5 +1,6 @@
-package com.zerowaiting.zwapi.store.shared.table.domain;
+package com.zerowaiting.zwapi.global.scheduler.timeslot;
 
+import com.zerowaiting.zwapi.store.shared.table.domain.StoreTable;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,8 +24,8 @@ public class TableTimeSlot {
     @Column(name = "store_table_reservation_id")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "store_table_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, CASCADE)
+    @JoinColumn(name = "store_table_id", nullable = false, CASCADE)
     private StoreTable storeTable;
 
     @Column(nullable = false, unique = true)
@@ -41,4 +42,12 @@ public class TableTimeSlot {
     @LastModifiedDate
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    public static TableTimeSlot of(StoreTable storeTable, LocalDateTime dateTime) {
+        return TableTimeSlot.builder()
+                .storeTable(storeTable)
+                .dateTime(dateTime)
+                .isActive(0L)
+                .build();
+    }
 }
