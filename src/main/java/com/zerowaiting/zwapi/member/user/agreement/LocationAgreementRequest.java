@@ -9,4 +9,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LocationAgreementRequest {
     private boolean status;
+    private String timestamp;
 }

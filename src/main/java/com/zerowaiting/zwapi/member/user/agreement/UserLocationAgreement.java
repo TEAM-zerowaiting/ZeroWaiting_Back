@@ -37,6 +37,9 @@ public class UserLocationAgreement {
     @ColumnDefault("0")
     private Boolean agreedLocation;
 
+    @Column(nullable = false)
+    private LocalDateTime timestamp;
+
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
