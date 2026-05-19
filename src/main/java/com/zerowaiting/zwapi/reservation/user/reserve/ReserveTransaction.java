@@ -16,7 +16,7 @@ import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
 import com.zerowaiting.zwapi.store.shared.menu.domain.Menu;
 import com.zerowaiting.zwapi.store.shared.table.infrastructure.TableTimeSlotRepository;
-import com.zerowaiting.zwapi.store.shared.table.domain.TableTimeSlot;
+import com.zerowaiting.zwapi.global.scheduler.timeslot.TableTimeSlot;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

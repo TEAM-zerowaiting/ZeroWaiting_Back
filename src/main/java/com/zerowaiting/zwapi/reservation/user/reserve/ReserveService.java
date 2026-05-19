@@ -14,7 +14,7 @@ import com.zerowaiting.zwapi.reservation.user.reserve.dto.CancelReserveRequest;
 import com.zerowaiting.zwapi.reservation.user.reserve.dto.ReserveTryerRequest;
 import com.zerowaiting.zwapi.store.manager.menuMgmt.MenuRepository;
 import com.zerowaiting.zwapi.store.shared.menu.domain.Menu;
-import com.zerowaiting.zwapi.store.shared.table.domain.TableTimeSlot;
+import com.zerowaiting.zwapi.global.scheduler.timeslot.TableTimeSlot;
 import com.zerowaiting.zwapi.store.shared.table.infrastructure.TableTimeSlotRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
