@@ -1,6 +1,6 @@
 package com.zerowaiting.zwapi.store.shared.table.infrastructure;
 
-import com.zerowaiting.zwapi.store.shared.table.domain.TableTimeSlot;
+import com.zerowaiting.zwapi.global.scheduler.timeslot.TableTimeSlot;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -33,4 +33,9 @@ public interface TableTimeSlotRepository extends JpaRepository<TableTimeSlot, Lo
     @Modifying(clearAutomatically = true)
     @Query("DELETE FROM TableTimeSlot tr WHERE tr.isActive = 0L and tr.dateTime < :threshold")
     int deleteExpiredTimeSlot(@Param("time") LocalDateTime threshold);
+
+    long countByDateTimeBetween(LocalDateTime dateTimeAfter, LocalDateTime dateTimeBefore);
+
+    @Query("select tts from TableTimeSlot tts where tts.storeTable.id = :id and tts.isActive != 0L")
+    List<TableTimeSlot> findAllByStoreTableIdAndIsActive(@Param("id") Long id);
 }
