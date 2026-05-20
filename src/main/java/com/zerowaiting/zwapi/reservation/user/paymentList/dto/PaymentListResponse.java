@@ -1,6 +1,7 @@
 package com.zerowaiting.zwapi.reservation.user.paymentList.dto;
 
 
+import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -32,7 +33,7 @@ public class PaymentListResponse {
         private Long reservationId;
         private Long storeId;
         private String storeName;
-        private String storeCategory;
+        private StoreCategoryEnum storeCategory;
         private String storePhoneNumber;
         private String dateTime; // 명세서 포맷: 2026.10.10.13:15
         private String status;

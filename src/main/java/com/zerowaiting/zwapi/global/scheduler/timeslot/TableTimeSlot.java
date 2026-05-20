@@ -24,8 +24,8 @@ public class TableTimeSlot {
     @Column(name = "store_table_reservation_id")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, CASCADE)
-    @JoinColumn(name = "store_table_id", nullable = false, CASCADE)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "store_table_id", nullable = false)
     private StoreTable storeTable;
 
     @Column(nullable = false, unique = true)

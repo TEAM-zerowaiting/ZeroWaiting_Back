@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.store.user.search.dto;
 
+import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,7 +10,7 @@ import java.util.List;
 @Setter
 public class RequirementsRequest {
     private Integer headCount;
-    private String category;
+    private StoreCategoryEnum mainCategory;
     private Boolean aroundMe;
     private Double longitude;
     private Double latitude;

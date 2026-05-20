@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.firebase.messaging.*;
 import com.zerowaiting.zwapi.global.enums.ReservationStatus;
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
-import com.zerowaiting.zwapi.notification.user.NotificationRepository;
+import com.zerowaiting.zwapi.notification.user.NotificationAgreementRepository;
 import com.zerowaiting.zwapi.reservation.shared.domain.Reservation;
 import com.zerowaiting.zwapi.reservation.user.reserve.ReserveRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ConfirmScheduler {
     private final ReserveRepository reserveRepository;
-    private final NotificationRepository notificationRepository;
+    private final NotificationAgreementRepository agreementRepository;
 
     // 방문(결제) 확정 알림 전송
     @Scheduled(cron = "0 15,45 * * * *")
@@ -55,7 +55,7 @@ public class ConfirmScheduler {
                 .map(Reservation::getUser)
                 .toList();
 
-        List<Message> messages = notificationRepository.findAllUser(userList).stream()
+        List<Message> messages = agreementRepository.findAllUser(userList).stream()
                 .filter(notification -> notification.getFcmToken() != null)
                 .map(notification -> Message.builder()
                         .setToken(notification.getFcmToken())

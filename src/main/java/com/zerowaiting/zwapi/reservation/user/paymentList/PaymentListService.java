@@ -51,7 +51,7 @@ public class PaymentListService {
                         .reservationId(reservation.getId())
                         .storeId(store.getId())
                         .storeName(store.getName())
-                        .storeCategory(store.getCategory())
+                        .storeCategory(store.getMainCategory())
                         .storePhoneNumber(store.getPhoneNumber())
                         .dateTime(resDateTime)
                         .status(finalStatus) // 조합된 최종 상태값

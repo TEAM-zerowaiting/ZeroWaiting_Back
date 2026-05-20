@@ -3,7 +3,6 @@ package com.zerowaiting.zwapi.store.shared.menu.domain;
 
 import com.zerowaiting.zwapi.global.util.img.Imageable;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.zerowaiting.zwapi.global.util.img.MainImageable;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

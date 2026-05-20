@@ -92,7 +92,7 @@ public class ReservationMgmtService {
                 .build();
 
         //테이블 정보 조립
-        TableDto tableDto = modelMapper.map(reservation.getTable(), TableDto.class);
+        TableDto tableDto = modelMapper.map(reservation.getTableId(), TableDto.class);
 
         //Menu 리스트 조립
         List<MenuDto> menuDtos = null;

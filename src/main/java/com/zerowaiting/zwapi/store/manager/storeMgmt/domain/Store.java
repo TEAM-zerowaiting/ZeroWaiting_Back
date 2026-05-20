@@ -78,10 +78,12 @@ public class Store {
     private LocalDateTime updatedAt;
 
     //조건 검색을 위해 동적쿼리 이용시 사용.
+    @Builder.Default
     @OneToMany(mappedBy = "store", fetch = FetchType.LAZY)
     private List<Menu> menus = new ArrayList<>(); // 이 변수명(menus)이 조인할 때 쓰임
 
     //썸네일 매핑 추가
+    @Builder.Default
     @OneToMany(mappedBy = "store", fetch = FetchType.LAZY)
     private List<StoreThumbnail> thumbnails = new ArrayList<>();
 }

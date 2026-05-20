@@ -1,5 +1,7 @@
 package com.zerowaiting.zwapi.store.user.storeInfo.dto;
 
+import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
+import com.zerowaiting.zwapi.global.enums.StoreSubCategoryEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +19,8 @@ public class StoreDto {
     private Boolean isTimeAttack;
     private Boolean isDibs;
     private Integer dibsCount;
-    private String category;
+    private StoreCategoryEnum mainCategory;
+    private StoreSubCategoryEnum subCategory;
     private String intro;
     private String discountEvent;
     private String address;

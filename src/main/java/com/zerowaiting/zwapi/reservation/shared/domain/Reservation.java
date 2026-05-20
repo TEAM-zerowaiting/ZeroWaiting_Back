@@ -37,6 +37,9 @@ public class Reservation {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Column(name = "table_id", nullable = false)
+    private Long tableId;
+
     @Column(name = "reserve_date_time", nullable = false)
     private LocalDateTime dateTime;
 

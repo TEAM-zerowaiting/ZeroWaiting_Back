@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.reservation.user.reserve.dto;
 
+import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -24,7 +25,7 @@ public class ReserveDetailResponse {
         private Long reservationId;
         private Long storeId;
         private String storeName;
-        private String storeCategory;
+        private StoreCategoryEnum storeCategory;
         private String storePhoneNumber;
         private String dateTime;
         private Integer occupiedTime;

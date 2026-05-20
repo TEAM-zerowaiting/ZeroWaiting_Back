@@ -7,13 +7,9 @@ import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import com.zerowaiting.zwapi.notification.user.domain.UserNotificationAgreement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.zerowaiting.zwapi.notification.user.dto.Notification;
 import com.zerowaiting.zwapi.notification.user.dto.NotificationAllResponse;
 import com.zerowaiting.zwapi.notification.user.dto.NotificationDetailResponse;
-import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -23,24 +19,23 @@ import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getI
 
 @Service
 @RequiredArgsConstructor
-// public class NotificationService {
-//     private final NotificationRepository notificationRepository;
-//     private final UserRepository userRepository;
-
-//     public void createNotificationAgreement(String fcmToken) {
-//         Identity identity = getIdentityInfo();
-//         User user = userRepository.findById(identity.getId()).orElseThrow(() -> new NotFoundException("유저가 존재하지 않습니다."));
-
-//         UserNotificationAgreement notificationAgreement = UserNotificationAgreement.builder()
-//                 .user(user)
-//                 .fcmToken(fcmToken)
-//                 .build();
-
-//         notificationRepository.save(notificationAgreement);
-@Transactional(readOnly = true)
 public class NotificationService {
     private final NotificationRepository notificationRepository;
+    private final NotificationAgreementRepository agreementRepository;
     private final ModelMapper modelMapper;
+    private final UserRepository userRepository;
+
+     public void createNotificationAgreement(String fcmToken) {
+         Identity identity = getIdentityInfo();
+         User user = userRepository.findById(identity.getId()).orElseThrow(() -> new NotFoundException("유저가 존재하지 않습니다."));
+
+         UserNotificationAgreement notificationAgreement = UserNotificationAgreement.builder()
+                 .user(user)
+                 .fcmToken(fcmToken)
+                 .build();
+
+         agreementRepository.save(notificationAgreement);
+     }
 
     public List<NotificationAllResponse> getMyAlarms() {
         checkUser();

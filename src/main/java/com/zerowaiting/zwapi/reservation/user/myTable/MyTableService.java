@@ -1,12 +1,15 @@
 package com.zerowaiting.zwapi.reservation.user.myTable;
 
 import com.zerowaiting.zwapi.global.enums.ReservationStatus;
+import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
 import com.zerowaiting.zwapi.reservation.shared.domain.Reservation;
 import com.zerowaiting.zwapi.reservation.user.myTable.dto.MyTableDataResponse;
 import com.zerowaiting.zwapi.reservation.user.myTable.dto.ProfileDto;
 import com.zerowaiting.zwapi.reservation.user.myTable.dto.ReservationDto;
 import com.zerowaiting.zwapi.reservation.user.myTable.dto.ReserveMenuDto;
+import com.zerowaiting.zwapi.store.shared.table.domain.StoreTable;
+import com.zerowaiting.zwapi.store.shared.table.infrastructure.StoreTableRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +27,7 @@ import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getI
 @Transactional(readOnly = true)
 public class MyTableService {
     private final MyTableRepository myTableRepository;
+    private final StoreTableRepository storeTableRepository;
 
     public MyTableDataResponse getMyCurrentTable() {
         checkUser();
@@ -44,7 +48,9 @@ public class MyTableService {
         Reservation currentReservation = reservationOpt.get();
         User user = currentReservation.getUser();
         var store = currentReservation.getStore();
-        var table = currentReservation.getTable();
+
+        StoreTable storeTable = storeTableRepository.findById(currentReservation.getTableId())
+                .orElseThrow(() -> new NotFoundException("테이블 정보가 없습니다."));
 
         //날짜/시간 포맷팅
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM-dd(E)", Locale.KOREAN);
@@ -59,17 +65,17 @@ public class MyTableService {
 
         //각각 분리된 DTO조립
         ProfileDto profileDto = ProfileDto.builder()
-                //.imgName(user.getImgName())
-                //.imgPath(user.getImgPath())
+                .imgName(user.getImgName())
+                .imgPath(user.getImgPath())
                 .nickName(user.getNickname())
                 .build();
 
         ReservationDto reservationDto = ReservationDto.builder()
                 .storeName(store.getName())
-                .storeCategory(store.getCategory())
+                .storeCategory(store.getMainCategory())
                 .date(formattedDate)
                 .time(formattedTime)
-                .tableNumber(table.getTableNumber())
+                .tableNumber(storeTable.getTableNumber())
                 .occupiedTime(currentReservation.getOccupiedTime())
                 .headCount(currentReservation.getHeadcount())
                 .totalPrice(calculatedTotalPrice)

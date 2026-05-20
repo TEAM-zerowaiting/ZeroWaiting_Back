@@ -21,7 +21,7 @@ public class ReserveController {
     }
 
     // 예약 취소하기
-    @PatchMapping("/{reservationId}/cancellation}")
+    @PatchMapping("/{reservationId}/cancellation")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelReservation(
             @PathVariable Long reservationId,
@@ -34,7 +34,7 @@ public class ReserveController {
 
 
     // 방문 확정
-    @PatchMapping("/{reservationId}/payment-confirmation}")
+    @PatchMapping("/{reservationId}/payment-confirmation")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void reservationConfirmed(
             @PathVariable Long reservationId) {
@@ -46,7 +46,7 @@ public class ReserveController {
 
 
     // 이용 완료 요청
-    @PatchMapping("/{reservationId}/using-completion}")
+    @PatchMapping("/{reservationId}/using-completion")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void usingComplete(
             @PathVariable Long reservationId) {

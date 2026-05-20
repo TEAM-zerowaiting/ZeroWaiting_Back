@@ -1,4 +1,4 @@
-package com.zerowaiting.zwapi.notification.user.dto;
+package com.zerowaiting.zwapi.notification.user.domain;
 
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
 import jakarta.persistence.*;

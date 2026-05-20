@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.reservation.user.myTable.dto;
 
+import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
 import lombok.Builder;
 import lombok.Data;
 
@@ -7,7 +8,7 @@ import lombok.Data;
 @Builder
 public class ReservationDto {
     private String storeName;
-    private String storeCategory;
+    private StoreCategoryEnum storeCategory;
     private String date;    //ex) "10.10.(월)"
     private String time;    //ex) "오전 09:00"
     private Integer tableNumber;

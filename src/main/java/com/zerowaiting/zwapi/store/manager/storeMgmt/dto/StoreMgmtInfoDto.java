@@ -1,11 +1,11 @@
 package com.zerowaiting.zwapi.store.manager.storeMgmt.dto;
 
 import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
-import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreSubCategory;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 import java.util.List;

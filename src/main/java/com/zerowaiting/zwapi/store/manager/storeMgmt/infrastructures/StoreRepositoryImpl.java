@@ -3,6 +3,7 @@ package com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
+import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.user.search.dto.RequirementsRequest;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,7 @@ public class StoreRepositoryImpl implements StoreRepositoryCustom {
                 .distinct()
                 .leftJoin(store.menus, menu)
                 .where(
-                        eqCategory(request.getCategory()),
+                        eqCategory(request.getMainCategory()),
                         eqRegion(request.getRegion()),
                         eqClassification(request.getClassification()),
                         betweenPrice(request.getMinPrice(), request.getMaxPrice()),
@@ -57,9 +58,8 @@ public class StoreRepositoryImpl implements StoreRepositoryCustom {
     }
 
     //각 필드별 조건을 만드는 boolean 메서드
-    private BooleanExpression eqCategory(String category) {
-        // StringUtils.hasText()는 null, 빈 문자열(""), 공백(" ")을 모두 걸러줍니다.
-        return StringUtils.hasText(category) ? store.category.eq(category) : null;
+    private BooleanExpression eqCategory(StoreCategoryEnum category) {
+        return category != null ? store.mainCategory.eq(category) : null;
     }
 
     private BooleanExpression eqRegion(String region) {

@@ -91,7 +91,7 @@ public class WishStoreService {
                         response.setDibs(wish.getId());
                         response.setStoreId(wish.getStore().getId());
                         response.setName(wish.getStore().getName());
-                        response.setCategory(wish.getStore().getCategory());
+                        response.setCategory(wish.getStore().getMainCategory());
                         response.setDistance(null); //gps정보 아직 없음. 추가해야함
 
                         //썸네일 이미지 수동 매핑
