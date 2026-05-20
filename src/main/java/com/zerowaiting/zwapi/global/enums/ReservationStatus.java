@@ -7,7 +7,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum ReservationStatus {
-    PAYMENT_APPROVAL("PAYMENT_APPROVAL", "에약_승인_전"),
+    PAYMENT_APPROVAL("PAYMENT_APPROVAL", "예약_승인_전"),
     APPROVED("APPROVED", "사장님_수락"),
     REJECTED("REJECTED", "사장님_거절"),
     CANCEL_REQUESTED("CANCEL_REQUESTED", "유저의_취소_요청"), // 100% 환불

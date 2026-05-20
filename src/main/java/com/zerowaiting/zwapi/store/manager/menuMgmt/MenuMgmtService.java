@@ -1,16 +1,13 @@
 package com.zerowaiting.zwapi.store.manager.menuMgmt;
 
 
-import com.zerowaiting.zwapi.global.enums.RoleType;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
-import com.zerowaiting.zwapi.global.util.identity.Identity;
 import com.zerowaiting.zwapi.global.util.img.ImgData;
 import com.zerowaiting.zwapi.global.util.img.ImgStore;
 import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuAdderRequest;
 import com.zerowaiting.zwapi.store.manager.menuMgmt.dto.MenuEditorRequest;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
-import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
 import com.zerowaiting.zwapi.store.manager.utils.StoreFinder;
 import com.zerowaiting.zwapi.store.shared.menu.domain.Menu;
 import com.zerowaiting.zwapi.store.shared.menu.dto.MenuDto;
@@ -23,14 +20,12 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 import static com.zerowaiting.zwapi.global.util.identity.CheckRole.checkManager;
-import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class MenuMgmtService {
     private final MenuRepository menuRepository;
-    private final StoreRepository storeRepository;
     private final ModelMapper modelMapper;
     private final ImgStore imgStore;
     private final StoreFinder storeFinder;
@@ -38,18 +33,21 @@ public class MenuMgmtService {
     @Transactional
     public Long registerMenu(Long storeId, MultipartFile img, MenuAdderRequest menuAdderRequest) {
         checkManager();
-        Store store = storeFinder.checkAuthAndGetStore(storeId);
+        try {
+            Store store = storeFinder.checkAuthAndGetStore(storeId);
 
-        Menu menu = modelMapper.map(menuAdderRequest, Menu.class);
-        if (img != null) {
-            ImgData imgInfo = imgStore.getStorageImgName(img, ImgStore.MENU);
-            menu.setImgName(imgInfo.getImgName());
-            menu.setImgPath(imgInfo.getImgPath());
+            Menu menu = modelMapper.map(menuAdderRequest, Menu.class);
+            if (img != null) {
+                ImgData imgInfo = imgStore.getStorageImgName(img, ImgStore.MENU);
+                menu.setImgName(imgInfo.getImgName());
+                menu.setImgPath(imgInfo.getImgPath());
+            }
+            menu.setStore(store);
+            Menu savedMenu = menuRepository.save(menu);
+            return savedMenu.getId();
+        } catch (Exception e) {
+            throw new IllegalStateException("메뉴 추가하기에 실패하였습니다.");
         }
-        menu.setStore(store);
-
-        Menu savedMenu = menuRepository.save(menu);
-        return savedMenu.getId();
     }
 
     //조회
@@ -57,20 +55,28 @@ public class MenuMgmtService {
         checkManager();
         storeFinder.checkAuthorizationByStoreId(storeId);
 
-        List<Menu> menuList = menuRepository.findAllByStoreId(storeId);
+        try {
+            List<Menu> menuList = menuRepository.findAllByStoreId(storeId);
 
-        return menuList.stream().map(
-                menu -> modelMapper.map(menu, MenuDto.class)
-        ).toList();
+            return menuList.stream().map(
+                    menu -> modelMapper.map(menu, MenuDto.class)
+            ).toList();
+        } catch (Exception e) {
+            throw new IllegalStateException("메뉴 불러오기에 실패하였습니다.");
+        }
     }
 
     //삭제
     @Transactional
     public void deleteMenu(Long menuId){
         Menu menu = checkAuthorizationByMenuId(menuId);
-        String path = menu.getImgPath();
-        imgStore.deleteImg(path);
-        menuRepository.delete(menu);
+        try {
+            String path = menu.getImgPath();
+            imgStore.deleteImg(path);
+            menuRepository.delete(menu);
+        } catch (Exception e) {
+            throw new IllegalStateException("메뉴 삭제하기에 실패하였습니다.");
+        }
     }
 
     //수정
@@ -78,20 +84,25 @@ public class MenuMgmtService {
     public void updateMenu(MultipartFile img, MenuEditorRequest dto) {
         Menu menu = checkAuthorizationByMenuId(dto.getMenuId());
 
-        menu.setDishCategory(dto.getDishCategory());
-        menu.setClassification(dto.getClassification());
-        menu.setName(dto.getName());
-        menu.setPrice(dto.getPrice());
-        if (img != null) {
-            ImgData imgInfo = imgStore.getStorageImgName(img, ImgStore.MENU);
-            menu.setImgName(imgInfo.getImgName());
-            menu.setImgPath(imgInfo.getImgPath());
+        try {
+            menu.setDishCategory(dto.getDishCategory());
+            menu.setClassification(dto.getClassification());
+            menu.setName(dto.getName());
+            menu.setPrice(dto.getPrice());
+            if (img != null) {
+                ImgData imgInfo = imgStore.getStorageImgName(img, ImgStore.MENU);
+                menu.setImgName(imgInfo.getImgName());
+                menu.setImgPath(imgInfo.getImgPath());
+            }
+            menu.setSignatureDish(dto.isSignatureDish());
+            menu.setRecommendedDish(dto.isRecommendedDish());
+            menu.setTimeAttack(dto.isTimeAttack());
+            menu.setDiscountPercent(dto.getDiscountPercent());
+            menu.setTimeLimit(dto.getTimeLimit());
+    
+        } catch (Exception e) {
+            throw new IllegalStateException("메뉴 수정하기에 실패하였습니다.");
         }
-        menu.setSignatureDish(dto.isSignatureDish());
-        menu.setRecommendedDish(dto.isRecommendedDish());
-        menu.setTimeAttack(dto.isTimeAttack());
-        menu.setDiscountPercent(dto.getDiscountPercent());
-        menu.setTimeLimit(dto.getTimeLimit());
     }
 
     private Menu checkAuthorizationByMenuId(Long menuId) {
@@ -105,8 +116,4 @@ public class MenuMgmtService {
 
         return menu;
     }
-
-
-
-
 }
