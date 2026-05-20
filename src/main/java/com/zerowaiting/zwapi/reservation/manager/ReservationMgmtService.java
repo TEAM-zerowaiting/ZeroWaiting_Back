@@ -3,7 +3,8 @@ package com.zerowaiting.zwapi.reservation.manager;
 import com.zerowaiting.zwapi.global.enums.ReservationStatus;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
-import com.zerowaiting.zwapi.reservation.manager.dto.ReservationResponse;
+import com.zerowaiting.zwapi.member.user.shared.domain.User;
+import com.zerowaiting.zwapi.reservation.manager.dto.*;
 import com.zerowaiting.zwapi.reservation.shared.domain.Reservation;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
@@ -30,7 +31,7 @@ public class ReservationMgmtService {
 
         List<Reservation> reservations = reservationMgmtRepository.findAllByStore_IdOrderByCreatedAtDesc(storeId);
         return reservations.stream()
-                .map(reservation -> modelMapper.map(reservation, ReservationResponse.class))
+                .map(this::convertToResponseDto)
                 .collect(Collectors.toList());
     }
 
@@ -79,5 +80,48 @@ public class ReservationMgmtService {
             throw new UnauthorizedException("해당 가게 관리에 대한 권한이 없습니다.");
 
         return reservation;
+    }
+
+    private ReservationResponse convertToResponseDto(Reservation reservation) {
+        //User 정보 조립
+        User user = reservation.getUser();
+        UserDto userDto = UserDto.builder()
+                .userId(user.getId())
+                .nickname(user.getNickname())
+                .phoneNumber(user.getPhoneNumber())
+                .build();
+
+        //테이블 정보 조립
+        TableDto tableDto = modelMapper.map(reservation.getTable(), TableDto.class);
+
+        //Menu 리스트 조립
+        List<MenuDto> menuDtos = null;
+        if (reservation.getReserveMenus() != null && !reservation.getReserveMenus().isEmpty()) {
+            menuDtos = reservation.getReserveMenus().stream()
+                    .map(reserveMenu -> {
+                        MenuDto menuDto = modelMapper.map(reserveMenu.getMenu(), MenuDto.class);
+                        menuDto.setReserveMenuId(reserveMenu.getId());
+                        return menuDto;
+                    })
+                    .collect(Collectors.toList());
+        }
+
+        //payment 정보 조립
+        PaymentDto paymentDto = null;
+        if (reservation.getPayment() != null) {
+            paymentDto = modelMapper.map(reservation.getPayment(), PaymentDto.class);
+        }
+
+        //Info (예약 기본 정보) 조립
+        InfoDto infoDto = modelMapper.map(reservation, InfoDto.class);
+
+        return ReservationResponse.builder()
+                .reservationId(reservation.getId())
+                .user(userDto)
+                .table(tableDto)
+                .menu(menuDtos)
+                .payment(paymentDto)
+                .info(infoDto)
+                .build();
     }
 }

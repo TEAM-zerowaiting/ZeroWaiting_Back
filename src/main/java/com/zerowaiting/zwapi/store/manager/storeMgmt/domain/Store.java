@@ -3,8 +3,6 @@ package com.zerowaiting.zwapi.store.manager.storeMgmt.domain;
 import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
 import com.zerowaiting.zwapi.member.manager.domain.Manager;
 import com.zerowaiting.zwapi.store.shared.menu.domain.Menu;
-import com.zerowaiting.zwapi.store.shared.openingTime.domain.StoreOpeningHours;
-import com.zerowaiting.zwapi.store.shared.table.domain.StoreTable;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,6 +15,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -77,4 +76,12 @@ public class Store {
     @LastModifiedDate
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    //조건 검색을 위해 동적쿼리 이용시 사용.
+    @OneToMany(mappedBy = "store", fetch = FetchType.LAZY)
+    private List<Menu> menus = new ArrayList<>(); // 이 변수명(menus)이 조인할 때 쓰임
+
+    //썸네일 매핑 추가
+    @OneToMany(mappedBy = "store", fetch = FetchType.LAZY)
+    private List<StoreThumbnail> thumbnails = new ArrayList<>();
 }

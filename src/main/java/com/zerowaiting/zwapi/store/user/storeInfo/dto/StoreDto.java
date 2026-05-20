@@ -1,0 +1,29 @@
+package com.zerowaiting.zwapi.store.user.storeInfo.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class StoreDto {
+    private Long storeId;
+    private String name;
+    private Boolean isTimeAttack;
+    private Boolean isDibs;
+    private Integer dibsCount;
+    private String category;
+    private String intro;
+    private String discountEvent;
+    private String address;
+    private String addressDetail;
+    private String phoneNumber;
+
+    private List<OpeningTimeDto> openingTime;
+    private List<String> amenities;
+}

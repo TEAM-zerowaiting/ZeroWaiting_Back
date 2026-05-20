@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface StoreThumbnailRepository extends JpaRepository<StoreThumbnail, Long> {
     List<StoreThumbnail> findByStoreId(Long id);
+    List<StoreThumbnail> findByStoreIdOrderByImgOrderAsc(Long storeId);
 }

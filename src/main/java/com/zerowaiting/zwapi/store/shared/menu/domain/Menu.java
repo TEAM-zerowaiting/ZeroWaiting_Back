@@ -1,6 +1,9 @@
 package com.zerowaiting.zwapi.store.shared.menu.domain;
 
+
 import com.zerowaiting.zwapi.global.util.img.Imageable;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.zerowaiting.zwapi.global.util.img.MainImageable;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -27,6 +30,7 @@ public class Menu implements Imageable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "store_id", nullable = false)
+    @JsonIgnore
     private Store store;
 
     @Column(name = "menu_img_name", nullable = false)
@@ -48,14 +52,14 @@ public class Menu implements Imageable {
     private Integer price;
 
     @Column(nullable = false)
-    private boolean signatureDish;
+    private Boolean signatureDish;
 
     @Column(nullable = false)
-    private boolean recommendedDish;
+    private Boolean recommendedDish;
 
     @Builder.Default
     @Column(nullable = false)
-    private boolean timeAttack = false;
+    private Boolean timeAttack = false;
 
     @Builder.Default
     @Column(nullable = false)

@@ -2,19 +2,18 @@ package com.zerowaiting.zwapi.reservation.shared.domain;
 
 import com.zerowaiting.zwapi.global.enums.ReservationStatus;
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
+import com.zerowaiting.zwapi.payment.user.Payment;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
-import com.zerowaiting.zwapi.store.shared.table.domain.StoreTable;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Data
@@ -69,9 +68,20 @@ public class Reservation {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    @OneToMany(mappedBy = "reservation", fetch = FetchType.LAZY)
+    private List<ReserveMenu> reserveMenus;
+
+    @OneToOne(mappedBy = "reservation", fetch = FetchType.LAZY)
+    private Payment payment;
+
     public void updateStatus(ReservationStatus status, String statusReason) {
         this.status = status;
         this.statusReason = statusReason;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void deleteByUser(){
+        this.userDelete = true;
         this.updatedAt = LocalDateTime.now();
     }
 }

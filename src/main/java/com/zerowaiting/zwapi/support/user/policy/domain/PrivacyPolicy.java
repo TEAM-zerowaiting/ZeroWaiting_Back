@@ -23,22 +23,22 @@ import java.time.LocalDateTime;
 public class PrivacyPolicy {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "privacy_inquiry_id")
+    @Column(name = "privacy_policy_id")
     private Long id;
 
-    @Column(name = "privacy_inquiry_number", nullable = false)
+    @Column(name = "privacy_policy_number", nullable = false)
     private Integer number;
 
-    @Column(name = "privacy_inquiry_title", nullable = false)
+    @Column(name = "privacy_policy_title", nullable = false)
     private String title;
 
-    @Column(name = "privacy_inquiry_text", nullable = false)
+    @Column(name = "privacy_policy_text", nullable = false)
     private String text;
 
-    @Column(name = "privacy_inquiry_imgName")
+    @Column(name = "privacy_policy_imgName")
     private String imgName;
 
-    @Column(name = "privacy_inquiry_imgPath")
+    @Column(name = "privacy_policy_imgPath")
     private String imgPath;
 
     @CreatedDate

@@ -33,8 +33,9 @@ public class MenuMgmtService {
     @Transactional
     public Long registerMenu(Long storeId, MultipartFile img, MenuAdderRequest menuAdderRequest) {
         checkManager();
+
+        Store store = storeFinder.checkAuthAndGetStore(storeId);
         try {
-            Store store = storeFinder.checkAuthAndGetStore(storeId);
 
             Menu menu = modelMapper.map(menuAdderRequest, Menu.class);
             if (img != null) {

@@ -1,11 +1,12 @@
 package com.zerowaiting.zwapi.reservation.manager.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Builder;
 import lombok.Getter;
 import org.springframework.stereotype.Service;
 
 @Getter
-@Service
+@Builder
 public class UserDto {
     private Long userId;
     // 1. 엔티티(User)와 똑같은 이름인 'id'로 변수명을 맞춥니다. (ModelMapper가 기뻐함)
