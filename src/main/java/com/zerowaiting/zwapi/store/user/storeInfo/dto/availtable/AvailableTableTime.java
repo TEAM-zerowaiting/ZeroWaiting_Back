@@ -11,7 +11,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class AvailableTableTimeToday {
+public class AvailableTableTime {
     private Long tableId;
     private Integer tableNumber;
     private Integer startX;
@@ -20,5 +20,6 @@ public class AvailableTableTimeToday {
     private Integer endY;
     private Integer tableCapacity;
     private Integer minimumOrderAmount;
+    private Boolean canReserve;
     private List<TimeslotDto> timeslotDtoList;
 }
