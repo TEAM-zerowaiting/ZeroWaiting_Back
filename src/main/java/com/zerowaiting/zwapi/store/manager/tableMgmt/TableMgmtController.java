@@ -20,19 +20,19 @@ public class TableMgmtController {
         return tableMgmtService.getTableListInfo(storeId);
     }
 
-    @PostMapping("/{storeId}/tables")
+    @PostMapping("/tables")
     @ResponseStatus(HttpStatus.OK)
     public void createTables(@RequestBody TableListDto request) {
         tableMgmtService.createTables(request);
     }
 
-    @PutMapping("/{storeId}/tables/edit")
+    @PutMapping("/tables/edit")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void editTablesInfo(@RequestBody TableListDto request) {
         tableMgmtService.editTablesInfo(request);
     }
 
-    @DeleteMapping("/{storeId}/tables/deletion")
+    @DeleteMapping("/tables/deletion")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteStoreTables(@RequestBody TableDeleterRequest request) {
         tableMgmtService.deleteStoreTables(request);
