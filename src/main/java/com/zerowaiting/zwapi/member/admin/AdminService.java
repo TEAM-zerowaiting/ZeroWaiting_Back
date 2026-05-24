@@ -14,10 +14,9 @@ import com.zerowaiting.zwapi.global.util.identity.CheckRole;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
 import com.zerowaiting.zwapi.member.admin.dto.*;
 import com.zerowaiting.zwapi.member.admin.password.AdminPWRepository;
-import com.zerowaiting.zwapi.member.admin.password.AdminPassword;
-import com.zerowaiting.zwapi.member.manager.domain.Account;
 import com.zerowaiting.zwapi.member.manager.domain.BusinessDeclaration;
 import com.zerowaiting.zwapi.member.manager.domain.Manager;
+import com.zerowaiting.zwapi.member.manager.domain.ManagerAccount;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthAccountRepository;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthBusiDeclarRepository;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerRepository;
@@ -29,7 +28,6 @@ import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreReposi
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -77,28 +75,28 @@ public class AdminService {
                 .build();
     }
 
-    public ManagerPendingListResponse getPendingList() {
+    public ManagerListResponse getPendingList() {
         CheckRole.checkAdmin();
 
-        List<Manager> managerList = authManagerRepository.findByStatus(ManagerStatus.PENDING);
+        List<Manager> managerList = authManagerRepository.findAll();
 
         List<Long> managerIdList = managerList.stream()
-                .map(Manager::getId)
+                .map(com.zerowaiting.zwapi.member.manager.domain.Manager::getId)
                 .toList();
 
         List<BusinessDeclaration> businessDeclarationList = authBusiDeclarRepository.findByManagerIdIn(managerIdList);
-        List<Account> accountList = authAccountRepository.findByManagerIdIn(managerIdList);
+        List<ManagerAccount> accountList = authAccountRepository.findByManagerIdIn(managerIdList);
 
         Map<Long, BusinessDeclaration> businessMap = businessDeclarationList.stream()
                 .collect(Collectors.toMap(b -> b.getManager().getId(), b -> b));
-        Map<Long, Account> accountMap = accountList.stream()
+        Map<Long, ManagerAccount> accountMap = accountList.stream()
                 .collect(Collectors.toMap(a -> a.getManager().getId(), a -> a));
 
-        List<ManagerPending> managerPendingList = managerList.stream().map(manager -> {
+        List<ManagerDto> managerDtoList = managerList.stream().map(manager -> {
             Long managerId = manager.getId();
 
             BusinessDeclaration b = businessMap.get(managerId);
-            Account a = accountMap.get(managerId);
+            ManagerAccount a = accountMap.get(managerId);
 
             BusinessDeclarationWithImg businessDto = null;
             if (b != null && a != null) {
@@ -121,7 +119,7 @@ public class AdminService {
                         .build();
             }
 
-            return ManagerPending.builder()
+            return ManagerDto.builder()
                     .id(manager.getId())
                     .email(manager.getEmail())
                     .phoneNumber(manager.getPhoneNumber())
@@ -131,19 +129,19 @@ public class AdminService {
         }).toList();
 
 
-        return ManagerPendingListResponse.builder()
-                .managerPendingList(managerPendingList)
+        return ManagerListResponse.builder()
+                .managerDtoList(managerDtoList)
                 .build();
     }
 
     @Transactional
-    public void changeApprovement(ManagerApproveRequest request) {
+    public void changeApprovementFirstTime(ManagerApproveRequest request) {
         Identity identity = getIdentityInfo();
 
         if (!identity.getRole().equals(RoleType.ROLE_ADMIN))
             throw new UnauthorizedException("권한이 없습니다.");
 
-        Manager manager = authManagerRepository.findById(request.getId())
+        com.zerowaiting.zwapi.member.manager.domain.Manager manager = authManagerRepository.findById(request.getId())
                 .orElseThrow(() -> new BadRequestException("잘못된 입력입니다."));
 
         BusinessDeclaration businessDeclaration = authBusiDeclarRepository.findByManagerId(request.getId())
@@ -169,6 +167,22 @@ public class AdminService {
         } else {
             System.out.println("위경도 값을 찾을 수 없습니다.");
         }
+    }
+
+    @Transactional
+    public void changeApprovement(ManagerApproveRequest request) {
+        Identity identity = getIdentityInfo();
+
+        if (!identity.getRole().equals(RoleType.ROLE_ADMIN))
+            throw new UnauthorizedException("권한이 없습니다.");
+
+        Manager manager = authManagerRepository.findById(request.getId())
+                .orElseThrow(() -> new BadRequestException("잘못된 입력입니다."));
+
+        manager.setStatus(ManagerStatus.APPROVED);
+        manager.setStatusReason(request.getReason());
+
+        authManagerRepository.save(manager);
     }
 
     @Transactional
