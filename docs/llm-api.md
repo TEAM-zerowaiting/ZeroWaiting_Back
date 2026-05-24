@@ -3,6 +3,15 @@
 자연어 기반 예약 어시스턴트 + 페르소나 식당 추천 기능.
 Google Gemini API(무료 tier) 기반.
 
+---
+프런트엔드에서 필요한 API
+  
+  ```POST /api/llm/chat```
+  
+   — 이거 하나만
+
+---
+
 - **모델**: `gemini-2.5-flash-lite` (chat), `gemini-embedding-001` (임베딩)
 - **세션 메모리**: Redis (TTL 1시간, 최대 20턴)
 - **벡터 스토어**: 인메모리 + 파일 영속화 (재시작 시 자동 로드)
