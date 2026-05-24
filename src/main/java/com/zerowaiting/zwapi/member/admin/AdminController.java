@@ -1,13 +1,12 @@
 package com.zerowaiting.zwapi.member.admin;
 
 import com.zerowaiting.zwapi.member.admin.dto.ManagerApproveRequest;
-import com.zerowaiting.zwapi.member.admin.dto.ManagerPendingListResponse;
+import com.zerowaiting.zwapi.member.admin.dto.ManagerListResponse;
 import com.zerowaiting.zwapi.member.admin.dto.ManagerRejectRequest;
 import com.zerowaiting.zwapi.member.shared.dto.sign.SignInRequest;
 import com.zerowaiting.zwapi.member.shared.dto.sign.SignInResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -22,10 +21,16 @@ public class AdminController {
         return adminService.getAdminToken(request);
     }
 
-    @GetMapping("/managers/pending-list")
+    @GetMapping("/managers/list")
     @ResponseStatus(HttpStatus.OK)
-    public ManagerPendingListResponse getPendingManagerList() {
+    public ManagerListResponse getPendingManagerList() {
         return adminService.getPendingList();
+    }
+
+    @PatchMapping("/manager/approvement/first-time")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void updateManagerApproveFirstTime(@RequestBody ManagerApproveRequest request) {
+        adminService.changeApprovementFirstTime(request);
     }
 
     @PatchMapping("/manager/approvement")
@@ -34,7 +39,7 @@ public class AdminController {
         adminService.changeApprovement(request);
     }
 
-    @PatchMapping("/managers/rejection")
+    @PatchMapping("/manager/rejection")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void updateManagerReject(@RequestBody ManagerRejectRequest request) {
         adminService.changeRejecting(request);

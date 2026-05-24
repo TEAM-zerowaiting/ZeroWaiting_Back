@@ -11,6 +11,6 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ManagerPendingListResponse {
-    private List<ManagerPending> managerPendingList;
+public class ManagerListResponse {
+    private List<ManagerDto> managerDtoList;
 }

@@ -1,7 +1,7 @@
 package com.zerowaiting.zwapi.member.manager.infrastructures;
 
-import com.zerowaiting.zwapi.global.enums.ManagerStatus;
 import com.zerowaiting.zwapi.member.manager.domain.Manager;
+import lombok.NonNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,5 +15,9 @@ public interface AuthManagerRepository extends JpaRepository<Manager, Long> {
     @Query("SELECT m.email FROM Manager m WHERE m.phoneNumber = :phoneNumber")
     Optional<String> findEmailByPhoneNumber(@Param("phoneNumber") String phoneNumber);
     Optional<Manager> findByEmail(String email);
-    List<Manager> findByStatus(ManagerStatus status);
+
+    @Override
+    @NonNull
+    List<Manager> findAll();
+
 }

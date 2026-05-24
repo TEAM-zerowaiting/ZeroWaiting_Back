@@ -7,7 +7,9 @@ import com.zerowaiting.zwapi.global.enums.RoleType;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.redis.RedisService;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
+import com.zerowaiting.zwapi.member.manager.domain.Manager;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthManagerRepository;
+import com.zerowaiting.zwapi.member.user.shared.domain.User;
 import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -28,6 +30,7 @@ import org.thymeleaf.context.Context;
 import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Optional;
 
 import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
 
@@ -54,17 +57,11 @@ public class MailSendServiceImpl implements MailSendService {
     @Async
     public void sendCodeEmail(CodeSenderDto dto) {
         // 받은 이메일과 본인의 이메일이 일치하는지 검증
-        Identity identity = getIdentityInfo();
 
-        if (identity.getRole().equals(RoleType.ROLE_MANAGER)) {
-            if (!authManagerRepository.existsById(identity.getId())) {
-                throw new NotFoundException("이메일이 존재하지 않습니다.");
-            }
-        } else if (identity.getRole().equals(RoleType.ROLE_USER)) {
-            if (!userRepository.existsById(identity.getId())) {
-                throw new NotFoundException("이메일이 존재하지 않습니다.");
-            }
-        }
+        Optional<Manager> manager = authManagerRepository.findByEmail(dto.email());
+        Optional<User> user = userRepository.findByEmail(dto.email());
+
+        if (manager.isEmpty() && user.isEmpty()) throw new NotFoundException("존재하지 않는 이메일입니다.");
 
         String code = String.format("%06d", new SecureRandom().nextInt(1_000_000));
         SimpleMailMessage smm = new SimpleMailMessage();
