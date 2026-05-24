@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class TableUpdaterRequest {
+public class TableStatusUpdaterRequest {
     @NotNull(message = "잘못된 입력입니다.")
     private Long tableId;
 

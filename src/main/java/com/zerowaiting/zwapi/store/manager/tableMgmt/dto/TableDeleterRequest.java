@@ -11,6 +11,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class TableEditorRequest {
-    private List<StoreTableDto> storeTableList;
+public class TableDeleterRequest {
+    private Long storeId;
+    private List<Long> storeTableIdList;
 }

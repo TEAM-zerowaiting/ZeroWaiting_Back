@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.store.shared.table.domain;
 
+import com.zerowaiting.zwapi.global.enums.TableType;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.StoreTableDto;
 import jakarta.persistence.*;
@@ -33,22 +34,22 @@ public class StoreTable {
 
     private String tableName;
 
-    @Column(nullable = false)
-    private Integer startX;
+    @Column(nullable = false, name = "location_col")
+    private Integer col;
 
-    @Column(nullable = false)
-    private Integer startY;
-
-    @Column(nullable = false)
-    private Integer endX;
-
-    @Column(nullable = false)
-    private Integer endY;
+    @Column(nullable = false, name = "location_row")
+    private Integer row;
 
     @Column(nullable = false)
     private Integer tableCapacity;
 
     private Integer minimumOrderAmount;
+
+    @Column(nullable = false)
+    private Boolean isActive;
+
+    @Column(nullable = false)
+    private TableType tableType;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
@@ -61,11 +62,12 @@ public class StoreTable {
     public void updateTable(StoreTableDto dto) {
         this.tableNumber = dto.getTableNumber();
         this.tableName = dto.getTableName();
-        this.startX = dto.getStartX();
-        this.startY = dto.getStartY();
-        this.endX = dto.getEndX();
-        this.endY = dto.getEndY();
+        this.col = dto.getCol();
+        this.row = dto.getRow();
         this.tableCapacity = dto.getTableCapacity();
+        this.minimumOrderAmount = dto.getMinimumOrderAmount();
+        this.isActive = dto.getIsActive();
+        this.tableType = dto.getType();
         this.updatedAt = LocalDateTime.now();
     }
 }

@@ -1,9 +1,9 @@
 package com.zerowaiting.zwapi.store.manager.tableMgmt;
 
-import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.dto.StoreOpeningHourDto;
-import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableAdderRequest;
-import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableEditorRequest;
-import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableUpdaterRequest;
+import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.dto.OHTGetterResponse;
+import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableDeleterRequest;
+import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableListDto;
+import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableStatusUpdaterRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -14,32 +14,34 @@ import org.springframework.web.bind.annotation.*;
 public class TableMgmtController {
     private final TableMgmtService tableMgmtService;
 
-    @PostMapping("/{storeId}/table")
-    @ResponseStatus(HttpStatus.CREATED)
-    public void registerTable(@PathVariable Long storeId, @RequestBody TableAdderRequest request) {
-        tableMgmtService.registerTable(storeId, request);
+    @GetMapping("/{storeId}/tables")
+    @ResponseStatus(HttpStatus.OK)
+    public TableListDto getTablesInfo(@PathVariable Long storeId) {
+        return tableMgmtService.getTableListInfo(storeId);
     }
 
-    @PutMapping("/{storeId}/table-edit")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void editTable(@PathVariable Long storeId, @RequestBody TableEditorRequest request) {
-        tableMgmtService.editTable(storeId, request);
+    @PostMapping("/{storeId}/tables")
+    @ResponseStatus(HttpStatus.OK)
+    public void createTables(@RequestBody TableListDto request) {
+        tableMgmtService.createTables(request);
     }
 
-    @DeleteMapping("/table/{tableId}")
+    @PutMapping("/{storeId}/tables/edit")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteTable(@PathVariable Long tableId) {
-        tableMgmtService.deleteTable(tableId);
+    public void editTablesInfo(@RequestBody TableListDto request) {
+        tableMgmtService.editTablesInfo(request);
     }
+
+    @DeleteMapping("/{storeId}/tables/deletion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteStoreTables(@RequestBody TableDeleterRequest request) {
+        tableMgmtService.deleteStoreTables(request);
+    }
+
 
     @PostMapping("/table")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateTableStatus(@RequestBody TableUpdaterRequest request) {
+    public void updateTableStatus(@RequestBody TableStatusUpdaterRequest request) {
         tableMgmtService.updateTableStatus(request);
     }
-
-    // 예약 가능 테이블 시간대 추가 30일치 있는거 그거 말하는거
-
-
-    // 예약 없음 & 날짜 지난 테이블 시간대 삭제
 }

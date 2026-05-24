@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.store.manager.tableMgmt.dto;
 
+import com.zerowaiting.zwapi.global.enums.TableType;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,19 +21,20 @@ public class StoreTableDto {
     private String tableName;
 
     @NotNull(message = "좌표 입력은 필수입니다.")
-    private Integer startX;
+    private Integer col;
 
     @NotNull(message = "좌표 입력은 필수입니다.")
-    private Integer startY;
+    private Integer row;
 
-    @NotNull(message = "좌표 입력은 필수입니다.")
-    private Integer endX;
-
-    @NotNull(message = "좌표 입력은 필수입니다.")
-    private Integer endY;
+    private Integer minimumOrderAmount;
 
     @NotNull(message = "테이블 수용인원 입력은 필수입니다.")
     private Integer tableCapacity;
 
-    private Integer minimumOrderAmount;
+    @NotNull(message = "테이블 상태 설정은 필수입니다.")
+    private Boolean isActive;
+
+    @NotNull(message = "테이블 타입 선택은 필수입니다.")
+    private TableType type;
+
 }
