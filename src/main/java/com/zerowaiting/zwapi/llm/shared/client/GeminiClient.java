@@ -53,8 +53,9 @@ public class GeminiClient {
         }
 
         Map<String, Object> response = restClient.post()
-                .uri("/models/{model}:generateContent?key={key}", model, apiKey)
+                .uri("/models/{model}:generateContent", model)
                 .header("Content-Type", "application/json")
+                .header("x-goog-api-key", apiKey)
                 .body(body)
                 .retrieve()
                 .body(Map.class);
