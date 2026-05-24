@@ -2,7 +2,7 @@ package com.zerowaiting.zwapi.store.manager.openingTimeMgmt;
 
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
-import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.dto.OHTGetterResponse;
+import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.dto.OpeningHoursGetterResponse;
 import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.dto.StoreOpeningHourDto;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.tableMgmt.TableMgmtRepository;
@@ -25,27 +25,20 @@ import static com.zerowaiting.zwapi.global.util.identity.CheckRole.checkManager;
 @RequiredArgsConstructor
 public class OpeningHourMgmtService {
     private final OpeningHourMgmtRepository openingHourMgmtRepository;
-    private final TableMgmtRepository tableMgmtRepository;
     private final ModelMapper modelMapper;
     private final StoreFinder storeFinder;
 
-    public OHTGetterResponse getOpeningHoursAndTablesInfo(Long storeId) {
+    public OpeningHoursGetterResponse getOpeningHoursInfo(Long storeId) {
         Store store = storeFinder.checkAuthAndGetStore(storeId);
 
-        List<StoreTable> storeTableList = tableMgmtRepository.findByStoreId(storeId);
         List<StoreOpeningHours> storeOpeningHourList = openingHourMgmtRepository.findByStoreId(storeId);
-
-        List<StoreTableDto> storeTableDtoList = storeTableList.stream()
-                .map(t -> modelMapper.map(t, StoreTableDto.class))
-                .toList();
         List<StoreOpeningHourDto> storeOpeningHourDtoList = storeOpeningHourList.stream()
                 .map(oh -> modelMapper.map(oh, StoreOpeningHourDto.class))
                 .toList();
 
-        return OHTGetterResponse.builder()
+        return OpeningHoursGetterResponse.builder()
                 .storeId(store.getId())
                 .closeDate(store.getCloseDate())
-                .storeTableList(storeTableDtoList)
                 .storeOpeningHourList(storeOpeningHourDtoList)
                 .build();
     }
@@ -61,24 +54,21 @@ public class OpeningHourMgmtService {
     }
 
     @Transactional
-    public void updateOpeningHours(Long storeId, List<StoreOpeningHourDto> request) {
+    public void updateOpeningHours(Long storeId, StoreOpeningHourDto request) {
+        System.out.println(storeId);
+        System.out.println(request);
         storeFinder.checkAuthAndGetStore(storeId);
 
-        Map<Long, StoreOpeningHourDto> requestMap = request.stream()
-                .collect(Collectors.toMap(
-                        StoreOpeningHourDto::getStoreOpeningHoursId,
-                        req -> req
-                ));
+        StoreOpeningHours storeOpeningHours = openingHourMgmtRepository.findById(request.getId())
+                .orElseThrow(() -> new NotFoundException("시간이 존재하지 않습니다."));
 
-        List<StoreOpeningHours> openingHoursList = openingHourMgmtRepository.findByStoreId(storeId);
-
-        for (StoreOpeningHours openingHours : openingHoursList) {
-            StoreOpeningHourDto matchingRequest = requestMap.get(openingHours.getId());
-
-            if (matchingRequest != null) {
-                openingHours.updateOpeningHours(matchingRequest);
-            }
-        }
+        storeOpeningHours.setDayOfWeek(request.getDayOfWeek());
+        storeOpeningHours.setOpenTime(request.getOpenTime());
+        storeOpeningHours.setCloseTime(request.getCloseTime());
+        storeOpeningHours.setBreakStart(request.getBreakStart());
+        storeOpeningHours.setBreakEnd(request.getBreakEnd());
+        storeOpeningHours.setIsClosed(request.getIsClosed());
+        storeOpeningHours.setLastOrderTime(request.getLastOrderTime());
     }
 
     @Transactional

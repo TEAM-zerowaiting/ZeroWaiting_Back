@@ -12,9 +12,8 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class OHTGetterResponse {
+public class OpeningHoursGetterResponse {
     private Long storeId;
     private String closeDate;
-    private List<StoreTableDto> storeTableList;
     private List<StoreOpeningHourDto> storeOpeningHourList;
 }

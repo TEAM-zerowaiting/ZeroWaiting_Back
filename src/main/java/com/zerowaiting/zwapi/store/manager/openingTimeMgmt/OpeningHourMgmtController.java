@@ -1,6 +1,6 @@
 package com.zerowaiting.zwapi.store.manager.openingTimeMgmt;
 
-import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.dto.OHTGetterResponse;
+import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.dto.OpeningHoursGetterResponse;
 import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.dto.StoreOpeningHourDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,21 +14,21 @@ import java.util.List;
 public class OpeningHourMgmtController {
     private final OpeningHourMgmtService openingHourMgmtService;
 
-    @GetMapping("/{storeId}/openinghours-table")
+    @GetMapping("/{storeId}/openinghours")
     @ResponseStatus(HttpStatus.OK)
-    public OHTGetterResponse getOpeningHoursAndTables(@PathVariable Long storeId) {
-        return openingHourMgmtService.getOpeningHoursAndTablesInfo(storeId);
+    public OpeningHoursGetterResponse getOpeningHours(@PathVariable Long storeId) {
+        return openingHourMgmtService.getOpeningHoursInfo(storeId);
     }
 
-    @PostMapping("/{storeId}/openinghours")
+    @PostMapping("/{storeId}/openinghours/register")
     @ResponseStatus(HttpStatus.CREATED)
     public void registerOpeningHours(@PathVariable Long storeId, @RequestBody StoreOpeningHourDto request) {
         openingHourMgmtService.registerOpeningHours(storeId, request);
     }
 
-    @PutMapping("/{storeId}/openinghours")
+    @PutMapping("/{storeId}/openinghours/edit")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateOpeningHours(@PathVariable Long storeId, @RequestBody List<StoreOpeningHourDto> request) {
+    public void updateOpeningHours(@PathVariable Long storeId, @RequestBody StoreOpeningHourDto request) {
         openingHourMgmtService.updateOpeningHours(storeId, request);
     }
 

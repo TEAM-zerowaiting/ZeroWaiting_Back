@@ -16,13 +16,13 @@ import java.time.LocalTime;
 @NoArgsConstructor
 public class StoreOpeningHourDto {
     @NotNull(message = "잘못된 입력입니다.")
-    private Long storeOpeningHoursId;
+    private Long id;
 
     @NotNull(message = "요일 선택은 필수입니다.")
     private DayOfWeek dayOfWeek;
 
     @NotNull(message = "해당 요일의 오픈 여부 필수입니다.")
-    private Boolean isClose;
+    private Boolean isClosed;
 
     @NotNull(message = "오픈시간 선택은 필수입니다.")
     private LocalTime openTime;

@@ -60,7 +60,7 @@ public class StoreOpeningHours {
 
     public void updateOpeningHours(StoreOpeningHourDto dto) {
         this.dayOfWeek = dto.getDayOfWeek();
-        this.isClosed = dto.getIsClose();
+        this.isClosed = dto.getIsClosed();
         this.openTime = dto.getOpenTime();
         this.closeTime = dto.getCloseTime();
         this.breakStart = dto.getBreakStart();

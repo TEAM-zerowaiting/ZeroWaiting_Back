@@ -1,6 +1,5 @@
 package com.zerowaiting.zwapi.store.manager.tableMgmt;
 
-import com.zerowaiting.zwapi.store.manager.openingTimeMgmt.dto.OHTGetterResponse;
 import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableDeleterRequest;
 import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableListDto;
 import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableStatusUpdaterRequest;
@@ -20,7 +19,7 @@ public class TableMgmtController {
         return tableMgmtService.getTableListInfo(storeId);
     }
 
-    @PostMapping("/tables")
+    @PostMapping("/tables/register")
     @ResponseStatus(HttpStatus.OK)
     public void createTables(@RequestBody TableListDto request) {
         tableMgmtService.createTables(request);
