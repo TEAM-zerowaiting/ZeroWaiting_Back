@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ManagerPending {
+public class ManagerDto {
     private Long id;
     private String email;
     private String phoneNumber;

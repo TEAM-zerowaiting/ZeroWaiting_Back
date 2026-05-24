@@ -14,7 +14,8 @@ import com.zerowaiting.zwapi.global.util.identity.CheckRole;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
 import com.zerowaiting.zwapi.member.admin.dto.*;
 import com.zerowaiting.zwapi.member.admin.password.AdminPWRepository;
-import com.zerowaiting.zwapi.member.manager.domain.ManagerAccount;
+import com.zerowaiting.zwapi.member.admin.password.AdminPassword;
+import com.zerowaiting.zwapi.member.manager.domain.Account;
 import com.zerowaiting.zwapi.member.manager.domain.BusinessDeclaration;
 import com.zerowaiting.zwapi.member.manager.domain.Manager;
 import com.zerowaiting.zwapi.member.manager.infrastructures.AuthAccountRepository;
@@ -28,10 +29,10 @@ import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreReposi
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -86,18 +87,18 @@ public class AdminService {
                 .toList();
 
         List<BusinessDeclaration> businessDeclarationList = authBusiDeclarRepository.findByManagerIdIn(managerIdList);
-        List<ManagerAccount> accountList = authAccountRepository.findByManagerIdIn(managerIdList);
+        List<Account> accountList = authAccountRepository.findByManagerIdIn(managerIdList);
 
         Map<Long, BusinessDeclaration> businessMap = businessDeclarationList.stream()
                 .collect(Collectors.toMap(b -> b.getManager().getId(), b -> b));
-        Map<Long, ManagerAccount> accountMap = accountList.stream()
+        Map<Long, Account> accountMap = accountList.stream()
                 .collect(Collectors.toMap(a -> a.getManager().getId(), a -> a));
 
         List<ManagerPending> managerPendingList = managerList.stream().map(manager -> {
             Long managerId = manager.getId();
 
             BusinessDeclaration b = businessMap.get(managerId);
-            ManagerAccount a = accountMap.get(managerId);
+            Account a = accountMap.get(managerId);
 
             BusinessDeclarationWithImg businessDto = null;
             if (b != null && a != null) {
@@ -182,10 +183,5 @@ public class AdminService {
 
         manager.setStatus(ManagerStatus.REJECTED);
         manager.setStatusReason(request.getReason());
-    }
-
-    @Transactional
-    public void makeTimeslot(LocalDate date) {
-
     }
 }

@@ -59,6 +59,9 @@ public class BusinessDeclaration implements Imageable {
     private String businessName;
 
     @Column(nullable = false)
+    private String zoneCode;
+
+    @Column(nullable = false)
     private String registeredAddress;
 
     @Column(nullable = false)
@@ -96,11 +99,11 @@ public class BusinessDeclaration implements Imageable {
 
     @Override
     public String getImgName() {
-        return getImgName();
+        return imgName;
     }
 
     @Override
     public String getImgPath() {
-        return getImgPath();
+        return imgPath;
     }
 }

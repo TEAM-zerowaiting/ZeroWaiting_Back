@@ -25,6 +25,9 @@ public class BusinessDeclarationDto {
     @NotNull(message = "영업소명칭은 필수입니다.")
     private String businessName;
 
+    @NotNull(message = "우편번호 입력은 필수입니다.")
+    private String zoneCode;
+
     @NotNull(message = "소재지은 필수입니다.")
     private String registeredAddress;
 

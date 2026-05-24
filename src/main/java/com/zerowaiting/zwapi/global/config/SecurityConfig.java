@@ -79,6 +79,7 @@ public class SecurityConfig {
         // 여기에 프론트엔드의 웹 브라우저 주소를 넣어야 함.
         configuration.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "PUT", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
+        configuration.setExposedHeaders(List.of("*"));
         // Content-Type: appilcation/json
         // form-data
         // bearer Token : jwt
