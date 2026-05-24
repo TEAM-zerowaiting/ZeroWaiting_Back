@@ -1,18 +1,52 @@
 package com.zerowaiting.zwapi.llm.shared.vectorstore;
 
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class InMemoryVectorStore implements VectorStore {
 
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
 
-    private record Entry(float[] embedding, Map<String, Object> metadata) {}
+    @Value("${vectorstore.file.path:./data/vectorstore/store-embeddings.json}")
+    private String filePath;
+
+    private final ObjectMapper objectMapper;
+
+    public record Entry(float[] embedding, Map<String, Object> metadata) {}
+
+    @PostConstruct
+    void loadFromDisk() {
+        Path path = Path.of(filePath);
+        if (!Files.exists(path)) {
+            log.info("Vector store file not found at {}. Starting empty.", path);
+            return;
+        }
+        try {
+            Map<String, Entry> loaded = objectMapper.readValue(
+                    path.toFile(),
+                    new TypeReference<Map<String, Entry>>() {}
+            );
+            entries.putAll(loaded);
+            log.info("Loaded {} entries from vector store file {}", entries.size(), path);
+        } catch (Exception e) {
+            log.error("Failed to load vector store from {}. Starting empty.", path, e);
+        }
+    }
 
     @Override
     public void upsert(String id, float[] embedding, Map<String, Object> metadata) {
@@ -40,6 +74,18 @@ public class InMemoryVectorStore implements VectorStore {
     @Override
     public int size() {
         return entries.size();
+    }
+
+    @Override
+    public void persist() {
+        Path path = Path.of(filePath);
+        try {
+            Files.createDirectories(path.getParent());
+            objectMapper.writeValue(path.toFile(), entries);
+            log.info("Persisted {} entries to vector store file {}", entries.size(), path);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to persist vector store to " + path, e);
+        }
     }
 
     private static double cosineSimilarity(float[] a, float[] b) {

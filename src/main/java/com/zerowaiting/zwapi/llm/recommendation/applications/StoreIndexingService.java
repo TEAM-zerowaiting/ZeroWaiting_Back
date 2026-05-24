@@ -48,6 +48,8 @@ public class StoreIndexingService {
             }
         }
 
+        vectorStore.persist();
+
         long elapsed = System.currentTimeMillis() - startMillis;
         log.info("Reindex done. total={} success={} failed={} elapsedMs={}",
                 stores.size(), success, failed, elapsed);

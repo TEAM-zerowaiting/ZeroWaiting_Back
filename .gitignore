@@ -209,3 +209,4 @@ Temporary Items
 *.properties
 src/main/resources/application.properties
 userImages/*
+data/
