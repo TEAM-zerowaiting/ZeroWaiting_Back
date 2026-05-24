@@ -19,17 +19,13 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
 public class TableTimeSlot {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "store_table_reservation_id")
-    private Long id;
+    @EmbeddedId
+    private TableTimeSlotId id;
 
-    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("storeTableId")
     @JoinColumn(name = "store_table_id", nullable = false)
     private StoreTable storeTable;
-
-    @Column(nullable = false, unique = true)
-    private LocalDateTime dateTime;
 
     @Builder.Default
     @Column(nullable = false)
@@ -45,8 +41,8 @@ public class TableTimeSlot {
 
     public static TableTimeSlot of(StoreTable storeTable, LocalDateTime dateTime) {
         return TableTimeSlot.builder()
+                .id(new TableTimeSlotId(storeTable.getId(), dateTime))
                 .storeTable(storeTable)
-                .dateTime(dateTime)
                 .isActive(0L)
                 .build();
     }

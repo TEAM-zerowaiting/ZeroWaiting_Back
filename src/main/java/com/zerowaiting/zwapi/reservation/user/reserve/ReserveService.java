@@ -3,6 +3,7 @@ package com.zerowaiting.zwapi.reservation.user.reserve;
 import com.zerowaiting.zwapi.global.exception.BadRequestException;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
+import com.zerowaiting.zwapi.global.scheduler.timeslot.TableTimeSlotId;
 import com.zerowaiting.zwapi.global.util.identity.Identity;
 import com.zerowaiting.zwapi.member.user.zeropay.domain.UserAccount;
 import com.zerowaiting.zwapi.member.user.zeropay.domain.UserAccountRepository;
@@ -60,7 +61,7 @@ public class ReserveService {
         // 예약 상태로 변경
 
         // 파라미더 객체 dto 만들자.
-        List<Long> tableReservationIds = reserveTransaction.checkAndReserveTable(
+        List<TableTimeSlotId> tableReservationIds = reserveTransaction.checkAndReserveTable(
                 userId,
                 request.getStoreId(),
                 request.getOccupiedTime(),

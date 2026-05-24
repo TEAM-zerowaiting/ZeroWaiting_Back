@@ -27,7 +27,7 @@ public class TimeslotValidateTasklet implements Tasklet {
                 .getInt("expectedCount");  // JobExecutionContext에서 바로 꺼냄
 
         LocalDate target = LocalDate.now();
-        long actual = timeSlotRepository.countByDateTimeBetween(
+        long actual = timeSlotRepository.countByIdDateTimeBetween(
                 target.atStartOfDay(),
                 target.plusDays(1).atStartOfDay()
         );

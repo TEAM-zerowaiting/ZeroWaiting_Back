@@ -2,6 +2,7 @@ package com.zerowaiting.zwapi.reservation.user.reserve;
 
 import com.zerowaiting.zwapi.global.exception.BadRequestException;
 import com.zerowaiting.zwapi.global.exception.NotFoundException;
+import com.zerowaiting.zwapi.global.scheduler.timeslot.TableTimeSlotId;
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
 import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import com.zerowaiting.zwapi.member.user.zeropay.domain.UserAccount;
@@ -38,7 +39,7 @@ public class ReserveTransaction {
     private final ReserveMenuRepository reserveMenuRepository;
 
     @Transactional
-    public List<Long> checkAndReserveTable(Long userId, Long storeId, Integer occupiedTime, Long reservingTimeSlotId) {
+    public List<TableTimeSlotId> checkAndReserveTable(Long userId, Long storeId, Integer occupiedTime, TableTimeSlotId reservingTimeSlotId) {
         double slotCountDouble = Math.ceil((double) occupiedTime / 30);
         int slotCount = (int) slotCountDouble;
         TableTimeSlot tableReservation = timeSlotRepository.findById(reservingTimeSlotId)
@@ -47,7 +48,7 @@ public class ReserveTransaction {
         if (!storeId.equals(tableReservation.getStoreTable().getStore().getId()))
             throw new BadRequestException("잘못된 입력입니다.");
 
-        LocalDateTime startTime = tableReservation.getDateTime();
+        LocalDateTime startTime = tableReservation.getId().getDateTime();
         LocalDateTime endTime = startTime.plusMinutes(30L * slotCount);
 
         List<TableTimeSlot> tableReservationList = timeSlotRepository
@@ -85,7 +86,7 @@ public class ReserveTransaction {
         Reservation reservation = Reservation.builder()
                 .store(store)
                 .user(user)
-                .dateTime(timeSlot.getDateTime())
+                .dateTime(timeSlot.getId().getDateTime())
                 .occupiedTime(request.getOccupiedTime())
                 .headcount(request.getHeadCount())
                 .status(PAYMENT_APPROVAL)
@@ -111,7 +112,7 @@ public class ReserveTransaction {
     }
 
     @Transactional
-    public void reserveTableRollback(List<Long> rollbackIds) {
+    public void reserveTableRollback(List<TableTimeSlotId> rollbackIds) {
         List<TableTimeSlot> rollbackReservations = timeSlotRepository.findAllById(rollbackIds);
 
         boolean hasZero = rollbackReservations.stream().anyMatch(

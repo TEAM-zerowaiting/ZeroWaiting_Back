@@ -43,6 +43,9 @@ public class TimeSlotItemReader implements ItemReader<TableTimeSlot> {
             DayOfWeek dayOfWeek = target.getDayOfWeek();
             StoreOpeningHours openingHours = openingHoursRepository
                     .findByStoreAndDayOfWeek(store, dayOfWeek);
+
+            if (openingHours == null) continue;
+
             List<StoreTable> tables = tableRepository.findByStore(store);
 
             // 브레이크타임 전 슬롯 수

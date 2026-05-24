@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.reservation.user.reserve.dto;
 
+import com.zerowaiting.zwapi.global.scheduler.timeslot.TableTimeSlotId;
 import com.zerowaiting.zwapi.reservation.user.myTable.dto.ReserveMenuDto;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -16,7 +17,7 @@ public class ReserveTryerRequest {
     private Long storeId;
 
     @NotNull(message = "예약하고 싶은 시간을 선택해주세요.")
-    private Long reservingTimeSlotId;
+    private TableTimeSlotId reservingTimeSlotId;
 
     @NotNull(message = "이용할 시간을 선택해주세요.")
     private Integer occupiedTime;

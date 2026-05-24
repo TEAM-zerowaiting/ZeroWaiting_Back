@@ -19,7 +19,7 @@ public class TimeSlotItemWriter implements ItemWriter<TableTimeSlot> {
             chunk.getItems().stream()
             .map(slot -> String.format("(%d, '%s', 0)",
                 slot.getStoreTable().getId(),
-                    slot.getDateTime()
+                    slot.getId().getDateTime()
             )).collect(Collectors.joining(", "));
 
         jdbcTemplate.execute(sql);
