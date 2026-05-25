@@ -1,6 +1,5 @@
 package com.zerowaiting.zwapi.global.util.img;
 
-import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -132,7 +131,7 @@ public class ImgStore {
         return new ImgData(updateImgName, getRelativePath(updateImgFullPath));
     }
 
-    public List<ImgData> updateSubFileName(
+    public void updateSubFileName(
             List<ImgData> deleteList,
             List<ImgData> keepList,
             List<MultipartFile> inputFiles
@@ -145,7 +144,7 @@ public class ImgStore {
         }
 
         if (inputFiles == null)
-            return new ArrayList<>();
+            return;
 
         List<MultipartFile> updateFiles = inputFiles.stream()
                 .filter(f -> keepList.stream()
@@ -155,12 +154,11 @@ public class ImgStore {
         // 이미지 업데이트
         List<ImgData> imgDataList = new ArrayList<>();
         for (MultipartFile updateFile : updateFiles) {
-            String updatedSubImgPath = keepList.isEmpty() ? getNewFullPath(thumbnailImg, createStoreFileName(updateFile.getOriginalFilename())): getOldFullPath(keepList.getFirst().getImgPath());
+            String updatedSubImgPath = getNewFullPath(thumbnailImg, createStoreFileName(updateFile.getOriginalFilename()));
             updateImg(updateFile, updatedSubImgPath);
             imgDataList.add(new ImgData(updateFile.getOriginalFilename(), getRelativePath(updatedSubImgPath)));
         }
 
-        return imgDataList;
     }
 
     public <E, I> void updateSubFilesDB(
@@ -180,6 +178,14 @@ public class ImgStore {
         repository.saveAll(updatedList);
     }
 
+    public void deleteImgList(List<ImgData> deleteList) {
+        if (!deleteList.isEmpty()) {
+            for (ImgData delete : deleteList) {
+                deleteImg(getOldFullPath(delete.getImgPath()));
+            }
+        }
+    }
+
     private String createStoreFileName(String originalFilename) {
         String ext = extractExt(originalFilename);
         String uuid = UUID.randomUUID().toString();
@@ -193,7 +199,7 @@ public class ImgStore {
 
     private void updateImg(MultipartFile updateImg, String updatedSubImgName) {
         Path updatedSubImgPath = Paths.get(updatedSubImgName);
-        System.out.println("updatedSubImgPath: " + updatedSubImgPath + "updatedSubImgName: " + updatedSubImgName);
+        System.out.println("updatedSubImgPath: " + updatedSubImgPath + "   updatedSubImgName: " + updatedSubImgName);
         try {
             Files.write(updatedSubImgPath, updateImg.getBytes());
         } catch (Exception e) {

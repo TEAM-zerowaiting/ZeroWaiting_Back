@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 
 import static com.zerowaiting.zwapi.global.util.identity.CheckRole.checkManager;
 import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
+import static com.zerowaiting.zwapi.global.util.img.ImgStore.THUMBNAILS;
 
 @Service
 @RequiredArgsConstructor
@@ -167,28 +168,31 @@ public class StoreMgmtService {
                         deleteDBList.add(img);
                     }
                 }
-                System.out.println(deleteList);
+                System.out.println("deleteList: " + deleteList);
+                thumbnailRepository.deleteAllInBatch(deleteDBList);
+
 
                 for (int i = 0; i < keepList.size(); i++) {
                     keepDBList.get(i).setImgOrder(i);
                 }
 
-                List<ImgData> imgDataList = imgStore.updateSubFileName(deleteList, keepList, filteredImgs);
+                List<ImgData> imgDataList = new ArrayList<>(imgStore.getStorageSubFileName(filteredImgs, THUMBNAILS));
+                imgStore.deleteImgList(deleteList);
+
+
                 List<StoreThumbnail> imgDataDBList = new ArrayList<>();
+
                 int startOrder = Math.max((keepList.size() - deleteList.size()), 0);
-                for (int i = 0; i < imgDataList.size(); i++) {
-                    imgDataDBList.add(
-                            StoreThumbnail.builder()
-                                    .store(store)
-                                    .imgName(imgDataList.get(i).getImgName())
-                                    .imgPath(imgDataList.get(i).getImgPath())
-                                    .imgOrder(startOrder + i)
-                                    .build()
+                    for (int i = 0; i < imgDataList.size(); i++) {
+                        imgDataDBList.add(
+                                StoreThumbnail.builder()
+                                        .store(store)
+                                        .imgName(imgDataList.get(i).getImgName())
+                                        .imgPath(imgDataList.get(i).getImgPath())
+                                        .imgOrder(startOrder + i)
+                                        .build()
                     );
                 }
-
-                imgStore.updateSubFileName(deleteList, keepList, filteredImgs);
-                thumbnailRepository.deleteAllInBatch(deleteDBList);
                 thumbnailRepository.saveAll(imgDataDBList);
 
         }
@@ -325,11 +329,13 @@ public class StoreMgmtService {
         }
     }
 
+    @Transactional
     public void closeStore(Long storeId) {
         Store store = storeFinder.checkAuthAndGetStore(storeId);
         store.setIsActive(false);
     }
 
+    @Transactional
     public void openStore(Long storeId) {
         Store store = storeFinder.checkAuthAndGetStore(storeId);
         store.setIsActive(true);
