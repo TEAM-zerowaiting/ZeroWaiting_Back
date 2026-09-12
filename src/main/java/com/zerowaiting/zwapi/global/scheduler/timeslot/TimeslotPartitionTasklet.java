@@ -20,10 +20,19 @@ import java.time.format.DateTimeFormatter;
 public class TimeslotPartitionTasklet implements Tasklet {
     private final JdbcTemplate jdbcTemplate;
 
-
     @Override
     public @Nullable RepeatStatus execute(StepContribution contribution, ChunkContext chunkContext) throws Exception {
-        LocalDate target = LocalDate.now().plusDays(30);
+
+        // Job 파라미터에서 targetDate 꺼내기, 없으면 오늘 + 30일 기본값
+        LocalDate target = chunkContext.getStepContext()
+                .getStepExecution()
+                .getJobParameters()
+                .getLocalDate("targetDate");
+
+        if (target == null) {
+            target = LocalDate.now().plusDays(30);
+        }
+
         LocalDate nextDay = target.plusDays(1);
         String partitionName = "p_" + target.format(DateTimeFormatter.BASIC_ISO_DATE);
 
@@ -37,7 +46,7 @@ public class TimeslotPartitionTasklet implements Tasklet {
             jdbcTemplate.execute(sql);
             log.info("[Partition] 파티션 생성 완료 - {}", partitionName);
         } catch (DataAccessException e) {
-            if (e.getMessage().contains("Duplicate partition name")) {
+            if (e.getMessage() != null && e.getMessage().contains("Duplicate partition name")) {
                 log.warn("[Partition] 이미 존재하는 파티션 - {}", partitionName);
             } else {
                 throw e;
@@ -45,7 +54,5 @@ public class TimeslotPartitionTasklet implements Tasklet {
         }
 
         return RepeatStatus.FINISHED;
-
-
     }
 }

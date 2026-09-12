@@ -2,6 +2,7 @@ package com.zerowaiting.zwapi.global.scheduler.timeslot;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.core.step.StepContribution;
@@ -13,7 +14,6 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -23,7 +23,7 @@ public class TimeslotCleanupTasklet implements Tasklet {
     private final JdbcTemplate jdbcTemplate;
 
     @Override
-    public @Nullable RepeatStatus execute(StepContribution contribution, ChunkContext chunkContext) throws Exception {
+    public @Nullable RepeatStatus execute(@NonNull StepContribution contribution, @NonNull ChunkContext chunkContext) throws Exception {
 
         LocalDate yesterday = LocalDate.now().minusDays(1);
 
@@ -48,6 +48,11 @@ public class TimeslotCleanupTasklet implements Tasklet {
                         return false;
                     }
                 }).toList();
+
+        if (targets.isEmpty()) {
+            log.info("[Cleanup] 삭제할 파티션 없음 - 스킵");
+            return RepeatStatus.FINISHED;
+        }
 
         String partitionNames = String.join(", ", targets);
         String sql = String.format(

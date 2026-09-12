@@ -15,7 +15,7 @@ import java.time.LocalDate;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class TimeslotValidateTasklet implements Tasklet {
+public TimeslotValidateTasklet implements Tasklet {
     private final TableTimeSlotRepository timeSlotRepository;
 
     @Override
@@ -24,9 +24,18 @@ public class TimeslotValidateTasklet implements Tasklet {
                 .getStepExecution()
                 .getJobExecution()
                 .getExecutionContext()
-                .getInt("expectedCount");  // JobExecutionContext에서 바로 꺼냄
+                .getInt("expectedCount");
 
-        LocalDate target = LocalDate.now();
+        // Job 파라미터에서 targetDate 꺼내기, 없으면 오늘 기본값
+        LocalDate target = chunkContext.getStepContext()
+                .getStepExecution()
+                .getJobParameters()
+                .getLocalDate("targetDate");
+
+        if (target == null) {
+            target = LocalDate.now();
+        }
+
         long actual = timeSlotRepository.countByIdDateTimeBetween(
                 target.atStartOfDay(),
                 target.plusDays(1).atStartOfDay()
@@ -34,10 +43,12 @@ public class TimeslotValidateTasklet implements Tasklet {
 
         if (actual < expected) {
             throw new IllegalStateException(
-                    String.format("[Validate] 삽입 불일치 - 예상: %d, 실제: %d", expected, actual)
+                    String.format("[Validate] 삽입 불일치 - 날짜: %s, 예상: %d, 실제: %d",
+                            target, expected, actual)
             );
         }
 
+        log.info("[Validate] 검증 완료 - 날짜: {}, 예상: {}, 실제: {}", target, expected, actual);
         return RepeatStatus.FINISHED;
     }
 }

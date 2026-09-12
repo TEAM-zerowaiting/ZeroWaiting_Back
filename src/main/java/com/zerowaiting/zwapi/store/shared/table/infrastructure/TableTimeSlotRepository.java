@@ -15,13 +15,14 @@ import java.util.List;
 public interface TableTimeSlotRepository extends JpaRepository<TableTimeSlot, TableTimeSlotId> {
     // 하루치 추가
 
+    // 예약용 (쓰기용)
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select tts from TableTimeSlot tts where tts.storeTable.id = :tableId and (tts.id.dateTime between :startTime and :endTime)")
     List<TableTimeSlot> findByTableIdAndDateTimeBetween(@Param("tableId") Long tableId,
                                                         @Param("startTime") LocalDateTime startTime,
                                                         @Param("endTime") LocalDateTime endTime);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    // 조회용
     @Query("select tts from TableTimeSlot tts where tts.storeTable.id = :tableId and (tts.id.dateTime between :startTime and :endTime)")
     List<TableTimeSlot> findAllByStoreTableIdAndDateTime(@Param("tableId") Long tableId,
                                                          @Param("startTime") LocalDateTime startTime,

@@ -12,5 +12,4 @@ import java.util.Optional;
 
 public interface OpeningHourMgmtRepository extends JpaRepository<StoreOpeningHours, Long> {
     List<StoreOpeningHours> findByStoreId(Long id);
-    @Query("SELECT oh FROM StoreOpeningHours oh JOIN FETCH oh.store WHERE oh.dayOfWeek = :dayOfWeek")
-    List<StoreOpeningHours> findAllByDayOfWeek(@Param("dayOfWeek") DayOfWeek dayOfWeek);}
+}

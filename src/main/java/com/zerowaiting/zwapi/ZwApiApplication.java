@@ -14,7 +14,7 @@ import java.util.TimeZone;
 @SpringBootApplication
 public class ZwApiApplication {
 	public static void main(String[] args) {
-		// TimeZone.setDefault(TimeZone.getTimeZone("Asia/Seoul"));
+		TimeZone.setDefault(TimeZone.getTimeZone("Asia/Seoul"));
 		SpringApplication.run(ZwApiApplication.class, args);
 	}
 }

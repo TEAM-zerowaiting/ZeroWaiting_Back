@@ -1,5 +1,8 @@
 package com.zerowaiting.zwapi.global.scheduler.timeslot;
 
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
+import com.zerowaiting.zwapi.store.shared.openingTime.StoreOpeningHoursRepository;
+import com.zerowaiting.zwapi.store.shared.table.infrastructure.StoreTableRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.job.Job;
@@ -25,8 +28,12 @@ public class TimeSlotBatchConfig {
     private final TimeslotValidateTasklet validateTasklet;
     private final TimeslotCleanupTasklet  cleanupTasklet;
 
-    private final TimeSlotItemReader timeSlotItemReader;
     private final TimeSlotItemWriter timeslotItemWriter;
+
+    private final StoreRepository storeRepository;
+    private final StoreOpeningHoursRepository openingHoursRepository;
+    private final StoreTableRepository tableRepository;
+
 
     @Bean
     public Job timeslotJob() {
@@ -48,10 +55,18 @@ public class TimeSlotBatchConfig {
         return new StepBuilder("insertStep", jobRepository)
                 .<TableTimeSlot, TableTimeSlot>/*<Reader가 읽는 타입, Writer가 쓰는 타입>*/chunk(500)
                 .transactionManager(txManager)
-                .reader(timeSlotItemReader)
+                .reader(timeSlotItemReader())
                 .writer(timeslotItemWriter)
                 .build();
     }
+
+    @Bean
+    @org.springframework.batch.core.configuration.annotation.StepScope
+    public TimeSlotItemReader timeSlotItemReader() {
+        // Step 실행마다 새 인스턴스 생성 → storeIndex, slotBuffer 항상 초기화됨
+        return new TimeSlotItemReader(storeRepository, openingHoursRepository, tableRepository);
+    }
+
 
     private Step buildStep(String name, Tasklet tasklet) {
         return new StepBuilder(name, jobRepository)

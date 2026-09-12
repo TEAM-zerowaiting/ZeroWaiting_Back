@@ -24,7 +24,7 @@ public class TableTimeSlot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("storeTableId")
-    @JoinColumn(name = "store_table_id", nullable = false)
+    @JoinColumn(name = "store_table_id", nullable = false, foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
     private StoreTable storeTable;
 
     @Builder.Default
