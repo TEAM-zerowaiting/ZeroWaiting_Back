@@ -13,7 +13,7 @@ import java.util.Date;
 @AllArgsConstructor
 public class KakaoOAuthRequest {
     private String accessToken;
-    private Date accessTokenExpiresAt;
+    private String accessTokenExpiresAt;
     private String refreshToken;
-    private Date refreshTokenExpiresAt;
+    private String refreshTokenExpiresAt;
 }

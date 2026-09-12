@@ -8,8 +8,10 @@ import org.springframework.boot.hibernate.SpringJtaPlatform;
 @NoArgsConstructor
 @AllArgsConstructor
 public class KakaoLoginResponse implements OauthLoginResponse {
-    private String id;
+    private Long id;
     private String provider;
     private String accessToken;
+    private Long accessExpiration;
     private String refreshToken;
+    private Long refreshExpiration;
 }

@@ -55,6 +55,7 @@ public class AuthUserService {
                 .nickname(generate(GENERATE_LENGTH))
                 .email(request.getEmail())
                 .phoneNumber(request.getPhoneNumber())
+                .role(RoleType.ROLE_USER)
                 .build();
 
         User savedUser = userRepository.save(newUser);
@@ -93,26 +94,9 @@ public class AuthUserService {
         if (!passwordEncoder.matches(requestPassword, passwordHash))
             throw new NotFoundException("비밀번호가 일치하지 않습니다.");
 
-        Optional<UserToken> userToken = userTokenRepository.findByUser(user);
-
         info = modelMapper.map(user, CustomUserInfoDto.class);
         TokenData accessTokenData = jwtUtil.createAccessToken(info);
         TokenData refreshTokenData = jwtUtil.createRefreshToken(info);
-
-        if (userToken.isEmpty()) {
-            UserToken newUserToken = UserToken.builder()
-                    .user(user)
-                    .refreshToken(refreshTokenData.token())
-                    .provider(LOCAL_PROVIDER)
-                    .providerId(user.getId().toString())
-                    .build();
-
-            userTokenRepository.save(newUserToken);
-        } else {
-            userToken.get().setRefreshToken(refreshTokenData.token());
-            userToken.get().setProvider(LOCAL_PROVIDER);
-            userToken.get().setProviderId(user.getId().toString());
-        }
 
         return SignInResponse.builder()
                 .role(RoleType.ROLE_USER)

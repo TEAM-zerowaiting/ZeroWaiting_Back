@@ -30,7 +30,7 @@ public class OAuthController {
         return oauthService.getKakaoAuth(code, response);
     }
 
-    @GetMapping("/kakao")
+    @PostMapping("/kakao")
     public KakaoLoginResponse kakaoAuth(@RequestBody KakaoOAuthRequest request) throws IOException {
         return oauthService.getKakaoInfo(request);
     }
@@ -40,9 +40,8 @@ public class OAuthController {
         return oauthService.getNaverAuth(code, response);
     }
 
-    @GetMapping("/naver")
-    public NaverLoginResponse naverAuth(@RequestBody NaverOAuthRequest request) throws IOException, java.io.IOException {
+    @PostMapping("/naver")
+    public NaverLoginResponse naverAuth(@RequestBody NaverOAuthRequest request) throws IOException {
         return oauthService.getNaverInfo(request);
     }
-
 }

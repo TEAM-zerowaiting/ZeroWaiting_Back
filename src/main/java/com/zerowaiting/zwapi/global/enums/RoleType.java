@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.util.Arrays;
+
 @Getter
 @AllArgsConstructor
 public enum RoleType {
@@ -17,5 +19,12 @@ public enum RoleType {
     @JsonValue
     public String getCode() {
         return this.code;
+    }
+
+    public static RoleType fromCode(String code) {
+        return Arrays.stream(values())
+                .filter(r -> r.getCode().equals(code))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown role: " + code));
     }
 }

@@ -10,8 +10,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class NaverLoginResponse implements OauthLoginResponse{
-    private String id;
+    private Long id;
     private String provider;
     private String accessToken;
+    private Long accessExpiration;
     private String refreshToken;
+    private Long refreshExpiration;
 }

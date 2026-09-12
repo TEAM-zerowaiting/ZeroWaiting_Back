@@ -1,6 +1,8 @@
 package com.zerowaiting.zwapi.global.security;
 
 
+import com.zerowaiting.zwapi.global.enums.RoleType;
+import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -47,7 +49,14 @@ public class JwtAuthFilter extends OncePerRequestFilter { // -> 한 번만 체�
             try {
                 if (jwtUtil.validateToken(token)) {
                     Long id = jwtUtil.getUserId(token);
-                    UserDetails userDetails = customUserDetailsService.loadUserByUsername(id.toString());
+                    String role = jwtUtil.getRole(token);  // 토큰에서 직접 꺼냄
+
+                    CustomUserInfoDto dto = CustomUserInfoDto.builder()
+                            .id(id)
+                            .role(RoleType.fromCode(role))  // 토큰의 role 사용
+                            .build();
+
+                    UserDetails userDetails = new CustomUserDetails(dto);
                     UsernamePasswordAuthenticationToken auth =
                             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     SecurityContextHolder.getContext().setAuthentication(auth);

@@ -1,6 +1,9 @@
 package com.zerowaiting.zwapi.member.user.auth.applications;
 
 import com.zerowaiting.zwapi.global.enums.RoleType;
+import com.zerowaiting.zwapi.global.security.JwtUtil;
+import com.zerowaiting.zwapi.global.security.dto.CustomUserInfoDto;
+import com.zerowaiting.zwapi.global.security.dto.TokenData;
 import com.zerowaiting.zwapi.member.user.auth.domain.UserToken;
 import com.zerowaiting.zwapi.member.user.auth.dto.*;
 import com.zerowaiting.zwapi.member.user.auth.infrasturcture.AuthUserTokenRepository;
@@ -9,6 +12,7 @@ import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -16,6 +20,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -71,6 +76,8 @@ public class OAuthService {
 
     private final UserRepository userRepository;
     private final AuthUserTokenRepository userTokenRepository;
+    private final JwtUtil jwtUtil;
+    private final ModelMapper modelMapper;
 
     public KakaoLoginResponse getKakaoAuth(String code, HttpServletResponse response) throws IOException {
         // 1. 카카오 서버로 보낼 RestTemplate 객체 생성
@@ -93,16 +100,16 @@ public class OAuthService {
             String refreshToken = tokenResponse.getRefreshToken();
 
             KakaoUserInfoResponse userInfo = getKakaoUserInfo(accessToken, restTemplate);
-            String kakaoId = Objects.requireNonNull(userInfo).getId().toString();
             String kakaoEmail = userInfo.getKakaoAccount().getEmail();
             String kakaoPhoneNumber = userInfo.getKakaoAccount().getPhoneNumber();
 
             String randNickname = generate(GENERATE_LENGTH);
 
-            processLoginOrSignup(KAKAO_PROVIDER, kakaoId, kakaoEmail, kakaoPhoneNumber, randNickname, refreshToken);
+            // 사실 이부분은 웹이라 manager에 적용해야 하는 부분임.
+            User user = processLoginOrSignup(kakaoEmail, kakaoPhoneNumber, randNickname);
 
             return KakaoLoginResponse.builder()
-                    .id(kakaoId)
+                    .id(user.getId())
                     .provider(KAKAO_PROVIDER)
                     .accessToken(accessToken)
                     .refreshToken(refreshToken)
@@ -117,21 +124,23 @@ public class OAuthService {
         RestTemplate restTemplate = new RestTemplate();
 
         KakaoUserInfoResponse userInfo = getKakaoUserInfo(request.getAccessToken(), restTemplate);
-        String kakaoId = Objects.requireNonNull(userInfo).getId().toString();
         String kakaoEmail = userInfo.getKakaoAccount().getEmail();
         String kakaoPhoneNumber = userInfo.getKakaoAccount().getPhoneNumber();
-
         String randNickname = generate(GENERATE_LENGTH);
-        String accessToken = request.getAccessToken();
-        String refreshToken = request.getRefreshToken();
 
-        processLoginOrSignup(KAKAO_PROVIDER, kakaoId, kakaoEmail, kakaoPhoneNumber, randNickname, refreshToken);
+        User user = processLoginOrSignup(kakaoEmail, kakaoPhoneNumber, randNickname);
+        CustomUserInfoDto info = modelMapper.map(user, CustomUserInfoDto.class);
+        TokenData access = jwtUtil.createAccessToken(info);
+        TokenData refresh = jwtUtil.createRefreshToken(info);
 
+        System.out.println(access.token() + access.expiredAt() + refresh.token() + refresh.expiredAt());
         return KakaoLoginResponse.builder()
-                .id(kakaoId)
+                .id(user.getId())
                 .provider(KAKAO_PROVIDER)
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
+                .accessToken(access.token())
+                .accessExpiration(access.expiredAt())
+                .refreshToken(refresh.token())
+                .refreshExpiration(refresh.expiredAt())
                 .build();
     }
 
@@ -193,23 +202,26 @@ public class OAuthService {
         NaverTokenResponse tokenResponse = responseEntity.getBody();
 
         if (tokenResponse != null) {
-            String accessToken = tokenResponse.getAccessToken();
-            String refreshToken = tokenResponse.getRefreshToken();
+            String accessTokenForNaver = tokenResponse.getAccessToken();
 
-            NaverUserInfoResponse userInfo = getNaverUserInfo(accessToken, restTemplate);
+            NaverUserInfoResponse userInfo = getNaverUserInfo(accessTokenForNaver, restTemplate);
 
-            String naverId = userInfo.getNaverResponse().getId();
             String naverEmail = userInfo.getNaverResponse().getEmail();
             String naverPhoneNumber = userInfo.getNaverResponse().getMobile();
             String randNickname = generate(GENERATE_LENGTH);
 
-            processLoginOrSignup(NAVER_PROVIDER, naverId, naverEmail, naverPhoneNumber, randNickname, refreshToken);
+            User user = processLoginOrSignup(naverEmail, naverPhoneNumber, randNickname);
+            CustomUserInfoDto info = modelMapper.map(user, CustomUserInfoDto.class);
+            TokenData access = jwtUtil.createAccessToken(info);
+            TokenData refresh = jwtUtil.createRefreshToken(info);
 
             return NaverLoginResponse.builder()
-                    .id(naverId)
+                    .id(user.getId())
                     .provider(NAVER_PROVIDER)
-                    .accessToken(accessToken)
-                    .refreshToken(refreshToken)
+                    .accessToken(access.token())
+                    .accessExpiration(access.expiredAt())
+                    .refreshToken(refresh.token())
+                    .refreshExpiration(refresh.expiredAt())
                     .build();
         } else {
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "네이버 로그인 실패");
@@ -222,20 +234,22 @@ public class OAuthService {
 
         NaverUserInfoResponse userInfo = getNaverUserInfo(request.getAccessToken(), restTemplate);
 
-        String naverId = userInfo.getNaverResponse().getId();
         String naverEmail = userInfo.getNaverResponse().getEmail();
         String naverPhoneNumber = userInfo.getNaverResponse().getMobile();
         String randNickname = generate(GENERATE_LENGTH);
 
-        String accessToken = request.getAccessToken();
-        String refreshToken = request.getRefreshToken();
-        processLoginOrSignup(NAVER_PROVIDER, naverId, naverEmail, naverPhoneNumber, randNickname, refreshToken);
+        User user = processLoginOrSignup(naverEmail, naverPhoneNumber, randNickname);
+        CustomUserInfoDto info = modelMapper.map(user, CustomUserInfoDto.class);
+        TokenData access = jwtUtil.createAccessToken(info);
+        TokenData refresh = jwtUtil.createRefreshToken(info);
 
         return NaverLoginResponse.builder()
-                .id(naverId)
+                .id(user.getId())
                 .provider(NAVER_PROVIDER)
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
+                .accessToken(access.token())
+                .accessExpiration(access.expiredAt())
+                .refreshToken(refresh.token())
+                .refreshExpiration(refresh.expiredAt())
                 .build();
     }
 
@@ -255,28 +269,26 @@ public class OAuthService {
         return infoResponse.getBody();
     }
 
-    public void processLoginOrSignup(String provider, String oauthId, String email, String phoneNumber, String nickname, String refreshToken) {
+    @Transactional
+    public User processLoginOrSignup(String email, String phoneNumber, String nickname) {
         // 이거 쓰레드 3개로 나눠서 비동기 처리 해도 괜찮을 듯. 나중에 DB가 커지면 체감 심할 것.
-        Optional<UserToken> userToken = userTokenRepository.findByProviderAndProviderId(provider, oauthId);
-        Optional<User> emailUser = userRepository.findByEmail(email);
         Optional<User> phoneUser = userRepository.findByPhoneNumber(phoneNumber);
 
-        if (userToken.isEmpty() && emailUser.isEmpty() && phoneUser.isEmpty()) {
+        if (phoneUser.isEmpty()) { // 이거는 진짜 회원가입
             User newUser = User.builder()
                     .nickname(nickname)
                     .email(email)
                     .phoneNumber(phoneNumber)
                     .role(RoleType.ROLE_USER)
                     .build();
-            UserToken newUserToken = UserToken.builder()
-                    .user(newUser)
-                    .refreshToken(refreshToken)
-                    .provider(provider)
-                    .providerId(oauthId)
-                    .build();
-            userRepository.save(newUser);
-            userTokenRepository.save(newUserToken);
+            return userRepository.save(newUser);
+        } else { // 어떤 경로가 되었든 회원가입을 진행했다는 증거
+            User existUser = phoneUser.get();
 
+            existUser.setNickname(nickname);
+            existUser.setEmail(email);
+
+            return userRepository.save(existUser);
         }
     }
 }

@@ -1,8 +1,10 @@
 package com.zerowaiting.zwapi.member.user.auth.dto;
 
 public interface OauthLoginResponse {
-    String getId();
+    Long getId();
     String getProvider();
     String getAccessToken();
+    Long getAccessExpiration();
     String getRefreshToken();
+    Long getRefreshExpiration();
 }
