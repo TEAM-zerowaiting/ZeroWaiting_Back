@@ -11,6 +11,7 @@ import com.zerowaiting.zwapi.member.user.zeropay.dto.AccountInfoResponse;
 import com.zerowaiting.zwapi.member.user.zeropay.dto.AccountTransactionDto;
 import com.zerowaiting.zwapi.member.user.zeropay.dto.TransListResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -19,9 +20,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ZeropayService {
@@ -61,27 +65,28 @@ public class ZeropayService {
         List<UserTransactionDetail> dbList;
         LocalDate start = list.getFirst().getDate();
         LocalDate end = list.getLast().getDate();
+
+        log.info(list.toString());
         if (start.equals(end)) {
             dbList = userTransactionDetailRepository.findByDate(end);
         } else {
             dbList = userTransactionDetailRepository.findByTerm(start, end);
         }
 
-        List<AccountTransactionDto> filteredDtoList = list.stream()
-                .filter(fetched -> dbList.stream()
-                        .noneMatch(db ->
-                                Objects.equals(db.getDate(), fetched.getDate()) &&
-                                        Objects.equals(db.getTime(), fetched.getTime()) &&
-                                        Objects.equals(db.getCounterparty(), fetched.getCounterparty()) &&
-                                        Objects.equals(db.getAmount(), fetched.getAmount()) &&
-                                        Objects.equals(db.getBalance(), fetched.getBalance())
-                        ))
+        Set<String> dbKeys = dbList.stream()
+                .map(db -> db.getDate().toString() + db.getTime().toString() + db.getCounterparty() + db.getAmount() + db.getBalance())
+                .collect(Collectors.toSet());
 
+        List<AccountTransactionDto> filteredDtoList = list.stream()
+                .filter(fetched -> !dbKeys.contains(
+                        fetched.getDate().toString() + fetched.getTime().toString() + fetched.getCounterparty() + fetched.getAmount() + fetched.getBalance()
+                ))
                 .toList();
 
         List<UserTransactionDetail> saveList = filteredDtoList.stream()
                 .map(dto -> {
-                    UserAccount account = userAccountRepository.findByNickname(dto.getDisplayName());
+                    String name = dto.getType().equals("deposit") ? dto.getCounterparty() : dto.getDisplayName();
+                    UserAccount account = userAccountRepository.findByNickname(name);
                     if (account == null) return null;
 
                     account.setMoney(account.getMoney() + dto.getAmount());
@@ -95,7 +100,7 @@ public class ZeropayService {
                             .counterparty(dto.getCounterparty())
                             .amount(dto.getAmount())
                             .balance(dto.getBalance())
-                            .transactionType(dto.getType().equals("입금") ? TransactionType.DEPOSIT : TransactionType.WITHDRAWAL)
+                            .transactionType(dto.getType().equals("deposit") ? TransactionType.DEPOSIT : TransactionType.WITHDRAWAL)
                             .branch(dto.getBranch())
                             .build();
                 })

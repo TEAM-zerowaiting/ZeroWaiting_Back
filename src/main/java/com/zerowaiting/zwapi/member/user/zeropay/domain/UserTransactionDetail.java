@@ -27,7 +27,7 @@ public class UserTransactionDetail {
     @Column(name = "user_transaction_id")
     private Long id;
 
-    @OneToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @OnDelete(action = OnDeleteAction.NO_ACTION)
     @JoinColumn(name = "user_account_id")
     private UserAccount userAccount;

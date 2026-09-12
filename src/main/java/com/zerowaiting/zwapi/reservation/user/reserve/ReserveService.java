@@ -69,10 +69,11 @@ public class ReserveService {
 
         // pg 결제(v1에서는 제로페이로 대체)
         int totalAmount = 0;
-        List<Long> menuIdList = request.getReserveMenuDtoList().stream()
-                .map(ReserveMenuDto::getMenuId)
+
+        List<Menu> menuList = request.getReserveMenuIdList().stream()
+                .map(id -> menuRepository.findById(id)
+                        .orElseThrow(() -> new IllegalArgumentException("메뉴를 찾을 수 없습니다.")))
                 .toList();
-        List<Menu> menuList = menuRepository.findAllById(menuIdList);
 
         for (Menu menu : menuList) {
             totalAmount += menu.getPrice();
@@ -226,7 +227,6 @@ public class ReserveService {
 
         // 2. 상태값 계산
         PaymentStatus paymentStatus = payment != null ? payment.getStatus() : null;
-        String finalStatus = resolveDisplayStatus(reservation.getStatus(), paymentStatus);
 
         // 3. Reservation DTO 생성
         ReserveDetailResponse.ReservationInfoDto resDto = ReserveDetailResponse.ReservationInfoDto.builder()
@@ -238,7 +238,7 @@ public class ReserveService {
                 .dateTime(formatDateTime(reservation.getDateTime()))
                 .occupiedTime(reservation.getOccupiedTime())
                 .headCount(reservation.getHeadcount())
-                .status(finalStatus)
+                .status(reservation.getStatus())
                 .statusReason(reservation.getStatusReason() != null ? reservation.getStatusReason() : "")
                 .build();
 
@@ -249,17 +249,14 @@ public class ReserveService {
                     .paymentId(payment.getId())
                     .totalPaymentPrice(payment.getAmountPaid())
                     .dateTime(formatDateTime(payment.getCreatedAt()))
-                    .status(finalStatus)
+                    .status(paymentStatus)
                     .build();
         }
 
-        // 🌟 5. Menu DTO 리스트 생성 (ReserveMenu -> 실제 Menu 데이터 활용)
         List<ReserveDetailResponse.MenuInfoDto> menuList = reservation.getReserveMenus().stream()
                 .map(reserveMenu -> {
                     Menu menu = reserveMenu.getMenu(); // ReserveMenu에서 실제 Menu 객체 꺼내기
 
-                    // 🌟 할인된 최종 결제 금액 계산 로직
-                    // 예: 20,000원 메뉴에 10% 할인이면 -> 20,000 * (100 - 10) / 100 = 18,000원
                     int calculatedPaymentPrice = menu.getPrice() * (100 - menu.getDiscountPercent()) / 100;
 
                     return ReserveDetailResponse.MenuInfoDto.builder()

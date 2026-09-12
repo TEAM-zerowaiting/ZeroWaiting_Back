@@ -3,6 +3,7 @@ package com.zerowaiting.zwapi.reservation.user.reserve;
 import com.zerowaiting.zwapi.reservation.user.reserve.dto.CancelReserveRequest;
 import com.zerowaiting.zwapi.reservation.user.reserve.dto.ReserveTryerRequest;
 import com.zerowaiting.zwapi.reservation.user.reserve.dto.ReserveDetailResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +17,7 @@ public class ReserveController {
     // 예약하기
     @PostMapping("/store")
     @ResponseStatus(HttpStatus.CREATED)
-    public void reserveAndPay(@RequestBody ReserveTryerRequest request) {
+    public void reserveAndPay(@Valid @RequestBody ReserveTryerRequest request) {
         reserveService.reserveAndPay(request);
     }
 

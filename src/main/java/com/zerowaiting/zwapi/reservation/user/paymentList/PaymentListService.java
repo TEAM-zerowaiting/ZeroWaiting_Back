@@ -5,6 +5,8 @@ import com.zerowaiting.zwapi.global.enums.ReservationStatus;
 import com.zerowaiting.zwapi.payment.user.Payment;
 import com.zerowaiting.zwapi.reservation.shared.domain.Reservation;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreThumbnailRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,7 @@ import com.zerowaiting.zwapi.reservation.user.paymentList.dto.PaymentListRespons
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.zerowaiting.zwapi.global.util.identity.CheckRole.checkUser;
@@ -25,6 +28,7 @@ import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getI
 @Transactional(readOnly = true)
 public class PaymentListService {
     private final PaymentListRepository paymentListRepository;
+    private final StoreThumbnailRepository thumbnailRepository;
 
     public PaymentListResponse getPaymentList(){
         checkUser();
@@ -39,12 +43,13 @@ public class PaymentListService {
                 Reservation reservation = payment.getReservation();
                 Store store = reservation.getStore();
 
-                // 🌟 수정됨: 실제 Reservation 엔티티의 필드명인 getDateTime()을 사용합니다.
+                Optional<String> thumbnailPath = thumbnailRepository.findFirstByStoreOrderByIdAsc(store)
+                        .map(StoreThumbnail::getImgPath);
+
+                String thumbnail = thumbnailPath.orElse("");
+
                 String resDateTime = formatDateTime(reservation.getDateTime());
                 String payDateTime = formatDateTime(payment.getCreatedAt());
-
-                // 🌟 수정됨: ReservationStatus Enum을 직접 파라미터로 넘겨서 검사합니다.
-                String finalStatus = resolveDisplayStatus(reservation.getStatus(), payment.getStatus());
 
                 // Reservation DTO 조립
                 PaymentListResponse.ReservationInfoDto resDto = PaymentListResponse.ReservationInfoDto.builder()
@@ -54,7 +59,8 @@ public class PaymentListService {
                         .storeCategory(store.getMainCategory())
                         .storePhoneNumber(store.getPhoneNumber())
                         .dateTime(resDateTime)
-                        .status(finalStatus) // 조합된 최종 상태값
+                        .status(reservation.getStatus()) // 조합된 최종 상태값
+                        .imgPath(thumbnail)
                         .build();
 
                 // Payment DTO 조립
@@ -62,7 +68,7 @@ public class PaymentListService {
                         .paymentId(payment.getId())
                         .totalPaymentPrice(payment.getAmountPaid())
                         .dateTime(payDateTime)
-                        .status(finalStatus) // 조합된 최종 상태값
+                        .status(payment.getStatus()) // 조합된 최종 상태값
                         .build();
 
                 return new PaymentListResponse.PaymentItemDto(resDto, payDto);

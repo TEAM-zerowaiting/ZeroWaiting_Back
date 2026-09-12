@@ -13,21 +13,20 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class ZeropayController {
     private final ZeropayService zeropayService;
-    @Value("${zerowaiting.bankname}")
-    private String bankName;
     @Value("${zerowaiting.accountNumber}")
     private String accountNumber;
 
-    @PostMapping("/account-info")
+    // 본인 제로페이 계좌 관리
+    @GetMapping("/account-info")
     @ResponseStatus(HttpStatus.OK)
     public AccountInfoResponse getAccountInfo() {
         return zeropayService.getAccountInfo();
     }
 
-    @PostMapping("/charging")
+    @GetMapping("/charging")
     @ResponseStatus(HttpStatus.OK)
     public ChargingResponse chargeMoney() {
-        return ChargingResponse.builder().bankName(bankName).accountNumber(accountNumber).build();
+        return ChargingResponse.builder().bankName("국민은행").accountNumber(accountNumber).build();
     }
 
     @GetMapping("/transaction-list")

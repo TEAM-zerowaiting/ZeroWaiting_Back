@@ -86,6 +86,7 @@ public class ReserveTransaction {
         Reservation reservation = Reservation.builder()
                 .store(store)
                 .user(user)
+                .tableId(request.getReservingTimeSlotId().getStoreTableId())  // 추가
                 .dateTime(timeSlot.getId().getDateTime())
                 .occupiedTime(request.getOccupiedTime())
                 .headcount(request.getHeadCount())

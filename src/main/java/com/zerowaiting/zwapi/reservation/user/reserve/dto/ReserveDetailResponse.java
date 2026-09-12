@@ -1,5 +1,7 @@
 package com.zerowaiting.zwapi.reservation.user.reserve.dto;
 
+import com.zerowaiting.zwapi.global.enums.PaymentStatus;
+import com.zerowaiting.zwapi.global.enums.ReservationStatus;
 import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,7 +32,7 @@ public class ReserveDetailResponse {
         private String dateTime;
         private Integer occupiedTime;
         private Integer headCount;
-        private String status;
+        private ReservationStatus status;
         private String statusReason;
     }
 
@@ -42,7 +44,7 @@ public class ReserveDetailResponse {
         private Long paymentId;
         private Integer totalPaymentPrice;
         private String dateTime;
-        private String status;
+        private PaymentStatus status;
     }
 
     @Getter

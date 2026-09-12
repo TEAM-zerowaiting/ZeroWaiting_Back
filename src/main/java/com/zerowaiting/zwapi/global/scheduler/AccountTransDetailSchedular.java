@@ -3,6 +3,7 @@ package com.zerowaiting.zwapi.global.scheduler;
 import com.zerowaiting.zwapi.global.scheduler.dto.BankApiTransDetailResponse;
 import com.zerowaiting.zwapi.member.user.zeropay.ZeropayService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -14,8 +15,11 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class AccountTransDetailSchedular {
@@ -38,8 +42,9 @@ public class AccountTransDetailSchedular {
     private String RESIDENT_NUMBER;
 
 
-    @Scheduled(fixedRate = 15000)
+    @Scheduled(fixedDelay = 1500000)
     public void scheduler() {
+        log.info("[AccountTrans] 스케줄러 실행 - {}", LocalDateTime.now());
         BankApiTransDetailResponse response = callBankApiTransCheck();
 
         if (response != null && response.getSuccess()) {
@@ -77,19 +82,22 @@ public class AccountTransDetailSchedular {
         LocalDate start = end;
 
         LocalTime time = LocalTime.now();
-        if (time.getHour() == 0 && time.getMinute() <= 1) {
+        if (time.getHour() == 0 && time.getMinute() <= 5) {
             start = end.minusDays(1);
         }
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+
         return """
-        {
-            "bankCode": "%s",
-            "accountNumber": "%s",
-            "accountPassword": "%s",
-            "residentNumber": "%s",
-            "startDate": "%s",
-            "endDate": "%s"
-        }
-        """.formatted(BANK_CODE, ACCOUNT_NUMBER, ACCOUNT_PASSWORD, RESIDENT_NUMBER, start, end);
+    {
+        "bankCode": "%s",
+        "accountNumber": "%s",
+        "accountPassword": "%s",
+        "residentNumber": "%s",
+        "startDate": "%s",
+        "endDate": "%s"
+    }
+    """.formatted(BANK_CODE, ACCOUNT_NUMBER, ACCOUNT_PASSWORD, RESIDENT_NUMBER,
+                start.format(formatter), end.format(formatter));
     }
 }

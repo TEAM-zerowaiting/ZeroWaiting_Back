@@ -2,6 +2,7 @@ package com.zerowaiting.zwapi.reservation.user.reserve.dto;
 
 import com.zerowaiting.zwapi.global.scheduler.timeslot.TableTimeSlotId;
 import com.zerowaiting.zwapi.reservation.user.myTable.dto.ReserveMenuDto;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -25,6 +26,6 @@ public class ReserveTryerRequest {
     @NotNull(message = "인원 수를 입력해주세요.")
     private Integer headCount;
 
-    @NotNull(message = "메뉴 선택은 필수입니다.")
-    private List<ReserveMenuDto> reserveMenuDtoList;
+    @NotEmpty(message = "메뉴 선택은 필수입니다.")
+    private List<Long> reserveMenuIdList;
 }
