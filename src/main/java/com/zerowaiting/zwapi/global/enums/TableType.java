@@ -7,11 +7,11 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum TableType {
-    KOREAN("TABLE", "테이블"),
-    JAPANESE("ROOM", "룸"),
-    CHINESE("WINDOW", "창가"),
-    WESTERN("TOILET", "화장실"),
-    ASIAN("ENTRANCE", "입구");
+    TABLE("TABLE", "테이블"),
+    ROOM("ROOM", "룸"),
+    WINDOW("WINDOW", "창가"),
+    TOILET("TOILET", "화장실"),
+    ENTRANCE("ENTRANCE", "입구");
 
 
     private final String code;
