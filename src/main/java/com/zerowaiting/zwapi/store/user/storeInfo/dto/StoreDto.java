@@ -17,8 +17,9 @@ public class StoreDto {
     private Long storeId;
     private String name;
     private Boolean isTimeAttack;
-    private Boolean isDibs;
-    private Integer dibsCount;
+    private Boolean isWished;
+    private Integer wishCount;
+    private Long wishId;
     private StoreCategoryEnum mainCategory;
     private StoreSubCategoryEnum subCategory;
     private String intro;
@@ -26,7 +27,6 @@ public class StoreDto {
     private String address;
     private String addressDetail;
     private String phoneNumber;
-
     private List<OpeningTimeDto> openingTime;
     private List<String> amenities;
 }

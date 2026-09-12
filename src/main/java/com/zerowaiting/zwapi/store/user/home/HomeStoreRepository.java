@@ -26,7 +26,10 @@ public interface HomeStoreRepository extends JpaRepository<Store, Long> {
     List<Store> findByDiscountEventIsNotNull();
 
     //가격대별 가게(서브쿼리 조회)
-    @Query("SELECT s FROM Store s WHERE s.id IN (SELECT m.store.id FROM Menu m WHERE m.price BETWEEN  :minPrice AND :maxPrice)")
+    @Query("SELECT s FROM Store s WHERE s.id IN (" +
+            "SELECT m.store.id FROM Menu m " +
+            "GROUP BY m.store.id " +
+            "HAVING AVG(m.price) BETWEEN :minPrice AND :maxPrice)")
     List<Store> findStoresByMenuPriceRange(@Param("minPrice") Integer minPrice, @Param("maxPrice") Integer maxPrice);
 
     //최근 방문 가게 조회(reservation 테이블 조회)

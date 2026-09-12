@@ -6,9 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.DayOfWeek;
 import java.util.List;
+import java.util.Optional;
 
 public interface StoreOpeningHoursRepository extends JpaRepository<StoreOpeningHours, Long> {
     StoreOpeningHours findByStoreAndDayOfWeek(Store store, DayOfWeek dayOfWeek);
-
-    List<StoreOpeningHours> findByStore(Store store);
+    Optional<StoreOpeningHours> findFirstByStoreId(Long storeId);
 }

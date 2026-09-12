@@ -1,5 +1,6 @@
 package com.zerowaiting.zwapi.store.user.storeInfo.dto.availtable;
 
+import com.zerowaiting.zwapi.global.scheduler.timeslot.TableTimeSlotId;
 import jakarta.persistence.Column;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TimeslotDto {
-    private Long id;
+    private TableTimeSlotId id;
     private LocalDateTime dateTime;
     private Long isActive;
 }

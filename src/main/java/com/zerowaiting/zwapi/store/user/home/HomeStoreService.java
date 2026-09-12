@@ -3,10 +3,19 @@ package com.zerowaiting.zwapi.store.user.home;
 
 import com.zerowaiting.zwapi.store.manager.menuMgmt.MenuRepository;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreLocation;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreLocationRepository;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreThumbnailRepository;
+import com.zerowaiting.zwapi.store.shared.menu.domain.Menu;
 import com.zerowaiting.zwapi.store.user.home.dto.*;
+import com.zerowaiting.zwapi.store.user.home.dto.eventstore.EventStoreResponse;
+import com.zerowaiting.zwapi.store.user.home.dto.eventstore.EventStoreResponseList;
+import com.zerowaiting.zwapi.store.user.home.dto.newstore.NewStoreResponse;
+import com.zerowaiting.zwapi.store.user.home.dto.newstore.NewStoreResponseList;
+import com.zerowaiting.zwapi.store.user.home.dto.recentstore.RecentStoreResponse;
+import com.zerowaiting.zwapi.store.user.home.dto.recentstore.RecentStoreResponseList;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
@@ -16,6 +25,7 @@ import org.springframework.data.geo.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,26 +42,31 @@ public class HomeStoreService {
     private final HomeStoreRepository homeStoreRepository;
     private final ModelMapper modelMapper;
     private final StoreThumbnailRepository thumbnailRepository;
+    private final StoreRepository storeRepository;
+    private final MenuRepository menuRepository;
 
     //mongoDB 레포지토리 주입
     private final StoreLocationRepository storeLocationRepository;
     //타임어택 가게 불러오기
-    public TimeAttackStoreResponse getTimeAttackStores(Double latitude, Double longitude) {
+    public TimeAttackStoreResponse getTimeAttackStores( Double longitude, Double latitude) {
         checkUser();
 
         try{
             //1. 몽고DB에서 반경 5km 이내의 가게 찾기
-            Point location = new Point(latitude, longitude);
+            System.out.println(longitude + ", " + latitude);
+            Point location = new Point(longitude, latitude);
             Distance distance = new Distance(5.0, Metrics.KILOMETERS); // 5Km 반경 설정
             Pageable pageable = PageRequest.of(0, 50);  //최대 50개
 
             //mongoDB의 공간 검색 기능
             var geoPage = storeLocationRepository.findByLocationNear(location, distance, pageable);
+            System.out.println("geoPage: " + latitude);
+
 
             // 가게 ID를 Key로, 거리(m 단위)를 Value로 저장할 Map 생성
             Map<Long, Integer> nearbyStoreDistances = new HashMap<>();
 
-            for (GeoResult<com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreLocation> result : geoPage.getContent()) {
+            for (GeoResult<StoreLocation> result : geoPage.getContent()) {
                 Long storeId = result.getContent().getStoreId();
                 // 몽고DB가 계산해준 거리를 미터(m) 단위로 변환하여 저장
                 Integer distMeter = (int) (result.getDistance().getValue() * 1000);
@@ -59,30 +74,41 @@ public class HomeStoreService {
             }
 
             List<Long> nearbyStoreIds = nearbyStoreDistances.keySet().stream().toList();
+            System.out.println("nearbyStoreIds: " + nearbyStoreIds);
+
 
             if (nearbyStoreIds.isEmpty()) {
                 // 반경 5km 내에 타임어택은 커녕 아무 가게도 없으면 빈 리스트 반환
                 return new TimeAttackStoreResponse(List.of());
             }
 
-            //2.mysql에서 꼼수 방지 로직 실행( 메인 메뉴 + 타임어택 여부 필터링)
-            List<Store> timeAttackStores = homeStoreRepository.findStoresWithTimeAttackMainMenu(nearbyStoreIds);
 
-            //3.mongoDB의 거리 정보와 mysql의 가게 정보를 조합하여 DTO 생성
+            List<Store> stores = storeRepository.findAllById(nearbyStoreIds);
+            Map<Long, List<Menu>> menuMap = new HashMap<>();
+            for (Long storeId : nearbyStoreIds) {
+                List<Menu> menuList = menuRepository.findAllByStoreId(storeId);
+                menuMap.put(storeId, menuList);
+            }
+
+            // 메뉴 중 timeAttack이 하나라도 true인 가게만 필터링
+            List<Store> timeAttackStores = stores.stream()
+                    .filter(store -> {
+                        List<Menu> menus = menuMap.getOrDefault(store.getId(), List.of());
+                        return menus.stream().anyMatch(Menu::getTimeAttack);
+                    })
+                    .toList();
+
             List<TimeAttackStoreResponse.TimeAttackStoreDto> dtoList = timeAttackStores.stream()
                     .map(store -> {
-                        // MongoDB에서 계산해둔 해당 가게의 거리값(m) 꺼내기
                         Integer dist = nearbyStoreDistances.getOrDefault(store.getId(), 0);
 
-                        // 🌟 대표 이미지(썸네일) 추출 로직
                         String mainImgName = "";
                         String mainImgPath = "";
 
-                        // 가게에 등록된 썸네일이 있다면, imgOrder가 가장 빠른(작은) 썸네일을 대표 이미지로 사용
                         if (store.getThumbnails() != null && !store.getThumbnails().isEmpty()) {
                             StoreThumbnail mainThumbnail = store.getThumbnails().stream()
-                                    .min(java.util.Comparator.comparingInt(StoreThumbnail::getImgOrder))
-                                    .orElse(store.getThumbnails().get(0));
+                                    .min(Comparator.comparingInt(StoreThumbnail::getImgOrder))
+                                    .orElse(store.getThumbnails().getFirst());
 
                             mainImgName = mainThumbnail.getImgName();
                             mainImgPath = mainThumbnail.getImgPath();
@@ -91,7 +117,7 @@ public class HomeStoreService {
                         return TimeAttackStoreResponse.TimeAttackStoreDto.builder()
                                 .storeId(store.getId())
                                 .name(store.getName())
-                                .distance(dist) // 명세서 요구대로 m 단위로 주입
+                                .distance(dist)
                                 .event(store.getDiscountEvent() != null ? store.getDiscountEvent() : "")
                                 .intro(store.getIntro())
                                 .imgName(mainImgName)
@@ -99,7 +125,7 @@ public class HomeStoreService {
                                 .build();
                     }).collect(Collectors.toList());
 
-            return new TimeAttackStoreResponse(dtoList);
+            return TimeAttackStoreResponse.builder().timeAttackStores(dtoList).build();
         }catch (Exception e) {
             log.error("타임어택 가게 불러오기 실패", e);
             throw new IllegalStateException("타임어택 가게 불러오기에 실패하였습니다.");
@@ -107,11 +133,11 @@ public class HomeStoreService {
     }
 
     //최근 방문 가게 목록 조회
-    public List<RecentStoreResponse> getRecentStores() {
+    public RecentStoreResponseList getRecentStores() {
         checkUser();
         Long userId = getIdentityInfo().getId();
         try{
-            return homeStoreRepository.findRecentVisitedStores(userId)
+            List<RecentStoreResponse> storeList = homeStoreRepository.findRecentVisitedStores(userId)
                     .stream()
                     .distinct() //중복제거
                     .limit(10)
@@ -133,16 +159,19 @@ public class HomeStoreService {
                         return response;
                     })
                     .toList();
+            System.out.println("storeList: " + storeList);
+
+            return RecentStoreResponseList.builder().recentVisitedStore(storeList).build();
         }catch (Exception e) {
             throw new IllegalStateException("최근 방문 가게 불러오기에 실패했습니다.");
         }
     }
 
     //할인/이벤트 가게 리스트 조회
-    public List<EventStoreResponse> getDiscountEventStores() {
+    public EventStoreResponseList getDiscountEventStores() {
         checkUser();
         try{
-            return homeStoreRepository.findByDiscountEventIsNotNull()
+            List<EventStoreResponse> eventStoreResponseList = homeStoreRepository.findByDiscountEventIsNotNull()
                     .stream()
                     .map(store -> {
                         EventStoreResponse response = modelMapper.map(store, EventStoreResponse.class);
@@ -150,7 +179,7 @@ public class HomeStoreService {
 
                         List<StoreThumbnail> thumbnails = thumbnailRepository.findByStoreId(store.getId());
                         if (thumbnails != null && !thumbnails.isEmpty()) {
-                            StoreThumbnail repImg = thumbnails.get(0);
+                            StoreThumbnail repImg = thumbnails.getFirst();
                             response.setImgName(repImg.getImgName());
                             response.setImgPath(repImg.getImgPath());
                         } else {
@@ -160,16 +189,18 @@ public class HomeStoreService {
                         return response;
                     })
                     .toList();
+
+            return EventStoreResponseList.builder().discountEventStore(eventStoreResponseList).build();
         } catch (Exception e) {
             throw new IllegalStateException("할인/이벤트 가게 불러오기에 실패하였습니다.");
         }
     }
 
     //새로 오픈한 가게 리스트 조회
-    public List<NewStoreResponse> getNewStores() {
+    public NewStoreResponseList getNewStores() {
         checkUser();
         try{
-            return homeStoreRepository.findTop10ByOrderByCreatedAtDesc()
+            List<NewStoreResponse> newStoreResponseList = homeStoreRepository.findTop10ByOrderByCreatedAtDesc()
                     .stream()
                     .map(store -> {
                         NewStoreResponse response = modelMapper.map(store, NewStoreResponse.class);
@@ -177,7 +208,7 @@ public class HomeStoreService {
 
                         List<StoreThumbnail> thumbnails = thumbnailRepository.findByStoreId(store.getId());
                         if (thumbnails != null && !thumbnails.isEmpty()) {
-                            StoreThumbnail repImg = thumbnails.get(0);
+                            StoreThumbnail repImg = thumbnails.getFirst();
                             response.setImgName(repImg.getImgName());
                             response.setImgPath(repImg.getImgPath());
                         } else {
@@ -187,16 +218,18 @@ public class HomeStoreService {
                         return response;
                     })
                     .toList();
+
+            return NewStoreResponseList.builder().newStore(newStoreResponseList).build();
         } catch (Exception e) {
             throw new IllegalStateException("새로 오픈한 가게 불러오기에 실패했습니다.");
         }
     }
 
     //가격대별 가게 목록 조회
-    public List<StoreByPriceResponse> getStoresByPriceRange(Integer minPrice, Integer maxPrice) {
+    public StoreByPriceResponseList getStoresByPriceRange(Integer minPrice, Integer maxPrice) {
         checkUser();
         try{
-            return homeStoreRepository.findStoresByMenuPriceRange(minPrice, maxPrice)
+            List<StoreByPriceResponse> storeByPriceResponseList = homeStoreRepository.findStoresByMenuPriceRange(minPrice, maxPrice)
                     .stream()
                     .map(store->{
                         StoreByPriceResponse response = modelMapper.map(store, StoreByPriceResponse.class);
@@ -206,7 +239,7 @@ public class HomeStoreService {
                         List<StoreThumbnail> thumbnails = thumbnailRepository.findByStoreId(store.getId());
                         //이미지가 하나라도 존재하면 첫 번째 이미지(대표)를 세팅합니다.
                         if (thumbnails != null && !thumbnails.isEmpty()) {
-                            StoreThumbnail repImg = thumbnails.get(0); // 첫 번째 이미지를 대표로 사용
+                            StoreThumbnail repImg = thumbnails.getFirst(); // 첫 번째 이미지를 대표로 사용
                             response.setImgName(repImg.getImgName());       //
                             response.setImgPath(repImg.getImgPath());       //
                         } else {
@@ -217,6 +250,8 @@ public class HomeStoreService {
                         return response;
                     })
                     .toList();
+
+            return StoreByPriceResponseList.builder().priceRangeStores(storeByPriceResponseList).build();
         } catch (Exception e) {
             throw new IllegalStateException("가게 불러오기에 실패하였습니다.");
         }

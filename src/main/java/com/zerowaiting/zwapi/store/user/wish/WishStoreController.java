@@ -11,20 +11,20 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/store")
 @RequiredArgsConstructor
 public class WishStoreController {
     private final WishStoreService wishStoreService;
 
     //찜하기
-    @PostMapping("/store/{storeId}/wish")
+    @PostMapping("/{storeId}/wish")
     @ResponseStatus(HttpStatus.CREATED)
     public void addWish(@PathVariable("storeId") Long storeId){
             wishStoreService.addWish(storeId);
     }
 
     //찜 해제
-    @DeleteMapping("/store/wish/{wishId}")
+    @DeleteMapping("/wish/{wishId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeWish(
             @PathVariable("wishId") Long wishId){
@@ -32,9 +32,9 @@ public class WishStoreController {
     }
 
     //찜한 가게 불러오기
-    @GetMapping("/stores/wish")
+    @GetMapping("/wish-list")
     @ResponseStatus(HttpStatus.OK)
-    public List<WishAllResponse> getWishedStores(){
+    public List<WishAllResponse> getWishedStores() {
         return wishStoreService.getWishedStores();
     }
 

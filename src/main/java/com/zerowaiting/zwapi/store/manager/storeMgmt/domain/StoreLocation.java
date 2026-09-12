@@ -11,6 +11,8 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.geo.GeoJsonPoint;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
+
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Document(collection = "store_locations") // MongoDB 컬렉션 명시
@@ -26,12 +28,6 @@ public class StoreLocation {
 
     @GeoSpatialIndexed(type = GeoSpatialIndexType.GEO_2DSPHERE)
     private GeoJsonPoint location;
-
-    @CreatedDate
-    private LocalDateTime createdAt;
-
-    @LastModifiedDate
-    private LocalDateTime updatedAt;
 
     public StoreLocation(Long storeId, double longitude, double latitude) {
         this.storeId = storeId;

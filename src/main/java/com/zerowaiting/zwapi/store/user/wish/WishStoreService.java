@@ -4,7 +4,9 @@ import com.zerowaiting.zwapi.global.exception.NotFoundException;
 import com.zerowaiting.zwapi.member.user.shared.domain.User;
 import com.zerowaiting.zwapi.member.user.shared.infrasturctures.UserRepository;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreAmenity;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
+import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreAmenityRepository;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreRepository;
 
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.StoreThumbnailRepository;
@@ -28,6 +30,7 @@ public class WishStoreService {
     private final StoreRepository storeRepository;
     private final UserRepository userRepository;
     private final StoreThumbnailRepository storeThumbnailRepository;
+    private final StoreAmenityRepository storeAmenityRepository;
 
     //찜하기
     public void addWish(Long storeId) {
@@ -78,7 +81,7 @@ public class WishStoreService {
     }
 
     //찜한 가게 목록 조회
-    public List<WishAllResponse> getWishedStores(){
+    public List<WishAllResponse> getWishedStores() {
         checkUser();
         Long userId = getIdentityInfo().getId();
 
@@ -88,22 +91,25 @@ public class WishStoreService {
                     .map(wish->{
                         WishAllResponse response = new WishAllResponse();
 
-                        response.setDibs(wish.getId());
+                        response.setWishId(wish.getId());
                         response.setStoreId(wish.getStore().getId());
-                        response.setName(wish.getStore().getName());
-                        response.setCategory(wish.getStore().getMainCategory());
-                        response.setDistance(null); //gps정보 아직 없음. 추가해야함
+                        response.setStoreName(wish.getStore().getName());
 
                         //썸네일 이미지 수동 매핑
                         List<StoreThumbnail> thumbnails = storeThumbnailRepository.findByStoreId(wish.getStore().getId());
                         if(thumbnails != null && !thumbnails.isEmpty()){
-                            StoreThumbnail repImg = thumbnails.get(0);
-                            response.setImgName(repImg.getImgName());
+                            StoreThumbnail repImg = thumbnails.getFirst();
                             response.setImgPath(repImg.getImgPath());
                         }else{
-                            response.setImgName("");
                             response.setImgPath("");
                         }
+
+                        List<StoreAmenity> amenities = storeAmenityRepository.findByStoreId(wish.getStore().getId());
+                        List<String> amenitiesStr = amenities.stream()
+                                .map(StoreAmenity::getAmenity)
+                                .toList();
+
+                        response.setAmenities(amenitiesStr);
                         return response;
                     })
                     .toList();

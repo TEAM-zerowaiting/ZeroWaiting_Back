@@ -43,8 +43,9 @@ public class StoreInfoController {
     //원하는 조건의 예약 가능한 테이블 및 시간대 불러오기
     @GetMapping("/{storeId}/available")
     @ResponseStatus(HttpStatus.OK)
-    public AvailableTableTimeResponse getAvailableTableTime(@PathVariable Long storeId,
-                                                                                                           @RequestBody AvailableConditionRequest request) {
+    public AvailableTableTimeResponse getAvailableTableTime(
+            @PathVariable Long storeId,
+            @ModelAttribute AvailableConditionRequest request) {
         return storeInfoService.getAvailableTableTime(storeId, request);
     }
 

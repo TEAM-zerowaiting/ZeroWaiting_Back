@@ -1,13 +1,15 @@
-package com.zerowaiting.zwapi.store.user.home.dto;
+package com.zerowaiting.zwapi.store.user.home.dto.eventstore;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
-@Getter
-@Setter
-public class RecentStoreResponse {
-    //@JsonProperty("storeId")
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class EventStoreResponse {
+    @JsonProperty("storeId")
     private Long id;
     private String name;
     private Integer distance;

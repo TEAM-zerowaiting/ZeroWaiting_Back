@@ -14,10 +14,8 @@ import java.util.List;
 public class AvailableTableTime {
     private Long tableId;
     private Integer tableNumber;
-    private Integer startX;
-    private Integer startY;
-    private Integer endX;
-    private Integer endY;
+    private Integer row;
+    private Integer col;
     private Integer tableCapacity;
     private Integer minimumOrderAmount;
     private Boolean canReserve;

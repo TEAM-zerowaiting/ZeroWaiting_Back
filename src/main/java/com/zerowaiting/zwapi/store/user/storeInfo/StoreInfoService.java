@@ -7,7 +7,10 @@ import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreAmenity;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreDiscountEvent;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.StoreThumbnail;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.infrastructures.*;
+import com.zerowaiting.zwapi.store.manager.tableMgmt.FacilityMgmtRepository;
+import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.StoreFacilityDto;
 import com.zerowaiting.zwapi.store.shared.menu.domain.Menu;
+import com.zerowaiting.zwapi.store.shared.table.domain.StoreFacility;
 import com.zerowaiting.zwapi.store.shared.table.domain.StoreTable;
 import com.zerowaiting.zwapi.store.shared.table.infrastructure.StoreTableRepository;
 import com.zerowaiting.zwapi.store.shared.table.infrastructure.TableTimeSlotRepository;
@@ -15,8 +18,10 @@ import com.zerowaiting.zwapi.store.user.storeInfo.dto.*;
 import com.zerowaiting.zwapi.store.user.storeInfo.dto.availtable.AvailableTableTime;
 import com.zerowaiting.zwapi.store.user.storeInfo.dto.availtable.AvailableTableTimeResponse;
 import com.zerowaiting.zwapi.store.user.storeInfo.dto.availtable.TimeslotDto;
+import com.zerowaiting.zwapi.store.user.wish.Wish;
 import com.zerowaiting.zwapi.store.user.wish.WishStoreRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,14 +31,16 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.zerowaiting.zwapi.global.util.identity.CheckRole.checkUser;
 import static com.zerowaiting.zwapi.global.util.identity.IdentityGetterUtil.getIdentityInfo;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+@Transactional
 public class StoreInfoService {
     private final StoreRepository storeRepository;
     private final StoreThumbnailRepository storeThumbnailRepository;
@@ -45,6 +52,7 @@ public class StoreInfoService {
     private final StoreTableRepository storeTableRepository;
     private final MenuRepository menuRepository;
     private final TableTimeSlotRepository timeSlotRepository;
+    private final FacilityMgmtRepository facilityMgmtRepository;
     private final ModelMapper modelMapper;
 
     public StoreInfoHomeResponse getStoreInfoHome(Long storeId) {
@@ -76,8 +84,14 @@ public class StoreInfoService {
                         .build())
                 .collect(Collectors.toList());
 
-        boolean isDibs = wishStoreRepository.existsByStore_IdAndUser_id(storeId, userId);
-        int dibsCount = wishStoreRepository.countByStoreId(storeId);
+        Optional<Wish> wish = wishStoreRepository.findByStoreIdAndUserId(storeId, userId);
+        boolean isWished = false;
+        Long wishId = null;
+        if (wish.isPresent()) {
+            isWished = true;
+            wishId = wish.get().getId();
+        }
+        int wishCount = wishStoreRepository.countByStoreId(storeId);
 
         // 타임어택 기능 연동 필요(미구현)
         boolean isTimeAttack = false;
@@ -86,8 +100,9 @@ public class StoreInfoService {
                 .storeId(store.getId())
                 .name(store.getName())
                 .isTimeAttack(isTimeAttack)
-                .isDibs(isDibs)
-                .dibsCount(dibsCount)
+                .isWished(isWished)
+                .wishCount(wishCount)
+                .wishId(wishId)
                 .mainCategory(store.getMainCategory())
                 .intro(store.getIntro())
                 .discountEvent(store.getDiscountEvent())
@@ -204,7 +219,16 @@ public class StoreInfoService {
                 return availableTableTime;
             }).toList();
 
-            return new AvailableTableTimeResponse(availableTableTimeTodayList);
+            List<StoreFacility> storeFacilityList = facilityMgmtRepository.findByStoreId(storeId);
+            List<StoreFacilityDto> storeFacilityDtoList = storeFacilityList.stream()
+                    .map(facility -> modelMapper.map(facility, StoreFacilityDto.class))
+                    .toList();
+
+            return AvailableTableTimeResponse.builder()
+                    .availableTableTime(availableTableTimeTodayList)
+                    .storeFacilityList(storeFacilityDtoList)
+                    .build();
+
         }catch (IllegalArgumentException e) {
             throw e;
         } catch (Exception e) {
@@ -215,47 +239,72 @@ public class StoreInfoService {
     public AvailableTableTimeResponse getAvailableTableTime(Long storeId, AvailableConditionRequest request) {
         checkUser();
 
+        log.info("[getAvailableTableTime] date: {}, time: {}, occupiedTime: {}, headCount: {}",
+                request.getDate(), request.getTime(), request.getOccupiedTime(), request.getHeadCount());
+
         try {
             Store store = storeRepository.findById(storeId)
                     .orElseThrow(() -> new IllegalArgumentException("해당 가게를 찾을 수 없습니다."));
 
             List<StoreTable> tableList = storeTableRepository.findByStore(store);
 
-            LocalDateTime targetDayStart = LocalDateTime.parse(request.getDate() + "T" + "00:00:00");
+            LocalDateTime targetDayStart = LocalDate.parse(request.getDate()).atStartOfDay();
             LocalDateTime targetDayEnd = targetDayStart.plusDays(1);
+            LocalDate date = LocalDate.parse(request.getDate());
+            LocalTime time = LocalTime.parse(request.getTime());
+            LocalDateTime startTime = LocalDateTime.of(date, time);
+            LocalDateTime endTime = startTime.plusMinutes(request.getOccupiedTime());
 
             List<AvailableTableTime> availableTableTimeTodayList = tableList.stream().map(table -> {
-
-                AvailableTableTime availableTableTime = modelMapper.map(table, AvailableTableTime.class);
 
                 List<TimeslotDto> timeslotDtos = timeSlotRepository
                         .findAllByStoreTableIdAndDateTime(table.getId(), targetDayStart, targetDayEnd)
                         .stream()
-                        .map(slot -> modelMapper.map(slot, TimeslotDto.class))
+                        .map(slot -> TimeslotDto.builder()
+                                .id(slot.getId())
+                                .dateTime(slot.getId().getDateTime())
+                                .isActive(slot.getIsActive())
+                                .build())
                         .toList();
-
-                availableTableTime.setTimeslotDtoList(timeslotDtos);
-
-                LocalTime startTime = LocalTime.parse(request.getTime());
-                LocalTime endTime = startTime.plusMinutes(request.getOccupiedTime()); // occupiedTime이 분 단위라고 가정
 
                 boolean canReserve = timeslotDtos.stream()
                         .filter(timeslotDto -> {
-                            LocalTime slotTime = timeslotDto.getDateTime().toLocalTime();
-                            return !slotTime.isBefore(startTime) && slotTime.isBefore(endTime); // [start, end)
+                            LocalDateTime slotTime = timeslotDto.getDateTime();
+                            return !slotTime.isBefore(startTime) && slotTime.isBefore(endTime);
                         })
                         .noneMatch(timeslotDto -> timeslotDto.getIsActive() != 0);
 
-                availableTableTime.setCanReserve(canReserve);
+                return AvailableTableTime.builder()
+                        .tableId(table.getId())
+                        .tableNumber(table.getTableNumber())
+                        .row(table.getRow())
+                        .col(table.getCol())
+                        .tableCapacity(table.getTableCapacity())
+                        .minimumOrderAmount(table.getMinimumOrderAmount())
+                        .canReserve(canReserve)
+                        .timeslotDtoList(timeslotDtos)
+                        .build();
 
-                return availableTableTime;
             }).toList();
 
-            return new AvailableTableTimeResponse(availableTableTimeTodayList);
+            List<StoreFacility> storeFacilityList = facilityMgmtRepository.findByStoreId(storeId);
+            List<StoreFacilityDto> storeFacilityDtoList = storeFacilityList.stream()
+                    .map(facility -> StoreFacilityDto.builder()
+                            .col(facility.getCol())
+                            .row(facility.getRow())
+                            .type(facility.getTableType())
+                            .build())
+                    .toList();
+
+            return AvailableTableTimeResponse.builder()
+                    .availableTableTime(availableTableTimeTodayList)
+                    .storeFacilityList(storeFacilityDtoList)
+                    .build();
 
         } catch (IllegalArgumentException e) {
             throw e;
         } catch (Exception e) {
+            log.error("[getAvailableTableTime] 에러: ", e);
             throw new IllegalArgumentException("원하는 조건의 예약 가능한 테이블 및 시간대 불러오기에 실패하였습니다.");
         }
     }

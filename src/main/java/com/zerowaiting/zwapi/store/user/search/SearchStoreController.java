@@ -1,7 +1,8 @@
 package com.zerowaiting.zwapi.store.user.search;
 
 import com.zerowaiting.zwapi.store.user.search.dto.RequirementsRequest;
-import com.zerowaiting.zwapi.store.user.search.dto.RequirementsResponse;
+import com.zerowaiting.zwapi.store.user.search.dto.RequirementsDto;
+import com.zerowaiting.zwapi.store.user.search.dto.SearchStoreResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -16,18 +17,9 @@ public class SearchStoreController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<RequirementsResponse> searchStore(
-            @RequestBody RequirementsRequest request) {
-
+    public SearchStoreResponse searchStore(
+            @ModelAttribute RequirementsRequest request) {
         return searchStoreService.searchStores(request, 0L);
     }
 
-    @GetMapping(params = "prev")
-    @ResponseStatus(HttpStatus.OK)
-    public List<RequirementsResponse> searchStore(
-            @RequestParam("prev") Long prev,
-            @RequestBody RequirementsRequest request){
-
-        return searchStoreService.searchStores(request, prev);
-    }
 }

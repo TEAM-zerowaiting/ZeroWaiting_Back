@@ -53,9 +53,6 @@ public class MenuMgmtService {
 
     //조회
     public List<MenuDto> getMenuListByStoreId(Long storeId) {
-        checkManager();
-        storeFinder.checkAuthorizationByStoreId(storeId);
-
         try {
             List<Menu> menuList = menuRepository.findAllByStoreId(storeId);
 
