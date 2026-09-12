@@ -14,4 +14,5 @@ import java.util.List;
 public class TableListDto {
     private Long storeId;
     private List<StoreTableDto> storeTableList;
+    private List<StoreFacilityDto> storeFacilityList;
 }
