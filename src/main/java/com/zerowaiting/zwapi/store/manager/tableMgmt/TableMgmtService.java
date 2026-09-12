@@ -4,6 +4,7 @@ import com.zerowaiting.zwapi.global.exception.UnauthorizedException;
 import com.zerowaiting.zwapi.store.manager.storeMgmt.domain.Store;
 import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.*;
 import com.zerowaiting.zwapi.store.manager.utils.StoreFinder;
+import com.zerowaiting.zwapi.store.shared.table.domain.StoreFacility;
 import com.zerowaiting.zwapi.store.shared.table.infrastructure.TableTimeSlotRepository;
 import com.zerowaiting.zwapi.store.shared.table.domain.StoreTable;
 import com.zerowaiting.zwapi.global.scheduler.timeslot.TableTimeSlot;
@@ -25,32 +26,31 @@ import static com.zerowaiting.zwapi.global.util.identity.CheckRole.checkManager;
 @RequiredArgsConstructor
 public class TableMgmtService {
     private final TableMgmtRepository tableMgmtRepository;
+    private final FacilityMgmtRepository facilityMgmtRepository;
     private final TableTimeSlotRepository timeSlotRepository;
     private final StoreFinder storeFinder;
     private final ModelMapper modelMapper;
 
-    public TableListDto getTableListInfo(Long storeId) {
-        storeFinder.checkAuthorizationByStoreId(storeId);
-
+    public TableFacilityListDto getTableListInfo(Long storeId) {
         List<StoreTable> storeTableList = tableMgmtRepository.findByStoreId(storeId);
-
-
-        if (storeTableList == null) {
-            return TableListDto.builder()
-                    .storeId(storeId)
-                    .storeTableList(Collections.emptyList())
-                    .build();
-        }
-
         List<StoreTableDto> storeTableDtoList = storeTableList.stream()
                 .map(table -> modelMapper.map(table, StoreTableDto.class))
                 .toList();
 
-        return TableListDto.builder().storeId(storeId).storeTableList(storeTableDtoList).build();
+        List<StoreFacility> storeFacilityList = facilityMgmtRepository.findByStoreId(storeId);
+        List<StoreFacilityDto> storeFacilityDtoList = storeFacilityList.stream()
+                .map(facility -> modelMapper.map(facility, StoreFacilityDto.class))
+                .toList();
+
+        return TableFacilityListDto.builder()
+                .storeId(storeId)
+                .storeTableList(storeTableDtoList)
+                .storeFacilityList(storeFacilityDtoList)
+                .build();
     }
 
     @Transactional
-    public void createTables(TableListDto request) {
+    public void createTables(TableFacilityListDto request) {
         Store store = storeFinder.checkAuthAndGetStore(request.getStoreId());
 
         List<StoreTableDto> storeTableDtoList = request.getStoreTableList().stream()
@@ -75,11 +75,23 @@ public class TableMgmtService {
                 })
                 .toList();
 
+        List<StoreFacility> storeFacilityList = request.getStoreFacilityList().stream()
+                .map(dto -> {
+                    return StoreFacility.builder()
+                            .store(store)
+                            .col(dto.getCol())
+                            .row(dto.getRow())
+                            .tableType(dto.getType())
+                            .build();
+                })
+                .toList();
+
         tableMgmtRepository.saveAll(storeTableList);
+        facilityMgmtRepository.saveAll(storeFacilityList);
     }
 
     @Transactional
-    public void editTablesInfo(TableListDto request) {
+    public void editTablesInfo(TableFacilityListDto request) {
         storeFinder.checkAuthorizationByStoreId(request.getStoreId());
 
         List<StoreTableDto> storeTableDtoList = request.getStoreTableList().stream()
@@ -89,7 +101,7 @@ public class TableMgmtService {
                 }).toList();
 
 
-        Map<Long, StoreTableDto> requestMap = storeTableDtoList.stream()
+        Map<Long, StoreTableDto> tableMap = storeTableDtoList.stream()
                 .collect(Collectors.toMap(
                         StoreTableDto::getTableId,
                         req -> req
@@ -102,10 +114,30 @@ public class TableMgmtService {
         List<StoreTable> tableList = tableMgmtRepository.findAllById(storeTableIdList);
 
         for (StoreTable table : tableList) {
-            StoreTableDto matchingRequest = requestMap.get(table.getId());
+            StoreTableDto matchingRequest = tableMap.get(table.getId());
 
             if (matchingRequest != null) {
                 table.updateTable(matchingRequest);
+            }
+        }
+
+        Map<Long, StoreFacilityDto> facilityMap = request.getStoreFacilityList().stream()
+                .collect(Collectors.toMap(
+                        StoreFacilityDto::getFacilityId,
+                        req -> req
+                ));
+
+        List<Long> facilityIdList = request.getStoreFacilityList().stream()
+                .map(StoreFacilityDto::getFacilityId)
+                .toList();
+
+        List<StoreFacility> facilityList = facilityMgmtRepository.findAllById(facilityIdList);
+
+        for (StoreFacility facility : facilityList) {
+            StoreFacilityDto matchingRequest = facilityMap.get(facility.getId());
+
+            if (matchingRequest != null) {
+                facility.updateFacility(matchingRequest);
             }
         }
     }

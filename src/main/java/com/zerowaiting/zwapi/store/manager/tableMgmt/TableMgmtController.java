@@ -1,7 +1,7 @@
 package com.zerowaiting.zwapi.store.manager.tableMgmt;
 
 import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableDeleterRequest;
-import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableListDto;
+import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableFacilityListDto;
 import com.zerowaiting.zwapi.store.manager.tableMgmt.dto.TableStatusUpdaterRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,19 +15,19 @@ public class TableMgmtController {
 
     @GetMapping("/{storeId}/tables")
     @ResponseStatus(HttpStatus.OK)
-    public TableListDto getTablesInfo(@PathVariable Long storeId) {
+    public TableFacilityListDto getTablesInfo(@PathVariable Long storeId) {
         return tableMgmtService.getTableListInfo(storeId);
     }
 
     @PostMapping("/tables/register")
     @ResponseStatus(HttpStatus.OK)
-    public void createTables(@RequestBody TableListDto request) {
+    public void createTables(@RequestBody TableFacilityListDto request) {
         tableMgmtService.createTables(request);
     }
 
     @PutMapping("/tables/edit")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void editTablesInfo(@RequestBody TableListDto request) {
+    public void editTablesInfo(@RequestBody TableFacilityListDto request) {
         tableMgmtService.editTablesInfo(request);
     }
 

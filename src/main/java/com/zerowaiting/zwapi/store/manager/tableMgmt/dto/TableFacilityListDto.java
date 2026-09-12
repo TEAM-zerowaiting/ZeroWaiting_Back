@@ -11,7 +11,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class TableListDto {
+public class TableFacilityListDto {
     private Long storeId;
     private List<StoreTableDto> storeTableList;
     private List<StoreFacilityDto> storeFacilityList;
