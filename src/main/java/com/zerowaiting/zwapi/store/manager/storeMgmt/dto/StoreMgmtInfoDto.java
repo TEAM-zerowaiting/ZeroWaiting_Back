@@ -1,0 +1,37 @@
+package com.zerowaiting.zwapi.store.manager.storeMgmt.dto;
+
+import com.zerowaiting.zwapi.global.enums.StoreCategoryEnum;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+
+import java.util.List;
+
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+public class StoreMgmtInfoDto {
+    @NotNull(message = "잘못된 입력입니다.")
+    private Long storeId;
+
+    private String addressDetail;
+    private String intro;
+    private String explanation;
+
+    @Pattern(regexp = "^(\\d{3}-\\d{4}-\\d{4})?$",
+            message = "전화번호 형식이 올바르지 않습니다.")
+    private String phoneNumber;
+
+    private StoreCategoryEnum mainCategory;
+    private List<StoreSubCategoryDto> subCategoryList;
+
+    private String note;
+    private String closeDate;
+
+    @NotNull(message = "가게 활성화 여부 선택은 필수입니다.")
+    private Boolean isActive;
+}
